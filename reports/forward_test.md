@@ -1,20 +1,20 @@
 # Frozen v1 forward test, season 2026-27
 
-Generated 2026-11-29 10:24 UTC. Log rows: 3050; prospective 2276, reconstruction 774.
+Generated 2026-11-29 21:23 UTC. Log rows: 3050; prospective 2276, reconstruction 774.
 
 ## Prospective predictions
 
-Settled games: 468; with a DraftKings close: 253; flagged bets (|signal| >= 1.5): 51; overtime games: 32.
+Settled games: 483; with a DraftKings close: 259; flagged bets (|signal| >= 1.5): 51; overtime games: 33.
 
 | line                                |   threshold |   bets |   win% | 95% CI    |   ROI% at actual price | ROI 95% CI    |
 |:------------------------------------|------------:|-------:|-------:|:----------|-----------------------:|:--------------|
 | DK open                             |         1.5 |     51 |   54.9 | 41.4-67.7 |                    4.7 | -21.6 to 31.0 |
 | DK close                            |         1.5 |     51 |   49   | 35.9-62.3 |                   -6.8 | -33.1 to 19.6 |
-| first DK line seen after prediction |         1.5 |     88 |   54.5 | 44.2-64.5 |                    4.3 | -15.7 to 24.3 |
+| first DK line seen after prediction |         1.5 |     90 |   54.4 | 44.2-64.3 |                    4.1 | -15.7 to 23.9 |
 
 Closing-line value on flagged bets taken at the DK open: mean +1.25 pts; line moved toward the bet 59%, against 22%, unchanged 20%.
 
-All lined games: MAE of the close 12.88; MAE of close + signal 12.93; corr(signal, actual - close) +0.048; corr(signal, close - open) +0.287; calibration slope of (actual - close) on signal +0.71 (1.0 = signal sized correctly).
+All lined games: MAE of the close 12.88; MAE of close + signal 12.93; corr(signal, actual - close) +0.049; corr(signal, close - open) +0.296; calibration slope of (actual - close) on signal +0.74 (1.0 = signal sized correctly).
 
 ## Reconstruction predictions
 
