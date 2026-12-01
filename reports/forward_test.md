@@ -1,10 +1,10 @@
 # Frozen v1 forward test, season 2026-27
 
-Generated 2026-12-01 10:23 UTC. Log rows: 3482; prospective 2708, reconstruction 774.
+Generated 2026-12-01 21:23 UTC. Log rows: 3482; prospective 2708, reconstruction 774.
 
 ## Prospective predictions
 
-Settled games: 522; with a DraftKings close: 305; flagged bets (|signal| >= 1.5): 59; overtime games: 36.
+Settled games: 523; with a DraftKings close: 305; flagged bets (|signal| >= 1.5): 59; overtime games: 36.
 
 | line                                |   threshold |   bets |   win% | 95% CI    |   ROI% at actual price | ROI 95% CI    |
 |:------------------------------------|------------:|-------:|-------:|:----------|-----------------------:|:--------------|
