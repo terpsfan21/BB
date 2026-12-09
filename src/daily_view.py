@@ -34,7 +34,7 @@ API = "https://api.collegebasketballdata.com"
 LINE_COLS = ["obs_ts_utc", "source", "espn_id", "observed", "provider", "total", "over_odds", "under_odds",
              "open_total", "open_over", "open_under", "close_total", "close_over", "close_under", "book_last_update"]
 TH = 1.5
-MY_BOOKS = {"DraftKings", "FanDuel", "BetMGM", "Caesars"}      # the owner's books (from their filtered 4codds export)
+MY_BOOKS = {"FanDuel", "BetMGM", "Caesars"}      # the owner's current books; DraftKings is a reference they could add
 SHOP = os.path.join(ROOT, "data", "raw", "4codds", "price_shop.csv")   # hand-uploaded 4codds exports; not committed
 DAYS_AHEAD = 4
 
@@ -140,16 +140,18 @@ def main():
         # the spread of finals around the line grows with the total, so a point is worth more on a low total
         sd_g = cal["sd_intercept"] + cal["sd_per_point_of_total"] * anchor if anchor is not None else sd
         d0, d1 = dk0.total.get(e), dk1.total.get(e)
-        # the best line at the owner's books: DraftKings from the live log, or a 4codds row whose best price is at one of their books
-        cands = []
+        # the best line at the owner's books, from 4codds rows whose best price is at one of them;
+        # if none is on file, fall back to DraftKings (no account yet) so the row still shows a price, labelled as such
+        cands, ref = [], []
         if side:
             dkp = (dk1.over_odds.get(e) if side == 1 else dk1.under_odds.get(e)) if e in dk1.index else None
             if d1 is not None and not pd.isna(d1) and dkp is not None and not pd.isna(dkp):
-                cands.append((float(d1), float(dkp), "DraftKings", last_poll))    # unchanged lines are not re-logged, so use the last poll
+                ref.append((float(d1), float(dkp), "DraftKings (no account)", last_poll))    # unchanged lines are not re-logged, so use the last poll
             for x in sh.itertuples():
                 bk, pr = (x.over_book, x.over_price) if side == 1 else (x.under_book, x.under_price)
-                if bk in MY_BOOKS and not pd.isna(pr) and not (bk == "DraftKings" and cands):
+                if bk in MY_BOOKS and not pd.isna(pr):
                     cands.append((float(x.total), float(pr), bk, x.obs_ts_utc))
+            cands = cands or ref
         my = None
         for tot, pr, bk, seen in cands:
             pw = NormalDist().cdf((fair - tot) * side / sd_g)
