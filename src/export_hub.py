@@ -47,9 +47,9 @@ from ingest_4codds import norm, pair       # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
 from player_availability import attach_team_reports, read_snapshot  # noqa: E402
-from track_record import gap_cuts, gap_record, log_gap_leans, torvik_bias, log_parlay, parlay_record, v1_leans  # noqa: E402
+from track_record import gap_cuts, gap_record, log_gap_leans, log_my_projections, torvik_bias, log_parlay, parlay_record, v1_leans  # noqa: E402
 from player_impact import build_player_impact, load_player_data, log_scenarios  # noqa: E402
-from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot  # noqa: E402
+from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot, project_game  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FWD = os.path.join(ROOT, "data", "forward")
@@ -408,6 +408,14 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
         ratings = make_snapshot(games_for_ratings, prior_games, SEASON, today)
     if ratings:
         bundle["team_ratings"] = ratings
+        # Display-only second opinion; logged before tip so it can be tested later.
+        for game in slate:
+            mine = project_game(ratings, game["away"], game["home"], bool(game.get("neutral")))
+            if mine:
+                game["mine"] = mine
+        my_log = os.path.join(ROOT, "data", "raw", "leans", "my_projection.csv")
+        print(f"my projections: {sum('mine' in g for g in slate)} slate games, "
+              f"{log_my_projections(my_log, slate, ratings['trained_through'], now)} rows logged or updated")
         bundle["meta"]["sources"]["Independent team ratings"] = now
     rankings_path = Path(ROOT) / "data/raw/shootyhoops/rankings.json"
     if rankings_path.is_file():

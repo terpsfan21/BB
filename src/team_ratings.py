@@ -190,12 +190,31 @@ def make_snapshot(games, past, season_year, as_of, returning_minutes_path=None):
         before_previous = past[(past.season == season_year - 2) & (past.date < previous.date.min())]
         last = RatingSeason(previous, baselines(before_previous)).final_efficiency_effects()
         center = season.efficiency_center(last, shares)
-    rating = season.ratings(len(games), *season.fit(len(games), center)).round(4)
+    eff, pace = season.fit(len(games), center)
+    rating = season.ratings(len(games), eff, pace).round(4)
     return {
         "model": PRIOR_MODEL if snapshot_date else MODEL, "season": int(season_year),
         "date": cutoff.date().isoformat(), "trained_through": games.date.max().date().isoformat(),
         "returning_minutes_as_of": snapshot_date, "teams": rating.to_dict(orient="records"),
+        # The three constants a matchup projection needs on top of the team rows.
+        "baseline_efficiency": round(float(eff[0]), 4), "baseline_tempo": round(float(pace[0]), 4),
+        "home_edge": round(float(eff[-1]), 4),
     }
+
+
+def project_game(snapshot, away, home, neutral=False):
+    """Projected regulation score from a snapshot, or None when either team is unrated.
+    Matches RatingSeason.forecast: the spread is the home team's number (negative = home favoured)."""
+    rows = {row["team"]: row for row in snapshot["teams"]}
+    if away not in rows or home not in rows:
+        return None
+    a, h = rows[away], rows[home]
+    base, edge = snapshot["baseline_efficiency"], 0.0 if neutral else snapshot["home_edge"]
+    possessions = a["tempo"] + h["tempo"] - snapshot["baseline_tempo"]
+    away_pts = (a["adj_o"] + h["adj_d"] - base - edge) * possessions / 100
+    home_pts = (h["adj_o"] + a["adj_d"] - base + edge) * possessions / 100
+    return {"away": round(away_pts, 1), "home": round(home_pts, 1), "total": round(away_pts + home_pts, 1),
+            "spread": round(away_pts - home_pts, 1), "tempo": round(possessions, 1)}
 
 
 def main():

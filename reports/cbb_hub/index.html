@@ -347,10 +347,11 @@ function viewSlate(){
   <div class="scroll"><table><thead><tr>
     <th class="l">Tip ET</th><th class="l">Matchup</th>
     <th class="x gl">Torvik score</th><th class="x">Torvik spread</th><th class="x">Torvik total</th>
+    <th class="x gl">My score</th><th class="x">My spread</th><th>My total</th>
     <th class="gl">v1 signal</th>
     <th class="x gl">FD spread</th><th class="gl">FD total<div class="sub">${basisLbl}</div></th><th>Gap<div class="sub">Torvik − FD</div></th>
     <th class="x gl">DK total</th><th class="x">MGM total</th><th class="x l gl">FD source · age</th></tr></thead><tbody>`;
-  if (!rows.length) h += `<tr><td colspan="12" class="l note">No games match these filters.</td></tr>`;
+  if (!rows.length) h += `<tr><td colspan="15" class="l note">No games match these filters.</td></tr>`;
   for (const g of rows){
     const fdT = fdFor(g, "total"), fdS = fdFor(g, "spread"), gap = gapOf(g), dk = latestQuote(g, "DraftKings", "total"), mg = latestQuote(g, "BetMGM", "total"), k = gameKey(g);
     const sig = g.v1 ? g.v1.signal : null, flag = sig != null && Math.abs(sig) >= 1.5;
@@ -359,14 +360,16 @@ function viewSlate(){
       <td class="l">${teamCell(g.away, g.away_rk)}${teamCell(g.home, g.home_rk, g.neutral ? ' <span class="chip n" title="Neutral site: the second team is not at home">N</span>' : "")}<div class="sub">${esc(g.venue || "Venue not in feed")}${g.city ? " · " + esc(g.city) : ""}</div></td>
       <td class="x gl">${g.t_away != null ? `${num(g.t_away, 0)}–${num(g.t_home, 0)}<div class="pr">${num(g.t_away_wp, 0)}% / ${num(g.t_home_wp, 0)}%</div>` : MISS}</td>
       <td class="x">${or_(spreadTxt(g, g.t_spread))}</td><td class="x">${or_(num(g.t_total))}</td>
+      <td class="x gl">${g.mine ? `${num(g.mine.away, 0)}–${num(g.mine.home, 0)}` : MISS}</td>
+      <td class="x">${g.mine ? or_(spreadTxt(g, g.mine.spread)) : MISS}</td><td>${g.mine ? num(g.mine.total) : MISS}</td>
       <td class="gl">${sig == null ? MISS : `${sgn(sig, 2)} ${flag ? `<span class="chip ${sig > 0 ? "over" : "under"}">${sig > 0 ? "Over" : "Under"}</span>` : ""}${g.v1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}`}</td>
       <td class="x gl">${qSpread(g, fdS)}</td><td class="gl">${qTotal(fdT)}</td>
       <td class="${gapLean(gap) ? (gap > 0 ? "hot-over" : "hot-under") : ""}">${gap == null ? MISS : sgn(gap)}</td>
       <td class="x gl">${qTotal(dk)}</td><td class="x">${qTotal(mg)}</td><td class="x l gl sub">${fdT ? srcLine(fdT) : "No FanDuel quote logged"}</td></tr>`;
-    if (S.open.has(k)) h += `<tr class="detail"><td colspan="12"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
+    if (S.open.has(k)) h += `<tr class="detail"><td colspan="15"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
   }
   h += `</tbody></table></div>
-  <p class="note">Tap a game for every book and a link to its matchup. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. Spreads are for reference until a spread model exists.</p>
+  <p class="note">Tap a game for every book and a link to its matchup. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. Spreads are for reference until a spread model exists.</p>
   ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)"])}</section>`;
   $("#view").innerHTML = `<div id="daily-parlay">${viewDailyParlay()}</div>` + h; $("#f-sort").value = P.sort;
 }

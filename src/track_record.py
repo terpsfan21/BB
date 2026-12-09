@@ -282,3 +282,36 @@ def gap_record(path, finals, quote_runs):
             "clv": {"n": len(clv), "mean": round(sum(clv) / len(clv), 2) if clv else None,
                     "toward_pct": round(100 * sum(c > 0 for c in clv) / len(clv)) if clv else None},
             "bets": bets}
+
+
+MY_FIELDS = ["gid", "date", "away", "home", "tip_utc", "logged_utc", "trained_through", "my_away", "my_home",
+             "my_total", "my_spread", "torvik_total", "torvik_spread"]
+
+
+def log_my_projections(path, slate, trained_through, now):
+    """Keep the latest pre-tip independent-ratings projection for each game.  A row stops changing
+    once the game tips, so the stored number is always one made before the result."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = {}
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as stream:
+            rows = {row["gid"]: row for row in csv.DictReader(stream)}
+    changed = 0
+    for g in slate:
+        mine = g.get("mine")
+        if not mine or not g.get("tip_utc") or g["tip_utc"] <= now:
+            continue
+        row = {"gid": g["gid"], "date": g["date"], "away": g["away"], "home": g["home"], "tip_utc": g["tip_utc"],
+               "logged_utc": now, "trained_through": trained_through, "my_away": mine["away"],
+               "my_home": mine["home"], "my_total": mine["total"], "my_spread": mine["spread"],
+               "torvik_total": g.get("t_total"), "torvik_spread": g.get("t_spread")}
+        old = rows.get(g["gid"])
+        if old is None or any(str(row[k]) != str(old.get(k, "")) for k in MY_FIELDS if k != "logged_utc"):
+            rows[g["gid"]] = row
+            changed += 1
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=MY_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows.values())
+    return changed

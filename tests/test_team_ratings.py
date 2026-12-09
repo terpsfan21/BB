@@ -73,3 +73,15 @@ class TeamRatingsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_project_game_uses_home_edge_only_off_neutral_floors():
+    from team_ratings import project_game
+    snapshot = {"baseline_efficiency": 100.0, "baseline_tempo": 70.0, "home_edge": 2.0, "teams": [
+        {"team": "A", "adj_o": 110.0, "adj_d": 95.0, "tempo": 72.0},
+        {"team": "B", "adj_o": 105.0, "adj_d": 100.0, "tempo": 68.0}]}
+    home = project_game(snapshot, "A", "B")
+    neutral = project_game(snapshot, "A", "B", neutral=True)
+    assert neutral == {"away": 77.0, "home": 70.0, "total": 147.0, "spread": 7.0, "tempo": 70.0}
+    assert home["spread"] == 4.2 and home["total"] == 147.0
+    assert project_game(snapshot, "A", "Nobody") is None
