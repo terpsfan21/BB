@@ -123,3 +123,25 @@ copy the header of `data/forward/model_margin_forecasts.csv` to the ignored
 time and source with the same game metadata. The normal hub export grades available forecasts
 when a final appears in its results. It displays the closest model and the comparison count
 when at least two can be graded.
+
+### High-frequency private odds collection
+
+Run one persistent collector on the private host that already has `PROPLINE_API_KEY` set:
+
+```bash
+python3 src/poll_propline.py
+```
+
+One slate-wide request collects full-game totals, spreads and moneylines for FanDuel,
+DraftKings, BetMGM and Pinnacle. The collector uses 90-second UTC slots (at most
+960 pulls per UTC day), honors rate-limit responses and stops for the UTC reset once
+the provider reports 40 or fewer requests left. It stores UTC-dated compressed snapshots
+under `data/raw/propline/daily/`. To avoid double polling, use `python3 src/export_hub.py
+--no-fetch` for hub refreshes on that host. The exporter loads seven days of continuous
+snapshots by default. Use `--quote-days 0` to include the full private archive, which
+can produce a large bundle.
+
+The slate can show one 3–5 leg moneyline candidate per snapshot. The default book is FanDuel
+with DraftKings and BetMGM as fallbacks. The shortlist uses Torvik probabilities and recent
+prices from a single book. Combined odds are estimated from the straight prices, with a range
+of −135 to +125. The card clears when a quoted leg starts or its snapshot becomes stale.

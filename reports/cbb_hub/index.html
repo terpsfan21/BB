@@ -295,6 +295,25 @@ function srcLine(q){ if (!q) return ""; return `${esc(q.src)}${q.opener ? " · o
 function fdFor(g, mkt){ return S.prefs.basis == "first" ? firstQuote(g.gid, "FanDuel", mkt) : latestQuote(g, "FanDuel", mkt); }
 const gapOf = g => { const q = fdFor(g, "total"); return q && g.t_total != null ? g.t_total - q.pt : null; };
 
+function viewDailyParlay(){
+  if (S.bundle.meta.demo) return "";
+  const p = S.bundle.daily_parlay, now = Date.now();
+  if (!p || !p.legs.every(leg => {
+    const observed = Date.parse(leg.observed_utc);
+    return Date.parse(leg.tip_utc) > now && now - observed <= 10 * 60 * 1000;
+  })) return '<section><h2>Daily moneyline parlay</h2><p class="note">No current 3–5 leg candidate between −135 and +125 in this snapshot.</p></section>';
+  return `<section><h2>Daily moneyline parlay</h2>
+    <p><b>${esc(p.book)} · ${price(p.american)}</b> estimated combined odds · ${esc(p.date)}</p>
+    <ul>${p.legs.map(leg => `<li>${esc(leg.team)} ${price(leg.american)} vs. ${esc(leg.opponent)} · ${dtET(leg.tip_utc)}
+      <span class="sub">Price observed ${tET(leg.observed_utc)} ET</span></li>`).join("")}</ul>
+    <p class="note">Estimated from one sportsbook’s pregame straight prices. The final price may differ. Candidates are ranked using Torvik win probabilities and assume the legs are independent.</p></section>`;
+}
+
+window.setInterval(() => {
+  const panel = $("#daily-parlay");
+  if (panel) panel.innerHTML = viewDailyParlay();
+}, 30000);
+
 function viewSlate(){
   const b = S.bundle, P = S.prefs, days = [...new Set(b.slate.map(g => g.date))].sort();
   if (!days.includes(P.day)) P.day = days[0] || "";
@@ -341,7 +360,7 @@ function viewSlate(){
   h += `</tbody></table></div>
   <p class="note">Tap a game for every book and a link to its matchup. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. Spreads are for reference until a spread model exists.</p>
   ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)"])}</section>`;
-  $("#view").innerHTML = h; $("#f-sort").value = P.sort;
+  $("#view").innerHTML = `<div id="daily-parlay">${viewDailyParlay()}</div>` + h; $("#f-sort").value = P.sort;
 }
 function slateDetail(g){
   const books = ["FanDuel", "DraftKings", "BetMGM", "Pinnacle", "Bovada", "Kalshi"];
