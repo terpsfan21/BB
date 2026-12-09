@@ -1,0 +1,4 @@
+gid,espn_id,tip_utc,team,opponent,model,captured_utc,margin,source,note
+OklahomaOklahoma St.12-12,401906811,2026-12-12T19:30:00Z,Oklahoma,Oklahoma St.,Torvik,2026-12-09T19:05:14Z,-8.2,https://barttorvik.com/2027_super_sked.json,Published neutral-site line
+OklahomaOklahoma St.12-12,401906811,2026-12-12T19:30:00Z,Oklahoma,Oklahoma St.,KenPom,,,https://kenpom.com/team.php?team=Oklahoma,Subscriber game projection
+OklahomaOklahoma St.12-12,401906811,2026-12-12T19:30:00Z,Oklahoma,Oklahoma St.,EvanMiya,,,https://evanmiya.com/game-predictions,Subscriber game projection

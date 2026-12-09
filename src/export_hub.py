@@ -35,6 +35,7 @@ import gzip
 import io
 import json
 import os
+from pathlib import Path
 import sys
 import urllib.request
 
@@ -43,6 +44,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ingest_4codds import pair       # noqa: E402
+from model_margin_watch import build_margin_watch  # noqa: E402
 from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -358,6 +360,14 @@ def main(fetch=True, days=3):
     if ratings:
         bundle["team_ratings"] = ratings
         bundle["meta"]["sources"]["Independent team ratings"] = now
+    rankings_path = Path(ROOT) / "data/raw/shootyhoops/rankings.json"
+    if rankings_path.is_file():
+        with rankings_path.open(encoding="utf-8") as stream:
+            bundle["shootyhoops"] = comparisons = json.load(stream)
+        bundle["meta"]["sources"]["ShootyHoops rankings (captured)"] = comparisons["captured_utc"]
+    bundle["model_margin_watch"] = build_margin_watch(
+        [Path(FWD) / "model_margin_forecasts.csv", Path(ROOT) / "data/raw/model_margin_forecasts.csv"], res
+    )
     stamp = now.replace("-", "").replace(":", "")
     for name in ("cbb_hub_latest.json", f"cbb_hub_{stamp}.json"):
         with open(os.path.join(OUT, name), "w") as f:

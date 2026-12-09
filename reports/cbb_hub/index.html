@@ -428,6 +428,23 @@ function viewMatchup(k){
 const RCOLS = [["rk", "Rk", t => t.rk, 1], ["team", "Team", 0, 1], ["conf", "Conf", t => t.conf, 1], ["rec", "Rec", 0, 0], ["oe", "Adj O", t => t.oe, -1, t => t.oer], ["de", "Adj D", t => t.de, 1, t => t.der],
   ["bar", "Barthag", t => t.bar, -1, t => t.rk], ["t", "Tempo", t => t.t, -1], ["wab", "WAB", t => t.wab, -1, t => t.wabr],
   ["efg", "eFG%"], ["to", "TO%"], ["or", "OR%"], ["ftr", "FTR"], ["efgd", "eFG% D"], ["tod", "TO% D"], ["ord", "OR% D"], ["ftrd", "FTR D"]];
+function viewMarginWatch(){
+  const watches = S.bundle.model_margin_watch || [];
+  return watches.map(g => {
+    const fmt = n => n == null ? "—" : sgn(n, 1);
+    const final = g.actual_margin == null ? "Awaiting final score" : `Final margin: ${esc(g.team)} ${fmt(g.actual_margin)}`;
+    const best = g.closest.length ? ` · Closest: ${esc(g.closest.join(" / "))}` : "";
+    return `<section><h2>Model margin watch</h2>
+      <p><b>${esc(g.team)} vs. ${esc(g.opponent)}</b> · ${dtET(g.tip_utc)} · ${final}${best}</p>
+      <div class="scroll"><table><thead><tr><th class="l">Model</th><th>Projected margin</th><th>Error vs. final</th><th class="l">Capture / source</th></tr></thead>
+      <tbody>${g.forecasts.map(f => `<tr><td class="l">${esc(f.model)}</td><td>${fmt(f.margin)}</td>
+        <td>${f.absolute_error == null ? "—" : num(f.absolute_error)}</td><td class="l">${f.captured_utc ? dtET(f.captured_utc) : "Pending"}
+        ${/^https:\/\//i.test(f.source) ? ` · <a href="${esc(f.source)}" target="_blank" rel="noopener">Source</a>` : ""}
+        <div class="sub">${esc(f.note)}</div></td></tr>`).join("")}</tbody></table></div>
+      <p class="note">Margins are from ${esc(g.team)}’s perspective. The first verified pre-tip margin from each source is used. Closest is shown when all three forecasts and a final score are available.</p></section>`;
+  }).join("");
+}
+
 function viewRankings(){
   const P = S.prefs, T = S.bundle.teams, names = Object.keys(T), confs = [...new Set(names.map(n => T[n].conf))].sort(), nT = names.length;
   let h = `<section><div class="bar"><div class="seg" role="group" aria-label="Table"><button id="rt-teams" data-rtab="teams" aria-pressed="${P.rtab == "teams"}">Teams</button><button id="rt-cmp" data-rtab="cmp" aria-pressed="${P.rtab == "cmp"}">Compare sources</button></div>
@@ -446,6 +463,14 @@ function viewRankings(){
   } else {
     const SRC = [["torvik", "Torvik"], ["kenpom", "KenPom"], ["evanmiya", "EvanMiya"], ["mine", "My ratings"], ["market", "Market-implied"]];
     const R = {torvik: {date: ((S.bundle.meta.sources || {})["Torvik ratings (T-Rank)"] || "").slice(0, 10), rows: Object.fromEntries(names.map(n => [normTeam(n), {rank: T[n].rk, rating: +(T[n].oe - T[n].de).toFixed(1)}]))}};
+    const sh = S.bundle.shootyhoops;
+    if (sh){
+      for (const [key, column] of [["kenpom", "KenPom"], ["evanmiya", "EvanMiya"]]){
+        R[key] = {date: sh.captured_utc.slice(0, 10), captured: sh.captured_utc,
+          rows: Object.fromEntries(Object.entries(sh.teams).map(([team, values]) =>
+            [normTeam(team), {rank: values[column], rating: key === "kenpom" ? values.AdjEM : null}]))};
+      }
+    }
     const model = S.bundle.team_ratings;
     if (model?.teams?.length){
       R.mine = {date: model.date, through: model.trained_through, roster: model.returning_minutes_as_of, rows: Object.fromEntries(
@@ -454,22 +479,32 @@ function viewRankings(){
     for (const [k] of SRC.slice(1)) if (S.ratings[k]) R[k] = S.ratings[k];
     if (S.bundle.meta.demo) for (const k of ["kenpom", "evanmiya"]) if (!R[k]){ const o = names.slice().sort((a, c) => (T[c].oe - T[c].de + (k == "kenpom" ? T[c].wab : -T[c].wab)) - (T[a].oe - T[a].de + (k == "kenpom" ? T[a].wab : -T[a].wab)));
       R[k] = {date: "demo", demo: true, rows: Object.fromEntries(o.map((n, i) => [normTeam(n), {rank: i + 1, rating: +(T[n].oe - T[n].de + (k == "kenpom" ? T[n].wab : -T[n].wab)).toFixed(1)}]))}; }
-    const have = SRC.filter(([k]) => R[k]);
-    const row = n => { const key = normTeam(n), rs = have.map(([k]) => (R[k].rows[key] || {}).rank).filter(v => v != null); return {n, key, spread: rs.length > 1 ? Math.max(...rs) - Math.min(...rs) : null}; };
-    let rows = list.map(row);
-    rows.sort((a, c) => S.prefs.csort == "spread" ? (c.spread ?? -1) - (a.spread ?? -1) : T[a.n].rk - T[c.n].rk);
-    h += `<div class="bar"><div class="seg" role="group" aria-label="Order"><button id="cs-spread" data-csort="spread" aria-pressed="${P.csort == "spread"}">Biggest disagreement first</button><button id="cs-rk" data-csort="rk" aria-pressed="${P.csort == "rk"}">Torvik rank</button></div></div>
-    <div class="scroll" style="max-height:75vh;overflow-y:auto"><table><thead><tr><th class="l" rowspan="2">Team</th>${SRC.map(([k, l]) => `<th class="grp" colspan="2">${l}<div class="sub">${R[k] ? (R[k].demo ? "DEMO values" : "as of " + esc(R[k].date || "date not given") + (R[k].through ? " · games through " + esc(R[k].through) : "") + (R[k].roster ? " · preseason roster " + esc(R[k].roster) : "")) : "no data yet"}</div></th>`).join("")}<th rowspan="2">Rank range</th></tr>
+    const peers = ["torvik", "kenpom", "evanmiya"];
+    const row = n => {
+      const key = normTeam(n), ranks = peers.map(k => R[k]?.rows?.[key]?.rank)
+        .filter(rank => Number.isInteger(rank) && rank > 0).sort((a, b) => a - b);
+      return {n, key, coverage: ranks.length, consensus: ranks.length === 3 ? ranks[1] : null,
+        spread: ranks.length === 3 ? ranks[2] - ranks[0] : null};
+    };
+    const rows = list.map(row);
+    rows.sort((a, c) => {
+      if (P.csort === "spread") return (c.spread ?? -1) - (a.spread ?? -1)
+        || (a.consensus ?? Infinity) - (c.consensus ?? Infinity) || T[a.n].rk - T[c.n].rk;
+      if (P.csort === "consensus") return (a.consensus ?? Infinity) - (c.consensus ?? Infinity) || T[a.n].rk - T[c.n].rk;
+      return T[a.n].rk - T[c.n].rk;
+    });
+    h += `<div class="bar"><div class="seg" role="group" aria-label="Order"><button id="cs-spread" data-csort="spread" aria-pressed="${P.csort == "spread"}">Biggest disagreement first</button><button id="cs-consensus" data-csort="consensus" aria-pressed="${P.csort == "consensus"}">Consensus rank</button><button id="cs-rk" data-csort="rk" aria-pressed="${P.csort == "rk"}">Torvik rank</button></div></div>
+    <div class="scroll" style="max-height:75vh;overflow-y:auto"><table><thead><tr><th class="l" rowspan="2">Team</th>${SRC.map(([k, l]) => `<th class="grp" colspan="2">${l}<div class="sub">${R[k] ? (R[k].demo ? "DEMO values" : "as of " + esc(R[k].date || "date not given") + (R[k].through ? " · games through " + esc(R[k].through) : "") + (R[k].roster ? " · preseason roster " + esc(R[k].roster) : "")) : "no data yet"}</div></th>`).join("")}<th rowspan="2">Consensus</th><th rowspan="2">Rank gap</th></tr>
     <tr>${SRC.map(() => `<th class="gl">Rank</th><th>Rating</th>`).join("")}</tr></thead><tbody id="r-body">`;
-    for (const r of rows){ const tk = R.torvik.rows[r.key].rank;
+    for (const r of rows){
       h += `<tr data-n="${esc(r.key)}"><td class="l"><b>${esc(r.n)}</b> <span class="pr">${esc(T[r.n].conf)}</span></td>${SRC.map(([k]) => { const v = R[k] && R[k].rows[r.key]; if (!v) return `<td class="gl">${MISS}</td><td>${MISS}</td>`;
-        const d = k == "torvik" || v.rank == null ? 0 : tk - v.rank;
-        return `<td class="gl">${v.rank ?? "—"}${d ? ` <span class="${d > 0 ? "up" : "down"}" title="${d > 0 ? "Ranks this team higher than Torvik" : "Ranks this team lower than Torvik"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>` : ""}</td><td>${v.rating == null ? "—" : num(v.rating)}${k === "mine" && v.adj_o != null
+        const d = !peers.includes(k) || r.consensus == null || v.rank == null ? 0 : r.consensus - v.rank;
+        return `<td class="gl">${v.rank ?? "—"}${d ? ` <span class="${d > 0 ? "up" : "down"}" title="${d > 0 ? "Ranks this team higher than consensus" : "Ranks this team lower than consensus"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>` : ""}</td><td>${v.rating == null ? "—" : num(v.rating)}${k === "mine" && v.adj_o != null
           ? `<div class="sub">O ${num(v.adj_o)} · D ${num(v.adj_d)} · pace ${num(v.tempo)} · ${esc(v.games)} GP</div>` : ""}</td>`; }).join("")}
-        <td class="${r.spread >= 25 ? "hot-under" : ""}">${r.spread ?? "—"}</td></tr>`; }
-    h += `</tbody></table></div><p class="note">Torvik's rating here is adjusted offense minus adjusted defense. ▲ means that source ranks the team higher than Torvik does, ▼ lower. KenPom and EvanMiya stay blank until you import a CSV from your own subscription under Data. My ratings use opponent- and venue-adjusted scoring and pace from completed games. Market-implied ratings can be added by CSV. The frozen v1 signal is a game-level totals signal and lives on the slate, not here.</p>`;
+        <td>${r.consensus ?? `—<div class="sub">${r.coverage}/3 sources</div>`}</td><td class="${r.spread >= 25 ? "hot-under" : ""}">${r.spread ?? "—"}</td></tr>`; }
+    h += `</tbody></table></div><p class="note">Consensus is the median of Torvik, KenPom and EvanMiya. Rank gap is the highest rank number minus the lowest. Arrows show each source’s distance from consensus. All three ranks are required. Authorized CSV imports override the saved ShootyHoops inputs. My ratings use opponent- and venue-adjusted scoring and pace from completed games. Market-implied ratings can be added by CSV. The frozen v1 signal is a game-level totals signal and lives on the slate, not here.</p>`;
   }
-  h += sourcesLine(["Torvik ratings (T-Rank)", "Torvik four factors and splits"]) + `</section>`;
+  h += sourcesLine(["Torvik ratings (T-Rank)", "Torvik four factors and splits", "ShootyHoops rankings (captured)"]) + `</section>` + viewMarginWatch();
   $("#view").innerHTML = h;
 }
 

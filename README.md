@@ -108,3 +108,17 @@ last season's minutes, and a date before the first game in the season cache. Tea
 usable returning minutes or previous-season effects get zero carryover. With no roster
 file, the hub defaults to the original baseline. The Rankings panel displays the roster
 date when a prior is used.
+
+### Consensus rankings and model margin watch
+
+**Rankings → Compare sources** shows the median and range of the Torvik, KenPom and EvanMiya
+ranks when all three are present. The hub accepts manual ratings CSVs and can also use the
+public ShootyHoops snapshot written by `src/collect_shootyhoops.py` (Playwright + Chromium).
+Per-source dates are shown. The independent ratings and market ratings remain separate.
+
+The model margin watch keeps the first verified pre-tip forecast for each source and game.
+Margins use the team listed in the `team` column's perspective. For subscriber projections,
+copy the header of `data/forward/model_margin_forecasts.csv` to the ignored
+`data/raw/model_margin_forecasts.csv` and append the model's actual projected margin, capture
+time and source with the same game metadata. The normal hub export grades available forecasts
+when a final appears in its results. It displays the closest model after all three can be graded.
