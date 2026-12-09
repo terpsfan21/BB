@@ -58,6 +58,14 @@ class PropLineDailyTests(unittest.TestCase):
         pick = daily_parlay(slate, quotes, now, date)
         self.assertEqual(pick["american"], -105)
         self.assertEqual({leg["gid"] for leg in pick["legs"]}, {"0", "1", "2"})
+        self.assertGreater(pick["ev"], 0)
+        self.assertTrue(all(leg["ev"] >= 0 for leg in pick["legs"]))
+        filler = dict(slate[0], gid="9", t_home_wp=99.5, t_away_wp=0.5)
+        short = {"gid": "9", "book": "FanDuel", "mkt": "moneyline", "last": "2026-12-09T19:59:00Z", "p1": -30000, "p2": 5000}
+        self.assertNotIn("9", {leg["gid"] for leg in daily_parlay(slate + [filler], quotes + [short], now, date)["legs"]})
+        slate[0]["t_home_wp"] = 70          # -400 at 70% is a losing price: that leg, and so the parlay, drops out
+        self.assertIsNone(daily_parlay(slate, quotes, now, date))
+        slate[0]["t_home_wp"] = 83
         quotes[2]["book"] = "BetMGM"
         self.assertIsNone(daily_parlay(slate, quotes, now, date))
         quotes[2].update(book="FanDuel", last="2026-12-09T19:40:00Z")

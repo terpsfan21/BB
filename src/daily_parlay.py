@@ -7,6 +7,8 @@ BOOKS = ("FanDuel", "DraftKings", "BetMGM")
 MIN_PRICE, MAX_PRICE = 1 + 100 / 135, 2.25
 MAX_AGE = timedelta(minutes=10)
 SHORTLIST = 24
+MIN_LEG_PRICE = 1.10   # no leg shorter than -1000: it adds risk without adding price
+MIN_LEG_EV = 0.0       # every leg must be at least break-even by its Torvik win probability
 
 
 def decimal_price(american):
@@ -42,11 +44,13 @@ def daily_parlay(slate, quotes, now_utc, date):
                 american = quote[field]
                 price = decimal_price(american)
                 win_prob = game.get(f"t_{side}_wp")
-                if price and price <= MAX_PRICE and win_prob is not None and 0 < win_prob <= 100:
+                if (price and MIN_LEG_PRICE <= price <= MAX_PRICE and win_prob is not None and 0 < win_prob <= 100
+                        and price * win_prob / 100 - 1 >= MIN_LEG_EV):
                     candidates.append({
                         "gid": gid, "team": game[side], "opponent": game["away" if side == "home" else "home"],
                         "tip_utc": game["tip_utc"], "american": american, "decimal": price,
-                        "probability": win_prob / 100, "observed_utc": quote["last"],
+                        "probability": win_prob / 100, "ev": round(price * win_prob / 100 - 1, 4),
+                        "observed_utc": quote["last"],
                     })
         candidates.sort(key=lambda x: (x["decimal"] * x["probability"], x["probability"]), reverse=True)
         shortlist = candidates[:SHORTLIST]
@@ -66,5 +70,6 @@ def daily_parlay(slate, quotes, now_utc, date):
             (_, probability), legs, price = best
             american = 100 * (price - 1) if price >= 2 else -100 / (price - 1)
             return {"book": book, "date": date, "american": round(american),
-                    "probability": round(probability, 4), "legs": list(legs)}
+                    "probability": round(probability, 4), "ev": round(price * probability - 1, 4),
+                    "legs": list(legs)}
     return None

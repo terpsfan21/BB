@@ -308,11 +308,11 @@ function viewDailyParlay(){
   const stale = p && p.legs.some(leg => now - Date.parse(leg.observed_utc) > 10 * 60 * 1000);
   if (!p || !p.legs.every(leg => Date.parse(leg.tip_utc) > now)) return '<section><h2>Daily moneyline parlay</h2><p class="note">No current 3–5 leg candidate between −135 and +125 in this snapshot.</p></section>';
   return `<section><h2>Daily moneyline parlay</h2>
-    <p><b>${esc(p.book)} · ${price(p.american)}</b> estimated combined odds · ${esc(p.date)}</p>
+    <p><b>${esc(p.book)} · ${price(p.american)}</b> estimated combined odds · ${esc(p.date)}${p.ev != null ? ` · Torvik win chance ${num(p.probability * 100)}% · expected value ${sgn(+(p.ev * 100).toFixed(1))}%` : ""}</p>
     <ul>${p.legs.map(leg => `<li>${esc(leg.team)} ${price(leg.american)} vs. ${esc(leg.opponent)} · ${dtET(leg.tip_utc)}
-      <span class="sub">Price observed ${tET(leg.observed_utc)} ET</span></li>`).join("")}</ul>
+      <span class="sub">${leg.ev != null ? `Torvik ${num(leg.probability * 100)}% · EV ${sgn(+(leg.ev * 100).toFixed(1))}% · ` : ""}Price observed ${tET(leg.observed_utc)} ET</span></li>`).join("")}</ul>
     ${stale ? `<p class="note"><b>Prices are from the last hub refresh, more than 10 minutes ago.</b> Check the sportsbook before using them.</p>` : ""}
-    <p class="note">Estimated from one sportsbook’s pregame straight prices. The final price may differ. Candidates are ranked using Torvik win probabilities and assume the legs are independent.</p></section>`;
+    <p class="note">Estimated from one sportsbook’s pregame straight prices. The final price may differ. Every leg must be break-even or better by Torvik’s win probability and no shorter than −1000. Candidates are ranked by expected value and assume the legs are independent.</p></section>`;
 }
 
 window.setInterval(() => {
