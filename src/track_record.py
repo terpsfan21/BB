@@ -182,16 +182,31 @@ def parlay_record(path, scores):
 
 # ----------------------------------------------------------------------------- Torvik against FanDuel
 GAP_COLUMNS = ["logged_utc", "gid", "date", "tip_utc", "away", "home", "torvik_total", "fanduel_total",
-               "over_price", "under_price", "gap", "quote_seen_utc"]
+               "over_price", "under_price", "gap", "quote_seen_utc", "torvik_bias", "over_cut", "under_cut"]
 GAP_THRESHOLD = 1.5              # the same cut the Slate page shades
 GAP_FRESH_SECONDS = 1800         # the FanDuel total must have been seen in the last 30 minutes
+BIAS_MIN_GAMES = 200             # games needed before Torvik's running miss is trusted
+
+
+def torvik_bias(games, before):
+    """Mean of (final total - Torvik's projected total) over this season's games played before `before`
+    (YYYY-MM-DD).  Positive means Torvik has been running low.  games: (date, projected, final) tuples."""
+    errors = [final - projected for date, projected, final in games
+              if date < before and projected is not None and final is not None and projected == projected and final == final]
+    return round(sum(errors) / len(errors), 1) if len(errors) >= BIAS_MIN_GAMES else 0.0
+
+
+def gap_cuts(bias):
+    """(over cut, under cut).  The side that Torvik's running miss inflates needs that much more gap:
+    when Torvik runs low its totals sit under the market for no reason, so Under leans must clear more."""
+    return round(GAP_THRESHOLD + max(0.0, -bias), 1), round(GAP_THRESHOLD + max(0.0, bias), 1)
 
 
 def _seconds(a, b):
     return (dt.datetime.fromisoformat(a) - dt.datetime.fromisoformat(b)).total_seconds()
 
 
-def log_gap_leans(path, slate, quote_runs, now):
+def log_gap_leans(path, slate, quote_runs, now, bias=0.0):
     """Log each game once, the first time a fresh FanDuel total and a Torvik total are both on hand
     before tip.  Every game is logged, flagged or not, so the choice of leans cannot drift later."""
     path = Path(path)
@@ -214,7 +229,8 @@ def log_gap_leans(path, slate, quote_runs, now):
         rows.append({"logged_utc": now, "gid": game["gid"], "date": game["date"], "tip_utc": game["tip_utc"],
                      "away": game["away"], "home": game["home"], "torvik_total": game["t_total"],
                      "fanduel_total": q["pt"], "over_price": q.get("p1"), "under_price": q.get("p2"),
-                     "gap": round(game["t_total"] - q["pt"], 1), "quote_seen_utc": q["last"]})
+                     "gap": round(game["t_total"] - q["pt"], 1), "quote_seen_utc": q["last"],
+                     "torvik_bias": bias, "over_cut": gap_cuts(bias)[0], "under_cut": gap_cuts(bias)[1]})
     if rows:
         new = not path.exists()
         with path.open("a", encoding="utf-8", newline="") as stream:
@@ -239,7 +255,9 @@ def gap_record(path, finals, quote_runs):
     bets, pending = [], 0
     for row in logged:
         gap = float(row["gap"])
-        if abs(gap) < GAP_THRESHOLD:
+        over_cut = float(row.get("over_cut") or GAP_THRESHOLD)        # the cuts fixed when the game was logged
+        under_cut = float(row.get("under_cut") or GAP_THRESHOLD)
+        if not (gap >= over_cut or gap <= -under_cut):
             continue
         if row["gid"] not in finals:
             pending += 1
@@ -249,6 +267,7 @@ def gap_record(path, finals, quote_runs):
         price = row["over_price" if side == "Over" else "under_price"]
         bet = {"gid": row["gid"], "date": row["date"], "away": row["away"], "home": row["home"], "side": side, "gap": gap,
                "torvik_total": float(row["torvik_total"]), "logged_utc": row["logged_utc"], "final_total": finals[row["gid"]],
+               "cut": over_cut if side == "Over" else under_cut,
                "fanduel": {"line": line, "price": float(price) if price not in (None, "") else None, "result": result, "units": units}}
         before_tip = [q for q in closing.get(row["gid"], []) if q["first"] < row["tip_utc"]]
         if before_tip:

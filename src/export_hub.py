@@ -47,7 +47,7 @@ from ingest_4codds import norm, pair       # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
 from player_availability import attach_team_reports, read_snapshot  # noqa: E402
-from track_record import gap_record, log_gap_leans, log_parlay, parlay_record, v1_leans  # noqa: E402
+from track_record import gap_cuts, gap_record, log_gap_leans, torvik_bias, log_parlay, parlay_record, v1_leans  # noqa: E402
 from player_impact import build_player_impact, load_player_data, log_scenarios  # noqa: E402
 from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot  # noqa: E402
 
@@ -446,7 +446,13 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
         parlay_log = Path(ROOT) / "data/raw/parlay/daily_parlay_log.csv"
         log_parlay(parlay_log, bundle["daily_parlay"], now)
         gap_log = Path(ROOT) / "data/raw/leans/torvik_fanduel_gap.csv"
-        print(f"gap leans: {log_gap_leans(gap_log, slate, qruns, now)} games newly logged")
+        played = sk[(sk.played == 1) & (sk.gtype != 99)]
+        bias = torvik_bias(zip(played.date, pd.to_numeric(played.away_proj, errors="coerce") + pd.to_numeric(played.home_proj, errors="coerce"),
+                               pd.to_numeric(played.away_pts, errors="coerce") + pd.to_numeric(played.home_pts, errors="coerce")), d0)
+        over_cut, under_cut = gap_cuts(bias)
+        bundle["gap_rule"] = {"torvik_bias": bias, "over_cut": over_cut, "under_cut": under_cut, "games_before": d0}
+        print(f"gap leans: Torvik bias {bias:+.1f}, cuts over {over_cut} / under {under_cut}; "
+              f"{log_gap_leans(gap_log, slate, qruns, now, bias)} games newly logged")
         scores = {r["gid"]: (r["away"], r["home"], r["away_pts"], r["home_pts"]) for r in res}
         finals = {r["gid"]: r["away_pts"] + r["home_pts"] for r in res}
         every = pd.read_csv(f"{FWD}/predictions.csv", dtype=str).to_dict("records")

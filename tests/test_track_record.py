@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from src.track_record import gap_record, grade_total, log_gap_leans, log_parlay, parlay_record, v1_leans
+from src.track_record import gap_cuts, torvik_bias, gap_record, grade_total, log_gap_leans, log_parlay, parlay_record, v1_leans
 
 
 class TrackRecordTests(unittest.TestCase):
@@ -72,6 +72,21 @@ class TrackRecordTests(unittest.TestCase):
             bet = out["bets"][0]
             self.assertEqual((bet["side"], bet["gap"], bet["fanduel"]["result"], bet["fanduel"]["units"]), ("Over", 4.5, "W", 0.909))
             self.assertEqual((bet["close_line"], bet["clv"]), (148.5, 3.0))
+
+    def test_the_cut_rises_on_the_side_torviks_running_miss_inflates(self):
+        games = [("2026-11-%02d" % (1 + i % 28), 140.0, 143.0) for i in range(300)] + [("2026-12-09", 140.0, 200.0)]
+        self.assertEqual(torvik_bias(games, "2026-12-09"), 3.0)                  # the Dec 9 game is not used on Dec 9
+        self.assertEqual(torvik_bias(games[:50], "2026-12-09"), 0.0)             # too few games: no adjustment
+        self.assertEqual((gap_cuts(3.0), gap_cuts(-2.0), gap_cuts(0.0)), ((1.5, 4.5), (3.5, 1.5), (1.5, 1.5)))
+        game = {"date": "2026-12-09", "tip_utc": "2026-12-10T00:00:00Z", "away": "A", "home": "H"}
+        slate = [dict(game, gid="u3", t_total=142.0), dict(game, gid="u5", t_total=140.0), dict(game, gid="o2", t_total=147.0)]
+        quotes = [{"gid": g["gid"], "book": "FanDuel", "mkt": "total", "pt": 145.0, "p1": -110, "p2": -110,
+                   "first": "2026-12-09T19:00:00Z", "last": "2026-12-09T19:59:00Z"} for g in slate]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "gap.csv"
+            log_gap_leans(path, slate, quotes, "2026-12-09T20:00:00Z", bias=3.0)
+            out = gap_record(path, {"u3": 150, "u5": 150, "o2": 150}, quotes)
+            self.assertEqual({b["gid"]: b["side"] for b in out["bets"]}, {"u5": "Under", "o2": "Over"})   # a 3-point under gap no longer counts
 
 
 if __name__ == "__main__":

@@ -301,6 +301,8 @@ function qSpread(g, q){ return q ? `${spreadTxt(g, q.pt)}<div class="pr">${esc(g
 function srcLine(q){ if (!q) return ""; return `${esc(q.src)}${q.opener ? " · opener" : ""} · ${tET(q.seen)} ET · ${age(S.now - Date.parse(q.seen))} old`; }
 function fdFor(g, mkt){ return S.prefs.basis == "first" ? firstQuote(g.gid, "FanDuel", mkt) : latestQuote(g, "FanDuel", mkt); }
 const gapOf = g => { const q = fdFor(g, "total"); return q && g.t_total != null ? g.t_total - q.pt : null; };
+/* a gap is a lean when it clears the cut for its side; the Under cut is raised while Torvik's totals run low (and the reverse) */
+const gapLean = gap => { const r = S.bundle.gap_rule || {over_cut: 1.5, under_cut: 1.5}; return gap == null ? 0 : gap >= r.over_cut ? 1 : gap <= -r.under_cut ? -1 : 0; };
 
 function viewDailyParlay(){
   if (S.bundle.meta.demo) return "";
@@ -326,7 +328,7 @@ function viewSlate(){
   const confs = [...new Set(b.slate.flatMap(g => [g.away_conf, g.home_conf]).filter(Boolean))].sort();
   const pinned = g => P.pins.some(p => normTeam(p) == normTeam(g.away) || normTeam(p) == normTeam(g.home));
   let rows = b.slate.filter(g => g.date == P.day && (!P.conf || g.away_conf == P.conf || g.home_conf == P.conf));
-  if (P.gapOnly) rows = rows.filter(g => Math.abs(gapOf(g) ?? 0) >= 1.5);
+  if (P.gapOnly) rows = rows.filter(g => gapLean(gapOf(g)));
   if (P.v1Only) rows = rows.filter(g => g.v1 && Math.abs(g.v1.signal) >= 1.5);
   if (P.fdOnly) rows = rows.filter(g => fdFor(g, "total"));
   const key = {tip: g => g.tip_utc || "9", gap: g => -Math.abs(gapOf(g) ?? -1), v1: g => -Math.abs(g.v1 ? g.v1.signal : -1)}[P.sort];
@@ -359,7 +361,7 @@ function viewSlate(){
       <td class="x">${or_(spreadTxt(g, g.t_spread))}</td><td class="x">${or_(num(g.t_total))}</td>
       <td class="gl">${sig == null ? MISS : `${sgn(sig, 2)} ${flag ? `<span class="chip ${sig > 0 ? "over" : "under"}">${sig > 0 ? "Over" : "Under"}</span>` : ""}${g.v1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}`}</td>
       <td class="x gl">${qSpread(g, fdS)}</td><td class="gl">${qTotal(fdT)}</td>
-      <td class="${gap != null && Math.abs(gap) >= 1.5 ? (gap > 0 ? "hot-over" : "hot-under") : ""}">${gap == null ? MISS : sgn(gap)}</td>
+      <td class="${gapLean(gap) ? (gap > 0 ? "hot-over" : "hot-under") : ""}">${gap == null ? MISS : sgn(gap)}</td>
       <td class="x gl">${qTotal(dk)}</td><td class="x">${qTotal(mg)}</td><td class="x l gl sub">${fdT ? srcLine(fdT) : "No FanDuel quote logged"}</td></tr>`;
     if (S.open.has(k)) h += `<tr class="detail"><td colspan="12"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
   }
@@ -476,7 +478,7 @@ function viewResults(){
   const gp = t.gap;
   if (gp){ const x = gp.summary;
     h += `<section><h2>Torvik total against FanDuel</h2>
-    <p class="note">Each game is logged once, the first time the hub has both a Torvik total and a fresh FanDuel total before tip. A gap of ${num(gp.threshold)} points or more is a lean: Over when Torvik is higher, Under when lower. Graded at the FanDuel line and price that were logged. This is the gap shaded on the Slate.</p>
+    <p class="note">Each game is logged once, the first time the hub has both a Torvik total and a fresh FanDuel total before tip. A lean is Over when Torvik is at least ${num((S.bundle.gap_rule || {}).over_cut ?? gp.threshold)} points above FanDuel, Under when at least ${num((S.bundle.gap_rule || {}).under_cut ?? gp.threshold)} below. ${S.bundle.gap_rule && S.bundle.gap_rule.torvik_bias ? `Games this season have finished ${sgn(S.bundle.gap_rule.torvik_bias)} points against Torvik’s total on average, so the cut on that side is raised by that much; it is recalculated each day from earlier games only and fixed for a game when it is logged.` : ""} Graded at the FanDuel line and price that were logged. These are the gaps shaded on the Slate.</p>
     <p><b>${x.bets ? `${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}` : "No settled leans yet"}</b>${x.bets ? ` · win rate ${pct(x.win_pct)} · ${u(x.units)} · return ${sgn(x.roi_pct)}%` : ""} · ${gp.pending} pending · ${gp.games_logged} games logged${gp.clv.n ? ` · FanDuel line moved ${sgn(gp.clv.mean, 2)} points toward the lean on average (${gp.clv.toward_pct}% of the time)` : ""}</p>
     ${gp.bets.length ? `<div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Torvik</th><th>FanDuel</th><th></th><th>Final</th><th title="Last FanDuel total seen before tip">FanDuel pre-tip</th><th title="Points the FanDuel line moved toward the lean after it was logged">Line move</th></tr></thead><tbody>
     ${gp.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip ${b.side == "Over" ? "over" : "under"}">${b.side}</span> ${sgn(b.gap)}</td><td>${num(b.torvik_total)}</td>${cell(b.fanduel)}<td>${b.final_total}</td><td>${b.close_line == null ? "—" : num(b.close_line)}</td><td>${b.clv == null ? "—" : sgn(b.clv)}</td></tr>`).join("")}</tbody></table></div>` : ""}</section>`; }
