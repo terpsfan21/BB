@@ -1,0 +1,7 @@
+{
+ "beta_close": 0.708,
+ "resid_sd_close": 16.824,
+ "n": 39185,
+ "seasons": "2019-2026",
+ "method": "OLS of (final total - closing total) on the walk-forward out-of-sample factor signal, date-clustered; no 2026-27 results used"
+}

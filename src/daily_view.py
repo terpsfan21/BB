@@ -33,7 +33,7 @@ VIEW = os.path.join(FWD, "view")
 API = "https://api.collegebasketballdata.com"
 LINE_COLS = ["obs_ts_utc", "source", "espn_id", "observed", "provider", "total", "over_odds", "under_odds",
              "open_total", "open_over", "open_under", "close_total", "close_over", "close_under", "book_last_update"]
-TH, BIG = 1.5, 3.0
+TH = 1.5
 DAYS_AHEAD = 4
 
 
@@ -72,6 +72,13 @@ def log_bovada(now, today):
     return len(rows)
 
 
+def american(p):
+    """Fair American odds for a win probability."""
+    if p is None or not 0 < p < 1:
+        return None
+    return round(-100 * p / (1 - p)) if p >= 0.5 else round(100 * (1 - p) / p)
+
+
 def num(v, nd=1):
     return None if v is None or pd.isna(v) else round(float(v), nd)
 
@@ -98,6 +105,12 @@ def main():
     saved = set(src[src.source.astype(str).str.startswith("current_copy")].ratings_snapshot)
 
     # ------------------------------------------------------------------ board
+    # Fair total and win chance.  The signal estimates (final - market total); past seasons show the
+    # final lands about beta * signal from the close, with a spread of sd points (calibration.json,
+    # fitted on walk-forward signals from earlier seasons; no 2026-27 result is used).
+    cal = json.load(open(f"{VIEW}/calibration.json"))
+    beta, sd = cal["beta_close"], cal["resid_sd_close"]
+    from statistics import NormalDist
     b = p.sort_values("run_ts_utc").drop_duplicates("muid", keep="last")
     b = b[(b.game_date >= str(today)) & (b.game_date <= str(today + dt.timedelta(days=DAYS_AHEAD)))].copy()
     first = lambda prov: pre[pre.provider == prov].drop_duplicates("espn_id", keep="first").set_index("espn_id")   # noqa: E731
@@ -118,6 +131,9 @@ def main():
         price = None
         if side and e in dk1.index:
             price = dk1.over_odds.get(e) if side == 1 else dk1.under_odds.get(e)
+        anchor = next((books[k] for k in ("DraftKings", "Bovada", "Kalshi") if k in books), None)
+        fair = anchor + beta * s if anchor is not None else None
+        pwin = NormalDist().cdf((fair - best) * side / sd) if (side and fair is not None and best is not None) else None
         tip_et = tip.tz_convert("America/New_York") if tip is not None else None
         rows.append({
             "game": f"{r.team1_away} at {r.team2_home}" if not r.neutral else f"{r.team1_away} vs {r.team2_home}",
@@ -127,7 +143,8 @@ def main():
             "away": r.team1_away, "home": r.team2_home, "neutral": int(r.neutral),
             "signal": round(s, 2), "abs_signal": round(abs(s), 2),
             "play": "Over" if side == 1 else ("Under" if side == -1 else ""),
-            "tier": "big" if abs(s) >= BIG else ("bet" if side else ""),
+            "tier": "bet" if side else "",
+            "fair_total": num(fair), "win_pct": num(100 * pwin if pwin is not None else None), "fair_odds": american(pwin),
             "status": "started" if (tip is not None and tip <= pd.Timestamp(now)) else "upcoming",
             "dk_first": num(d0), "dk_now": num(d1),
             "dk_move": num(d1 - d0) if d0 is not None and d1 is not None and not pd.isna(d0) and not pd.isna(d1) else None,
@@ -187,6 +204,7 @@ def main():
 
     code = open(os.path.abspath(__file__)).read()
     meta = [{"label": "daily_view.py", "value": code, "type": "code", "lang": "python"},
+            {"label": "Fair-total calibration", "value": json.dumps(cal)},
             {"label": "Inputs", "value": "data/forward/predictions.csv, lines.csv, ratings_sources.csv; Torvik results file"}]
     json.dump({"board": board, "scorecard": sc, "recent": rec, "summary": [summ], "meta": meta},
               open(f"{VIEW}/view.json", "w"), allow_nan=False)

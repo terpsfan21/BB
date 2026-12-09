@@ -24,8 +24,8 @@ def main(y=2027):
     ln = pd.read_csv(f"{FWD}/lines.csv", dtype={"espn_id": str})
     res = B.load_sked(y)[["muid", "t1_pts", "t2_pts", "overtimes"]]
     res["total"] = res.t1_pts + res.t2_pts
-    post = ln[(ln.observed == "post_game") & (ln.provider == "DraftKings")].drop_duplicates("espn_id", keep="last")
-    pre = ln[(ln.observed == "pre_tip") & (ln.provider == "DraftKings")].sort_values("obs_ts_utc")
+    post = ln[(ln.observed == "post_game") & (ln.provider.replace({"Draft Kings": "DraftKings"}) == "DraftKings")].drop_duplicates("espn_id", keep="last")
+    pre = ln[(ln.observed == "pre_tip") & (ln.provider.replace({"Draft Kings": "DraftKings"}) == "DraftKings")].sort_values("obs_ts_utc")
     out = ["# Frozen v1 forward test, season %d-%02d\n" % (y - 1, y % 100)]
     out.append(f"Generated {pd.Timestamp.utcnow():%Y-%m-%d %H:%M} UTC. Log rows: {len(p)}; "
                f"prospective {int((p.kind=='prospective').sum())}, reconstruction {int((p.kind=='reconstruction').sum())}.\n")
