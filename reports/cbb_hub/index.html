@@ -53,6 +53,8 @@ tr.day td{background:var(--fg);color:var(--bg);font-family:var(--display);font-w
 .chip{display:inline-block;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding:0 6px;border-radius:3px;border:1px solid currentColor}
 .chip.over{color:var(--over)}.chip.under{color:var(--under)}.chip.flag{color:var(--warn)}.chip.demo{color:var(--accent)}.chip.ok{color:var(--good)}.chip.bad{color:var(--bad)}.chip.n{color:var(--muted)}
 td.hot-over{background:color-mix(in oklab,var(--over) 20%,transparent);font-weight:600}
+td.ev{background:color-mix(in oklab,var(--bad) 24%,transparent)}
+.evtag{color:var(--bad);font-weight:700;font-size:11px;white-space:nowrap}
 td.hot-under{background:color-mix(in oklab,var(--under) 22%,transparent);font-weight:600}
 .pr{color:var(--muted);font-size:11px}
 .miss{color:var(--muted)}
@@ -151,7 +153,7 @@ function tint(rank, n){ if (rank == null || !n) return ""; const p = (rank - 1) 
 
 /* ---------------------------------------------------------------- state */
 const S = { live: null, bundle: null, mode: "live", Q: {}, now: Date.now(),
-  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", gapOnly: false, v1Only: false, fdOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread" },
+  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", gapOnly: false, v1Only: false, fdOnly: false, evOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread" },
   alerts: null, ratings: {}, open: new Set(), storeNote: "" };
 const SRC_CHANGE_ONLY = new Set(["ESPN odds log", "Kalshi API"]);   // these logs record a line only when it changes
 const STALE_MIN = 30;
@@ -186,6 +188,28 @@ function firstQuote(gid, book, mkt){
 }
 const capNow = g => { const n = new Date(S.now).toISOString().slice(0, 19) + "Z"; return g.tip_utc && g.tip_utc < n ? g.tip_utc : n; };
 const latestQuote = (g, book, mkt) => quoteAt(g.gid, book, mkt, capNow(g));
+/* +EV on FanDuel: FanDuel's price against Pinnacle's no-vig price on the same line, before tip, with both
+   quotes seen within 15 minutes of each other. EV is per unit staked; flagged at 1% or more. */
+const dec = a => a == null ? null : a > 0 ? 1 + a / 100 : 1 + 100 / -a;
+const EV_MIN = 0.01, EV_GAP_MS = 15 * 60e3;
+function fdEV(g, mkt){
+  const f = latestQuote(g, "FanDuel", mkt), p = latestQuote(g, "Pinnacle", mkt);
+  if (!f || !p || f.p1 == null || f.p2 == null || p.p1 == null || p.p2 == null) return null;
+  if (mkt != "moneyline" && f.pt !== p.pt) return null;
+  if (g.tip_utc && Date.parse(g.tip_utc) <= S.now) return null;
+  if (Math.abs(Date.parse(f.seen) - Date.parse(p.seen)) > EV_GAP_MS) return null;
+  const a = 1 / dec(p.p1), b = 1 / dec(p.p2);
+  /* power method: raise both implied chances to the power that makes them total 1. Unlike a straight
+     rescale it does not overstate long shots, which would otherwise flag big underdogs by mistake. */
+  let lo = 1, hi = 3; for (let i = 0; i < 40; i++){ const k = (lo + hi) / 2; (a ** k + b ** k > 1) ? lo = k : hi = k; }
+  const fair = a ** lo;
+  const e1 = fair * dec(f.p1) - 1, e2 = (1 - fair) * dec(f.p2) - 1;
+  const names = mkt == "total" ? ["Over", "Under"] : [g.home, g.away];
+  const best = e1 >= e2 ? {ev: e1, side: names[0], price: f.p1, fair} : {ev: e2, side: names[1], price: f.p2, fair: 1 - fair};
+  return best.ev >= EV_MIN ? best : null;
+}
+const evTag = (e, pre = "") => e ? `<div class="evtag" title="FanDuel price against Pinnacle's no-vig price (${(e.fair * 100).toFixed(1)}% fair chance)">${pre}+EV ${(e.ev * 100).toFixed(1)}% · ${esc(e.side)} ${price(e.price)}</div>` : "";
+const anyEV = g => fdEV(g, "spread") || fdEV(g, "total") || fdEV(g, "moneyline");
 
 /* ---------------------------------------------------------------- storage (personal, private to you) */
 const store = { db: null, uid: null, ready: null };
@@ -331,6 +355,7 @@ function viewSlate(){
   if (P.gapOnly) rows = rows.filter(g => gapLean(gapOf(g)));
   if (P.v1Only) rows = rows.filter(g => g.v1 && Math.abs(g.v1.signal) >= 1.5);
   if (P.fdOnly) rows = rows.filter(g => fdFor(g, "total"));
+  if (P.evOnly) rows = rows.filter(anyEV);
   const key = {tip: g => g.tip_utc || "9", gap: g => -Math.abs(gapOf(g) ?? -1), v1: g => -Math.abs(g.v1 ? g.v1.signal : -1)}[P.sort];
   rows.sort((a, c) => (pinned(c) - pinned(a)) || (key(a) < key(c) ? -1 : key(a) > key(c) ? 1 : 0));
   const basisLbl = P.basis == "first" ? "first seen" : "latest";
@@ -342,6 +367,7 @@ function viewSlate(){
     <button id="t-gap" data-tog="gapOnly" aria-pressed="${P.gapOnly}">Torvik gap 1.5+</button>
     <button id="t-v1" data-tog="v1Only" aria-pressed="${P.v1Only}">v1 signal 1.5+</button>
     <button id="t-fd" data-tog="fdOnly" aria-pressed="${P.fdOnly}">Has FanDuel total</button>
+    <button id="t-ev" data-tog="evOnly" aria-pressed="${P.evOnly}">FanDuel +EV</button>
     <label>Pinned <input type="text" id="f-pins" size="14" value="${esc(P.pins.join(", "))}" title="Teams kept at the top, separated by commas"></label>
   </div>
   <div class="scroll"><table><thead><tr>
@@ -354,22 +380,23 @@ function viewSlate(){
   if (!rows.length) h += `<tr><td colspan="15" class="l note">No games match these filters.</td></tr>`;
   for (const g of rows){
     const fdT = fdFor(g, "total"), fdS = fdFor(g, "spread"), gap = gapOf(g), dk = latestQuote(g, "DraftKings", "total"), mg = latestQuote(g, "BetMGM", "total"), k = gameKey(g);
+    const evS = fdEV(g, "spread"), evT = fdEV(g, "total"), evM = fdEV(g, "moneyline");
     const sig = g.v1 ? g.v1.signal : null, flag = sig != null && Math.abs(sig) >= 1.5;
     h += `<tr class="game${pinned(g) ? " pin" : ""}" data-g="${esc(k)}" tabindex="0" aria-expanded="${S.open.has(k)}">
       <td class="l">${g.tip_utc ? tET(g.tip_utc) : '<span class="miss">TBD</span>'}</td>
-      <td class="l">${teamCell(g.away, g.away_rk)}${teamCell(g.home, g.home_rk, g.neutral ? ' <span class="chip n" title="Neutral site: the second team is not at home">N</span>' : "")}<div class="sub">${esc(g.venue || "Venue not in feed")}${g.city ? " · " + esc(g.city) : ""}</div></td>
+      <td class="l">${teamCell(g.away, g.away_rk)}${teamCell(g.home, g.home_rk, g.neutral ? ' <span class="chip n" title="Neutral site: the second team is not at home">N</span>' : "")}${evS || evT || evM ? '<span class="chip bad" title="FanDuel has a price better than Pinnacle’s no-vig price">FD +EV</span>' : ""}<div class="sub">${esc(g.venue || "Venue not in feed")}${g.city ? " · " + esc(g.city) : ""}</div></td>
       <td class="x gl">${g.mine ? `${num(g.mine.away, 0)}–${num(g.mine.home, 0)}` : MISS}</td>
       <td class="x">${g.mine ? or_(spreadTxt(g, g.mine.spread)) : MISS}</td><td>${g.mine ? num(g.mine.total) : MISS}</td>
       <td class="gl">${sig == null ? MISS : `${sgn(sig, 2)} ${flag ? `<span class="chip ${sig > 0 ? "over" : "under"}">${sig > 0 ? "Over" : "Under"}</span>` : ""}${g.v1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}`}</td>
       <td>${g.spread1 ? `${sgn(g.spread1.signal, 2)}${g.spread1.team ? ` <span class="chip n" title="Frozen spread v1 leans to this team against the spread">${esc(g.spread1.team)}</span>` : ""}${g.spread1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}` : MISS}</td>
-      <td class="x gl">${qSpread(g, fdS)}</td><td class="gl">${qTotal(fdT)}</td>
+      <td class="x gl${evS || evM ? " ev" : ""}">${qSpread(g, fdS)}${evTag(evS)}${evTag(evM, "ML ")}</td><td class="gl${evT ? " ev" : ""}">${qTotal(fdT)}${evTag(evT)}</td>
       <td class="${gapLean(gap) ? (gap > 0 ? "hot-over" : "hot-under") : ""}">${gap == null ? MISS : sgn(gap)}</td>
       <td class="gl">${qSpread(g, latestQuote(g, "Pinnacle", "spread"))}</td><td>${qTotal(latestQuote(g, "Pinnacle", "total"))}</td>
       <td class="x gl">${qTotal(dk)}</td><td class="x">${qTotal(mg)}</td><td class="x l gl sub">${fdT ? srcLine(fdT) : "No FanDuel quote logged"}</td></tr>`;
     if (S.open.has(k)) h += `<tr class="detail"><td colspan="15"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
   }
   h += `</tbody></table></div>
-  <p class="note">Tap a game for every book and a link to its matchup. Pinnacle is the sharp book, shown as its latest spread and total from PropLine. Torvik's score, spread and total are on each game's detail and matchup page. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
+  <p class="note">Tap a game for every book and a link to its matchup. Pinnacle is the sharp book, shown as its latest spread and total from PropLine. A FanDuel cell turns red when FanDuel’s price beats Pinnacle’s price with the vig removed (power method) by 1% or more, on the same line, before tip, with both quotes seen within 15 minutes of each other; ML marks a moneyline. The number is expected profit per unit if Pinnacle’s price is fair. Prices here are as of the last hub refresh, so check the live FanDuel price before acting. These flags have no track record yet. Torvik's score, spread and total are on each game's detail and matchup page. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
   ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)", "Frozen spread v1 signal (last run)"])}</section>`;
   $("#view").innerHTML = `<div id="daily-parlay">${viewDailyParlay()}</div>` + h; $("#f-sort").value = P.sort;
 }
