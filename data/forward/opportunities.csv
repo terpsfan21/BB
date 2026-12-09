@@ -545,3 +545,5 @@ obs_ts_utc,muid,espn_id,game_date,team1_away,team2_home,tip_utc,signal,direction
 2026-12-09T21:24:41Z,James MadisonNorth Carolina A&T12-9,401921161,2026-12-09,James Madison,North Carolina A&T,2026-12-10T00:00:00Z,1.572,OVER,2026-12-06T10:23:53Z,Kalshi,kalshi,146.5,-108.0,2,147.0,147.5
 2026-12-09T21:24:41Z,Michigan St.Maryland12-9,401921886,2026-12-09,Michigan St.,Maryland,2026-12-10T01:30:00Z,-2.065,UNDER,2026-12-09T10:23:37Z,Kalshi,kalshi,143.5,-104.0,2,143.5,143.5
 2026-12-09T21:24:41Z,Air ForceAustin Peay12-10,401911341,2026-12-10,Air Force,Austin Peay,2026-12-11T01:00:00Z,1.64,OVER,2026-12-09T16:32:58Z,Kalshi,kalshi,162.5,-117.0,2,163.0,163.5
+2026-12-09T21:48:17Z,Arkansas Pine BluffMurray St.12-9,401927384,2026-12-09,Arkansas Pine Bluff,Murray St.,2026-12-10T01:00:00Z,2.602,OVER,2026-12-09T10:23:37Z,Kalshi,kalshi,161.5,-117.0,2,162.0,162.5
+2026-12-09T21:48:17Z,Air ForceAustin Peay12-10,401911341,2026-12-10,Air Force,Austin Peay,2026-12-11T01:00:00Z,1.64,OVER,2026-12-09T16:32:58Z,Kalshi,kalshi,162.5,-122.0,2,163.0,163.5
