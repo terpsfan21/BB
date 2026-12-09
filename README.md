@@ -133,9 +133,10 @@ python3 src/poll_propline.py
 ```
 
 One slate-wide request collects full-game totals, spreads and moneylines for FanDuel,
-DraftKings, BetMGM and Pinnacle. The collector uses 90-second UTC slots (at most
-960 pulls per UTC day), honors rate-limit responses and stops for the UTC reset once
-the provider reports 40 or fewer requests left. It stores UTC-dated compressed snapshots
+DraftKings, BetMGM and Pinnacle every two minutes. A separate player-availability
+request runs every 15 minutes. The shared collector makes at most 816 scheduled pulls
+per UTC day, honors rate-limit responses, and stops for the UTC reset once the
+provider reports 40 or fewer requests left. It stores UTC-dated compressed odds snapshots
 under `data/raw/propline/daily/`. To avoid double polling, use `python3 src/export_hub.py
 --no-fetch` for hub refreshes on that host. The exporter loads seven days of continuous
 snapshots by default. Use `--quote-days 0` to include the full private archive, which
@@ -145,3 +146,9 @@ The slate can show one 3–5 leg moneyline candidate per snapshot. The default b
 with DraftKings and BetMGM as fallbacks. The shortlist uses Torvik probabilities and recent
 prices from a single book. Combined odds are estimated from the straight prices, with a range
 of −135 to +125. The card clears when a quoted leg starts or its snapshot becomes stale.
+
+
+The newest player-availability snapshot lives in `data/raw/propline/availability/` and
+the normal hub export includes it in Matchup. The panel shows source timestamps and
+flags observed status changes. An empty team report does not establish player availability.
+These reports are informational and do not change the team ratings or frozen v1 signals.

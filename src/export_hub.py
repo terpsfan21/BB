@@ -46,6 +46,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ingest_4codds import norm, pair       # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
+from player_availability import attach_team_reports, read_snapshot  # noqa: E402
 from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -185,7 +186,8 @@ def espn_venues(days):
             v = c.get("venue") or {}
             a = v.get("address") or {}
             out[str(e["id"])] = {"venue": v.get("fullName"), "city": ", ".join(x for x in (a.get("city"), a.get("state")) if x),
-                                 "tip_utc": e.get("date"), "neutral_espn": bool(c.get("neutralSite"))}
+                                 "tip_utc": e.get("date"), "neutral_espn": bool(c.get("neutralSite")),
+                                 "espn_teams": [entry.get("team", {}) for entry in c.get("competitors", [])]}
     return out
 
 
@@ -410,6 +412,21 @@ def main(fetch=True, days=3, quote_days=7):
         with rankings_path.open(encoding="utf-8") as stream:
             bundle["shootyhoops"] = comparisons = json.load(stream)
         bundle["meta"]["sources"]["ShootyHoops rankings (captured)"] = comparisons["captured_utc"]
+    availability = read_snapshot(Path(PL_DIR) / "availability")
+    if availability is not None:
+        team_ids = pd.read_csv(Path(ROOT) / "data/processed/team_map.csv", dtype=str)
+        id_map = dict(zip(team_ids.espn_team_id, team_ids.team))
+        schools = set(teams) | set(sk.away.dropna()) | set(sk.home.dropna())
+        aliases = {}
+        for event in ven.values():
+            for espn_team in event.get("espn_teams", []):
+                team = id_map.get(str(espn_team.get("id", "")))
+                if team:
+                    for field in ("displayName", "shortDisplayName", "abbreviation"):
+                        if espn_team.get(field):
+                            aliases.setdefault(espn_team[field], set()).add(team)
+        bundle["availability"] = attach_team_reports(availability, schools, id_map, aliases)
+        bundle["meta"]["sources"]["PropLine availability (last pull)"] = availability["captured_utc"]
     bundle["daily_parlay"] = daily_parlay(slate, qruns, now, d0)
     bundle["model_margin_watch"] = build_margin_watch(
         [Path(FWD) / "model_margin_forecasts.csv", Path(ROOT) / "data/raw/model_margin_forecasts.csv"], res

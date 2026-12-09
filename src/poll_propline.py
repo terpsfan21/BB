@@ -1,4 +1,4 @@
-"""Collect one CBB odds snapshot per 90-second UTC slot on a private Linux host."""
+"""Collect CBB odds and player availability on one private Linux host."""
 import argparse
 import fcntl
 import json
@@ -7,10 +7,16 @@ from pathlib import Path
 import time
 from urllib.error import HTTPError, URLError
 
-from export_hub import PL_DIR, fetch_propline
+if __package__:
+    from .export_hub import PL_DIR, fetch_propline
+    from .player_availability import fetch_availability
+else:
+    from export_hub import PL_DIR, fetch_propline
+    from player_availability import fetch_availability
 
 DAY = 86_400
-INTERVAL = 90
+INTERVAL = 120
+INJURY_INTERVAL = 900
 RESERVE = 40
 
 
@@ -42,9 +48,36 @@ def save_state(path, state):
     tmp.replace(path)
 
 
+def run_due_jobs(directory, state_file, state, jobs):
+    for name, interval, fetch, destination in jobs:
+        now = time.time()
+        if now < state.get("pause_until", 0):
+            break
+        slot = int(now) // interval
+        key = name + "_slot"
+        if slot <= state.get(key, -1):
+            continue
+        state[key] = slot
+        save_state(state_file, state)
+        try:
+            count, headers = fetch(directory / destination)
+            state["pause_until"] = pause_until(headers, time.time())
+            print(f"PropLine {name}: {count} rows, {headers.get('X-Daily-Remaining', '?')} requests left", flush=True)
+        except HTTPError as error:
+            if error.code in {401, 403} and name == "odds":
+                raise SystemExit(f"PropLine odds access denied (HTTP {error.code}); check the host's key")
+            state["pause_until"] = pause_until(error.headers, time.time(), error.code)
+            print(f"PropLine {name} HTTP {error.code}; preserving the last snapshot", flush=True)
+        except (URLError, TimeoutError, ValueError) as error:
+            print(f"PropLine {name} poll failed ({type(error).__name__}); preserving the last snapshot", flush=True)
+        save_state(state_file, state)
+
+
 def run(directory, once):
     directory.mkdir(parents=True, exist_ok=True)
     state_file = directory / "collector_state.json"
+    jobs = (("odds", INTERVAL, fetch_propline, "daily"),
+            ("injuries", INJURY_INTERVAL, fetch_availability, "availability"))
     with (directory / "collector.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -52,33 +85,18 @@ def run(directory, once):
             raise SystemExit("A PropLine collector is already running")
         state = json.loads(state_file.read_text()) if state_file.exists() else {}
         while True:
-            now = time.time()
-            slot = int(now) // INTERVAL
-            blocked = state.get("pause_until", 0)
-            if now >= blocked and slot > state.get("slot", -1):
-                state["slot"] = slot
-                save_state(state_file, state)
-                try:
-                    count, headers = fetch_propline(directory / "daily")
-                    state["pause_until"] = pause_until(headers, time.time())
-                    print(f"PropLine: {count} pregame quotes, {headers.get('X-Daily-Remaining', '?')} requests left", flush=True)
-                except HTTPError as error:
-                    if error.code in {401, 403}:
-                        raise SystemExit(f"PropLine access denied (HTTP {error.code}); check the host's key")
-                    state["pause_until"] = pause_until(error.headers, time.time(), error.code)
-                    print(f"PropLine HTTP {error.code}; waiting for the next allowed slot", flush=True)
-                except (URLError, TimeoutError, ValueError) as error:
-                    print(f"PropLine poll failed ({type(error).__name__}); waiting for the next slot", flush=True)
-                save_state(state_file, state)
+            run_due_jobs(directory, state_file, state, jobs)
             if once:
                 return
-            wake = max((slot + 1) * INTERVAL, state.get("pause_until", 0))
-            time.sleep(max(0.1, wake - time.time()))
+            now = time.time()
+            next_job = min((int(now) // interval + 1) * interval for _, interval, _, _ in jobs)
+            wake = max(next_job, state.get("pause_until", 0))
+            time.sleep(max(0.1, wake - now))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--once", action="store_true", help="Attempt at most one snapshot in the current slot")
+    parser.add_argument("--once", action="store_true", help="Attempt each job that is due, then exit")
     args = parser.parse_args()
     if not os.environ.get("PROPLINE_API_KEY"):
         raise SystemExit("Set PROPLINE_API_KEY in this host's environment before starting the collector")
