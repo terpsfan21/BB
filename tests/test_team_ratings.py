@@ -1,9 +1,11 @@
 """Regression checks for the prediction cutoff and venue orientation."""
+from pathlib import Path
+import tempfile
 import unittest
 
 import pandas as pd
 
-from src.team_ratings import RatingSeason, completed, make_snapshot, walk_forward
+from src.team_ratings import RatingSeason, completed, make_snapshot, opening_day_retention, walk_forward
 
 
 def sample_games():
@@ -41,6 +43,32 @@ class TeamRatingsTests(unittest.TestCase):
         snapshot = make_snapshot(games, games.iloc[:0], 2026, "2025-11-03")
         self.assertEqual(snapshot["trained_through"], "2025-11-02")
         self.assertEqual({row["team"]: row["games"] for row in snapshot["teams"]}, {"A": 3, "B": 3})
+
+
+    def test_prior_scales_offense_and_defense_by_retention(self):
+        model = RatingSeason(sample_games(), (102, 67))
+        past = pd.DataFrame({"offense": [10.0, -8.0], "defense": [-6.0, 2.0]}, index=["A", "B"])
+        shares = pd.Series({"A": .8, "B": .25, "C": 1.0})
+        values, pace = model.fit(0, model.efficiency_center(past, shares))
+        self.assertAlmostEqual(values[1], 8.0)
+        self.assertAlmostEqual(values[2], -2.0)
+        self.assertAlmostEqual(values[4], -4.8)
+        self.assertAlmostEqual(values[5], .5)
+        self.assertEqual(values[3], 0)
+        self.assertAlmostEqual(pace[0], 67)
+
+    def test_opening_day_roster_file_rejects_late_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "returning.csv"
+            header = "season,team,returning_minutes,snapshot_date\n"
+            file.write_text(header + "2026,A,0.8,2025-11-01\n")
+            cutoff = pd.Timestamp("2025-11-01")
+            with self.assertRaises(ValueError):
+                opening_day_retention(file, 2026, cutoff)
+            file.write_text(header + "2026,A,0.8,2025-10-31\n")
+            shares, stamp = opening_day_retention(file, 2026, cutoff)
+            self.assertEqual(stamp, "2025-10-31")
+            self.assertAlmostEqual(shares["A"], .8)
 
 
 if __name__ == "__main__":

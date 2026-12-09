@@ -91,3 +91,20 @@ The regular `src/export_hub.py` export adds the daily snapshot automatically whe
 completed Division I games before the current Eastern date. In the hub, open **Rankings →
 Compare sources → My ratings**. A manually imported My ratings CSV takes precedence. The model
 is independent of the frozen v1 market-error signal.
+
+### Returning-minutes preseason prior
+
+Run `python3 src/backtest_returning_minutes.py` for the
+[matched comparison](reports/RETURNING_MINUTES_BACKTEST.md). It replays the original fit,
+a flat 50% previous-season carryover, and each team's actual returning-minutes carryover.
+All three use the same pace and venue model. Archived player lists are retrospective, so
+the historical comparison is exploratory.
+
+Use a dated opening-night roster file to enable this variant in live snapshots. Store it as
+`data/raw/team_ratings/returning_minutes_2027.csv` for the 2026–27 hub, or pass its path via
+`--returning-minutes` to `src/team_ratings.py`. Expected header:
+`season,team,returning_minutes,snapshot_date`. Use the Torvik team name, a 0–1 share of
+last season's minutes, and a date before the first game in the season cache. Teams without
+usable returning minutes or previous-season effects get zero carryover. With no roster
+file, the hub defaults to the original baseline. The Rankings panel displays the roster
+date when a prior is used.

@@ -343,9 +343,18 @@ def main(fetch=True, days=3):
     games_for_ratings = sk[(sk.played == 1) & (sk.gtype != 99)].rename(
         columns={"away": "team1", "home": "team2", "away_pts": "t1_pts", "home_pts": "t2_pts"}
     ).assign(season=SEASON)
-    prior_games = pd.read_parquet(HISTORY, columns=GAME_COLUMNS, filters=[("season", "==", SEASON - 1)])
+    path = os.path.join(ROOT, "data", "raw", "team_ratings", f"returning_minutes_{SEASON}.csv")
+    use_roster_prior = os.path.exists(path)
+    prior_years = [SEASON - 2, SEASON - 1] if use_roster_prior else [SEASON - 1]
+    prior_games = pd.read_parquet(HISTORY, columns=GAME_COLUMNS, filters=[("season", "in", prior_years)])
     prior_games["date"] = pd.to_datetime(prior_games.date)
-    ratings = make_snapshot(games_for_ratings, prior_games, SEASON, today)
+    try:
+        ratings = make_snapshot(games_for_ratings, prior_games, SEASON, today, path if use_roster_prior else None)
+    except (KeyError, TypeError, ValueError) as error:
+        if not use_roster_prior:
+            raise
+        print(f"Independent ratings: preseason roster rejected ({error}); using the baseline")
+        ratings = make_snapshot(games_for_ratings, prior_games, SEASON, today)
     if ratings:
         bundle["team_ratings"] = ratings
         bundle["meta"]["sources"]["Independent team ratings"] = now

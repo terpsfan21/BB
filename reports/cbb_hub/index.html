@@ -448,7 +448,7 @@ function viewRankings(){
     const R = {torvik: {date: ((S.bundle.meta.sources || {})["Torvik ratings (T-Rank)"] || "").slice(0, 10), rows: Object.fromEntries(names.map(n => [normTeam(n), {rank: T[n].rk, rating: +(T[n].oe - T[n].de).toFixed(1)}]))}};
     const model = S.bundle.team_ratings;
     if (model?.teams?.length){
-      R.mine = {date: model.date, through: model.trained_through, rows: Object.fromEntries(
+      R.mine = {date: model.date, through: model.trained_through, roster: model.returning_minutes_as_of, rows: Object.fromEntries(
         model.teams.map(t => [normTeam(t.team), t]))};
     }
     for (const [k] of SRC.slice(1)) if (S.ratings[k]) R[k] = S.ratings[k];
@@ -459,7 +459,7 @@ function viewRankings(){
     let rows = list.map(row);
     rows.sort((a, c) => S.prefs.csort == "spread" ? (c.spread ?? -1) - (a.spread ?? -1) : T[a.n].rk - T[c.n].rk);
     h += `<div class="bar"><div class="seg" role="group" aria-label="Order"><button id="cs-spread" data-csort="spread" aria-pressed="${P.csort == "spread"}">Biggest disagreement first</button><button id="cs-rk" data-csort="rk" aria-pressed="${P.csort == "rk"}">Torvik rank</button></div></div>
-    <div class="scroll" style="max-height:75vh;overflow-y:auto"><table><thead><tr><th class="l" rowspan="2">Team</th>${SRC.map(([k, l]) => `<th class="grp" colspan="2">${l}<div class="sub">${R[k] ? (R[k].demo ? "DEMO values" : "as of " + esc(R[k].date || "date not given") + (R[k].through ? " · games through " + esc(R[k].through) : "")) : "no data yet"}</div></th>`).join("")}<th rowspan="2">Rank range</th></tr>
+    <div class="scroll" style="max-height:75vh;overflow-y:auto"><table><thead><tr><th class="l" rowspan="2">Team</th>${SRC.map(([k, l]) => `<th class="grp" colspan="2">${l}<div class="sub">${R[k] ? (R[k].demo ? "DEMO values" : "as of " + esc(R[k].date || "date not given") + (R[k].through ? " · games through " + esc(R[k].through) : "") + (R[k].roster ? " · preseason roster " + esc(R[k].roster) : "")) : "no data yet"}</div></th>`).join("")}<th rowspan="2">Rank range</th></tr>
     <tr>${SRC.map(() => `<th class="gl">Rank</th><th>Rating</th>`).join("")}</tr></thead><tbody id="r-body">`;
     for (const r of rows){ const tk = R.torvik.rows[r.key].rank;
       h += `<tr data-n="${esc(r.key)}"><td class="l"><b>${esc(r.n)}</b> <span class="pr">${esc(T[r.n].conf)}</span></td>${SRC.map(([k]) => { const v = R[k] && R[k].rows[r.key]; if (!v) return `<td class="gl">${MISS}</td><td>${MISS}</td>`;
