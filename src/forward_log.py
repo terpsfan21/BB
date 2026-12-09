@@ -137,10 +137,43 @@ def refresh_torvik(y, today):
         d += dt.timedelta(days=1)
 
 
+CUR = os.path.join(FWD, "ratings_current")
+CUR_MAX_HOUR_UTC = 16      # a copy saved later in the day may already include that day's early games
+
+
+def save_current_ratings(y, now):
+    """Keep one morning copy per day of Torvik's current ratings file.  Fallback for when the
+    time-machine archive stops publishing (it has returned 410 for every date after 2026-11-29)."""
+    os.makedirs(CUR, exist_ok=True)
+    if now.hour >= CUR_MAX_HOUR_UTC or glob.glob(f"{CUR}/{now:%Y%m%d}T*.json.gz"):
+        return
+    try:
+        body = urllib.request.urlopen(urllib.request.Request(f"https://barttorvik.com/{y}_team_results.json", headers=UA),
+                                      timeout=120).read()
+        js = json.loads(body)
+        if len(js) > 300 and len(js[0]) >= 45:
+            gzip.open(f"{CUR}/{now:%Y%m%dT%H%MZ}.json.gz", "wb").write(body)
+    except Exception:
+        pass
+
+
+def current_copies():
+    """{snapshot day: path} for saved morning copies.  A copy saved on the morning of day D holds
+    games through D-1, which is what the time-machine file dated D-1 holds, so it is filed as D-1."""
+    out = {}
+    for p in sorted(glob.glob(f"{CUR}/*.json.gz")):
+        m = re.match(r"(\d{8})T(\d{2})\d{2}Z", os.path.basename(p))
+        if m and int(m.group(2)) < CUR_MAX_HOUR_UTC:
+            out.setdefault(pd.Timestamp(m.group(1)) - pd.Timedelta(days=1), p)
+    return out
+
+
 def load_tm_recent(y):
     rows = []
-    for p in sorted(glob.glob(f"{RAW}/torvik/tm/*.json.gz")):
-        day = pd.Timestamp(os.path.basename(p)[:8])
+    files = {pd.Timestamp(os.path.basename(p)[:8]): p for p in sorted(glob.glob(f"{RAW}/torvik/tm/*.json.gz"))}
+    for day, p in current_copies().items():
+        files.setdefault(day, p)                            # a real time-machine file always wins
+    for day, p in sorted(files.items()):
         if day < pd.Timestamp(f"{y-1}-10-25"):
             continue
         try:
@@ -160,6 +193,7 @@ def predict(y=SEASON):
     now = now_utc()
     today_et = pd.Timestamp(now).tz_convert("America/New_York").date()
     refresh_torvik(y, today_et)
+    save_current_ratings(y, now)
     g = B.load_sked(y, played_only=False)
     st = FZ.style_features(g, PZ.MODEL["league_means_per_game"], PZ.MODEL["shrink_K"])
     g = g.merge(st, on=["muid", "season"], how="left")
@@ -211,6 +245,13 @@ def predict(y=SEASON):
     new = out[keep]
     os.makedirs(FWD, exist_ok=True)
     append("predictions.csv", new.copy(), cols)
+    # which file each ratings_snapshot date came from, so signals built on saved current-ratings
+    # copies (not the time-machine archive) can be scored separately
+    cur = {d.strftime("%Y-%m-%d"): os.path.basename(p) for d, p in current_copies().items()
+           if not os.path.exists(f"{RAW}/torvik/tm/{d:%Y%m%d}.json.gz")}
+    src = pd.DataFrame({"run_ts_utc": run_ts, "ratings_snapshot": sorted(set(new.ratings_snapshot.dropna()))})
+    src["source"] = ["current_copy:" + cur[d] if d in cur else "timemachine" for d in src.ratings_snapshot]
+    append("ratings_sources.csv", src, ["run_ts_utc", "ratings_snapshot", "source"])
     print(f"predict {run_ts}: window games {len(g)}, scored {int(g.signal.notna().sum())}, logged {len(new)} "
           f"({int((new.kind=='prospective').sum())} prospective, {int((new.kind=='reconstruction').sum())} reconstruction), "
           f"flagged prospective {int(((new.kind=='prospective') & (new.direction!='')).sum())}, "
