@@ -10,7 +10,6 @@ Branch: `claude/laughing-einstein-k2b9pr`. Season in play: 2026-27 (Torvik year 
 | Frozen v1 totals model | `frozen/v1/` | Ridge on 33 factors predicting `final total - closing total`. Signal of +1.5 or more = Over, -1.5 or less = Under. **Never modify.** `python3 frozen/v1/check.py` must print `frozen v1 OK`. |
 | Forward log | `src/forward_log.py`, `data/forward/` | `predict` logs the signal before tip (`predictions.csv`, `kind` = prospective or reconstruction). `odds` logs DraftKings (ESPN), Kalshi and Bovada totals to `lines.csv`. |
 | Forward scorecard | `src/forward_eval.py`, `reports/forward_test.md` | 170 flagged bets, 89-81 at the DraftKings open, CLV +1.22 points. Not yet proof of an edge. |
-| Daily board | `src/daily_view.py`, `reports/daily_view/index.html` | Fair total, win chance and EV for flagged games. |
 | Hub export | `src/export_hub.py` | One PropLine request (spreads and totals at FanDuel, DraftKings, BetMGM, Pinnacle), appended to `data/raw/propline/quotes.csv`; then writes the bundle `data/raw/hub_export/cbb_hub_latest.json`. |
 | Hub page | `reports/cbb_hub/index.html` | Single-file page: Slate, Matchup, Rankings, Alert grader, Data. Loads `data.json` (the bundle) from beside the page. Published as a private Claude Artifact; the source here is complete. |
 | Samples | `reports/cbb_hub/samples/` | `bundle_sample.json` shows the bundle's exact shape; CSV samples show each import format. |

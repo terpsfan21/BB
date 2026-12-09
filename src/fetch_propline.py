@@ -4,7 +4,7 @@ One request per run returns every game.  Kept: the main full-game total (not alt
 totals, not live) at the books in BOOKS.  Rows are matched to the forward log and appended, when
 the number or price changed, to data/raw/propline/totals.csv, which is NOT committed: PropLine's
 terms allow local storage for research but not republishing the data in bulk, and this repo is
-public.  src/daily_view.py reads that file.  Caesars is not on PropLine's free tier.
+public.  src/export_hub.py reads that file.  Caesars is not on PropLine's free tier.
 
 The key is sent in the X-API-Key header: from PROPLINE_API_KEY if set, otherwise the cloud
 environment's network proxy adds it.

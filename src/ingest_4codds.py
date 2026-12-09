@@ -3,7 +3,7 @@
 Each export row holds, per game, the main total and the best over and under price with its book
 and limit, among whatever books the owner's 4codds screen was filtered to.  Rows are matched to
 the forward log and appended to data/raw/4codds/price_shop.csv, which is NOT committed (the repo
-is public).  src/daily_view.py reads that file.
+is public).  src/export_hub.py reads that file.
 
   python3 src/ingest_4codds.py <export.csv> [<export.csv> ...]
 """
