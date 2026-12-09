@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from src.daily_parlay import daily_parlay
 from src.export_hub import fetch_propline
-from src.poll_propline import INTERVAL, pause_until
+from src.poll_propline import INJURY_INTERVAL, INTERVAL, pause_until
 
 
 class PropLineDailyTests(unittest.TestCase):
@@ -43,7 +43,7 @@ class PropLineDailyTests(unittest.TestCase):
     def test_quota_reserve_and_retry(self):
         now = dt.datetime(2026, 12, 9, 23, 0, tzinfo=dt.timezone.utc).timestamp()
         reset = now + 3600
-        self.assertEqual(86400 // INTERVAL, 960)
+        self.assertEqual(86400 // INTERVAL + 86400 // INJURY_INTERVAL, 816)
         self.assertEqual(pause_until({"X-Daily-Remaining": "41"}, now), 0)
         self.assertEqual(pause_until({"X-Daily-Remaining": "40", "X-Daily-Reset": str(int(reset))}, now),
                          reset + 1)

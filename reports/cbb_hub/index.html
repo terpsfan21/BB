@@ -419,6 +419,26 @@ function lineChart(g, mkt){
   s += `</svg><div class="legend">${series.map(se => `<span><i style="background:${cols[se.bk]}"></i>${se.bk} (${se.n} ${se.n == 1 ? "value" : "values"})</span>`).join("")}</div>`;
   return s;
 }
+function viewAvailability(g){
+  const feed = S.bundle.availability;
+  if (!feed) return '<section><h2>Player availability</h2><p class="note">No availability snapshot has been loaded.</p></section>';
+  const pulled = Date.parse(feed.captured_utc), stale = Date.now() - pulled > 45 * 60000;
+  const status = p => p.status_code === "out" || p.status_code === "doubtful" ? "bad" : "flag";
+  const source = p => ({conference_report: "Conference report", espn: "ESPN"}[p.source] || p.source || "PropLine");
+  const updated = p => p.source_updated_at || p.status_since;
+  const sections = [g.away, g.home].map(team => {
+    const players = feed.by_team[team] || [];
+    return `<div><h3>${esc(team)}</h3>${!players.length ? '<p class="note">No report found in the latest snapshot.</p>'
+      : `<div class="scroll"><table><thead><tr><th class="l">Player</th><th class="l">Status</th><th class="l">Source</th><th class="l">Updated</th></tr></thead>
+      <tbody>${players.map(p => `<tr><td class="l">${esc(p.player_name)}</td><td class="l"><span class="chip ${status(p)}">${esc(p.status)}</span>
+      ${p.observed_change_at && Date.now() - Date.parse(p.observed_change_at) <= 24 * 3600000
+        ? `<div class="sub">Change observed ${dtET(p.observed_change_at)}</div>` : ""}</td>
+      <td class="l">${esc(source(p))}</td><td class="l">${updated(p) && Number.isFinite(Date.parse(updated(p))) ? dtET(updated(p)) : "—"}</td></tr>`).join("")}</tbody></table></div>`}</div>`;
+  }).join("");
+  return `<section><h2>Player availability</h2><p class="note">Pulled ${dtET(feed.captured_utc)}${stale ? " · Snapshot may be stale" : ""}
+    · Current team reports can change before tip.</p><div class="cols">${sections}</div></section>`;
+}
+
 function viewMatchup(k){
   const g = S.bundle.slate.find(x => gameKey(x) == k);
   if (!g){ $("#view").innerHTML = `<section><p>That game is not in the loaded slate.</p><p><a class="btn" href="#slate">Back to the slate</a></p></section>`; return; }
@@ -432,6 +452,7 @@ function viewMatchup(k){
      <dt>Torvik</dt><dd>${or_(spreadTxt(g, g.t_spread))} · total ${or_(num(g.t_total))} · pace ${or_(num(g.t_tempo))}</dd>
      <dt>Adj. O / D</dt><dd>${esc(g.away)} ${tr(ta)} · ${esc(g.home)} ${tr(th)}</dd>
      <dt>Tempo</dt><dd>${ta ? num(ta.t) : "—"} and ${th ? num(th.t) : "—"} possessions per 40</dd></dl></div></section>
+   ${viewAvailability(g)}
    <section><h2>Offense against defense</h2><div class="cols">${ovd(0, 0, g.away, g.home, vA, vH)}${ovd(0, 0, g.home, g.away, vH, vA)}</div>
    <p class="note">Each cell is the value with its national rank; green is a strong rank, red a weak one. Venue columns use only ${g.neutral ? "neutral-site games for both teams" : esc(g.away) + "'s road games and " + esc(g.home) + "'s home games"}. These rows come from Torvik's game-only splits, so adjusted efficiency here leaves out the preseason prior and differs from the T-Rank numbers above.</p></section>
    <section><h2>Line movement</h2><div class="cols"><div><h3>Total</h3>${lineChart(g, "total")}</div><div><h3>Spread (${esc(g.home)}'s number)</h3>${lineChart(g, "spread")}</div></div>
