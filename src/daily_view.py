@@ -91,6 +91,9 @@ def main():
     for c in ("total", "over_odds", "under_odds", "open_total", "close_total", "open_over", "open_under", "close_over", "close_under"):
         ln[c] = pd.to_numeric(ln[c], errors="coerce")
     pre = ln[(ln.observed == "pre_tip") & ln.total.notna()].sort_values("obs_ts_utc")
+    # a line seen after tip-off is an in-play number, not a pre-game one
+    tips = p.dropna(subset=["tip_utc"]).drop_duplicates("espn_id", keep="last").set_index("espn_id").tip_utc
+    pre = pre[pre.obs_ts_utc < pre.espn_id.map(tips).fillna("9999")]
     src = pd.read_csv(f"{FWD}/ratings_sources.csv") if os.path.exists(f"{FWD}/ratings_sources.csv") else pd.DataFrame(columns=["ratings_snapshot", "source"])
     saved = set(src[src.source.astype(str).str.startswith("current_copy")].ratings_snapshot)
 
