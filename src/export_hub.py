@@ -43,6 +43,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ingest_4codds import pair       # noqa: E402
+from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FWD = os.path.join(ROOT, "data", "forward")
@@ -153,7 +154,7 @@ def load_sked():
     g = pd.DataFrame({"muid": d[0], "date": pd.to_datetime(d[1], format="%m/%d/%y").dt.strftime("%Y-%m-%d"), "confs": d[2], "tline": d[4],
                       "gtype": d[6], "neutral": d[7].astype(int), "away": d[8], "home": d[14], "away_wp": d[12], "home_wp": d[18],
                       "away_proj": d[13], "home_proj": d[19], "tempo": d[20], "played": d[23], "away_pts": d[27], "home_pts": d[28],
-                      "away_rk": d[46], "home_rk": d[47]})
+                      "away_rk": d[46], "home_rk": d[47], "poss_40": d[25], "poss": d[26]})
     return g
 
 
@@ -339,6 +340,15 @@ def main(fetch=True, days=3):
                                  "Spreads are the home team's number: negative means the home team is favoured.",
                                  "The v1 signal is the frozen market-error signal for totals, in points. It is not a projected total."]},
               "slate": slate, "teams": teams, "quotes": qruns, "polls": polls, "results": res}
+    games_for_ratings = sk[(sk.played == 1) & (sk.gtype != 99)].rename(
+        columns={"away": "team1", "home": "team2", "away_pts": "t1_pts", "home_pts": "t2_pts"}
+    ).assign(season=SEASON)
+    prior_games = pd.read_parquet(HISTORY, columns=GAME_COLUMNS, filters=[("season", "==", SEASON - 1)])
+    prior_games["date"] = pd.to_datetime(prior_games.date)
+    ratings = make_snapshot(games_for_ratings, prior_games, SEASON, today)
+    if ratings:
+        bundle["team_ratings"] = ratings
+        bundle["meta"]["sources"]["Independent team ratings"] = now
     stamp = now.replace("-", "").replace(":", "")
     for name in ("cbb_hub_latest.json", f"cbb_hub_{stamp}.json"):
         with open(os.path.join(OUT, name), "w") as f:

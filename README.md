@@ -66,3 +66,28 @@ Raw downloads (~430 MB) are git-ignored.
 | `err_close`, `edge` | Actual minus close; Torvik minus close |
 
 `team1` is the road team (first-listed at neutral sites), `team2` the home team.
+
+## Independent team ratings
+
+The ratings model fits separate offensive and defensive effects from points per 100 possessions
+and a separate pace model from possessions per 40 minutes. It learns one home-court term for
+scoring, applies zero home-court adjustment at neutral sites, and uses fixed ridge penalties.
+Rank is adjusted offense minus adjusted defense. The previous season sets only the national
+scoring and pace priors. Team effects reset each season. The first archived season starts
+with priors of 102 points per 100 possessions and 67 possessions per 40 minutes.
+
+Run the historical evaluation and inspect [the backtest](reports/TEAM_RATINGS_BACKTEST.md):
+
+```bash
+python3 src/backtest_team_ratings.py
+python3 src/team_ratings.py --season 2026 --as-of 2026-04-01
+```
+
+The date is the first date excluded from training. Use the season-ending year. For 2027, the
+snapshot command reads the same local Torvik schedule cache as the hub exporter. It writes JSON
+and a Rankings-compatible CSV under the ignored `data/raw/team_ratings/` directory.
+
+The regular `src/export_hub.py` export adds the daily snapshot automatically when there are
+completed Division I games before the current Eastern date. In the hub, open **Rankings →
+Compare sources → My ratings**. A manually imported My ratings CSV takes precedence. The model
+is independent of the frozen v1 market-error signal.
