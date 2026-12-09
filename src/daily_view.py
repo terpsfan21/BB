@@ -36,6 +36,7 @@ LINE_COLS = ["obs_ts_utc", "source", "espn_id", "observed", "provider", "total",
 TH = 1.5
 MY_BOOKS = {"FanDuel", "BetMGM", "Caesars"}      # the owner's current books; DraftKings is a reference they could add
 SHOP = os.path.join(ROOT, "data", "raw", "4codds", "price_shop.csv")   # hand-uploaded 4codds exports; not committed
+PL = os.path.join(ROOT, "data", "raw", "propline", "totals.csv")     # PropLine API totals (FanDuel, BetMGM, DraftKings, Pinnacle); not committed
 DAYS_AHEAD = 4
 
 
@@ -94,6 +95,11 @@ def main():
     today = pd.Timestamp(now).tz_convert("America/New_York").date()
     os.makedirs(VIEW, exist_ok=True)
     try:
+        import fetch_propline
+        print("propline: %d new or changed totals, %s requests left today" % fetch_propline.fetch())
+    except Exception as e:
+        print("propline skipped:", str(e)[:120])
+    try:
         added = log_bovada(now, today)
     except Exception as e:
         added = f"skipped ({e})"
@@ -123,6 +129,9 @@ def main():
     latest = lambda prov: pre[pre.provider == prov].drop_duplicates("espn_id", keep="last").set_index("espn_id")   # noqa: E731
     dk0, dk1, ka, bo = first("DraftKings"), latest("DraftKings"), latest("Kalshi"), latest("Bovada")
     shop = pd.read_csv(SHOP, dtype={"espn_id": str}).sort_values("obs_ts_utc") if os.path.exists(SHOP) else pd.DataFrame(columns=["muid"])
+    pl = pd.read_csv(PL, dtype={"espn_id": str}).sort_values("obs_ts_utc") if os.path.exists(PL) else pd.DataFrame(columns=["muid", "obs_ts_utc"])
+    plp = os.path.join(os.path.dirname(PL), "last_poll.txt")
+    pl_poll = open(plp).read().strip() if os.path.exists(plp) else None
     polls = pd.read_csv(f"{FWD}/polls.csv", dtype=str)
     last_poll = polls[polls.source == "espn"].obs_ts_utc.max()
     rows = []
@@ -134,6 +143,10 @@ def main():
         books = {k: float(v) for k, v in books.items() if v is not None and not pd.isna(v)}
         # hand-uploaded 4codds rows for this game, seen before tip-off
         sh = shop[(shop.muid == r.muid) & (shop.obs_ts_utc < (r.tip_utc if isinstance(r.tip_utc, str) else "9999"))] if len(shop) else shop
+        # latest PropLine total per book for this game, seen before tip-off
+        pg = pl[(pl.muid == r.muid) & (pl.obs_ts_utc < (r.tip_utc if isinstance(r.tip_utc, str) else "9999"))].drop_duplicates("book", keep="last") if len(pl) else pl
+        pgd = {x.book: x for x in pg.itertuples()}
+        books.update({k: float(v.total) for k, v in pgd.items() if k != "DraftKings"})    # DraftKings is already there from the ESPN log
         totals = list(books.values()) + ([float(sh.total.iloc[-1])] if len(sh) else [])
         anchor = float(np.median(totals)) if totals else None        # the market total: middle of the current numbers
         fair = anchor + beta * s if anchor is not None else None
@@ -151,12 +164,16 @@ def main():
                 bk, pr = (x.over_book, x.over_price) if side == 1 else (x.under_book, x.under_price)
                 if bk in MY_BOOKS and not pd.isna(pr):
                     cands.append((float(x.total), float(pr), bk, x.obs_ts_utc))
+            for bk, x in pgd.items():
+                pr = x.over_price if side == 1 else x.under_price
+                if bk in MY_BOOKS and not pd.isna(pr):
+                    cands.append((float(x.total), float(pr), bk, pl_poll or x.obs_ts_utc))    # unchanged lines are not re-logged, so use the last poll
             cands = cands or ref
         my = None
         for tot, pr, bk, seen in cands:
             pw = NormalDist().cdf((fair - tot) * side / sd_g)
             ev = pw * payout(pr) - (1 - pw)
-            if my is None or ev > my["ev"]:
+            if my is None or ev >= my["ev"]:      # on a tie the later (fresher) source wins
                 my = {"total": tot, "price": pr, "book": bk, "seen": seen, "p": pw, "ev": ev}
         pwin = my["p"] if my else None
         tip_et = tip.tz_convert("America/New_York") if tip is not None else None
@@ -174,6 +191,7 @@ def main():
             "dk_first": num(d0), "dk_now": num(d1),
             "dk_move": num(d1 - d0) if d0 is not None and d1 is not None and not pd.isna(d0) and not pd.isna(d1) else None,
             "bovada_open": num(bo.open_total.get(e)), "bovada_now": num(bo.total.get(e)), "kalshi_now": num(ka.total.get(e)),
+            "fanduel_now": num(books.get("FanDuel")), "betmgm_now": num(books.get("BetMGM")), "pinnacle_now": num(books.get("Pinnacle")),
             "market_total": num(anchor, 2),
             "my_total": num(my["total"]) if my else None, "my_price": num(my["price"], 0) if my else None, "my_book": my["book"] if my else None,
             "my_seen": pd.Timestamp(my["seen"]).tz_convert("America/New_York").strftime("%-I:%M %p") if my else None,
