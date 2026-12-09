@@ -328,7 +328,7 @@ def main(fetch=True, days=3, quote_days=7):
         pq.loc[switch, ["price1", "price2"]] = pq.loc[switch, ["price2", "price1"]].to_numpy()
         q.append(pd.DataFrame({"ts": pq.obs_ts_utc, "gid": pq.gid, "book": pq.book, "mkt": pq.market, "pt": pq.point,
                                "p1": pq.price1, "p2": pq.price2, "src": "PropLine"}))
-    old = os.path.join(PL_DIR, "totals.csv")            # totals logged by src/fetch_propline.py (changes only)
+    old = os.path.join(PL_DIR, "totals.csv")            # totals saved earlier by the retired board fetcher (changes only)
     if os.path.exists(old):
         o = pd.read_csv(old)
         q.append(pd.DataFrame({"ts": o.obs_ts_utc, "gid": o.muid, "book": o.book, "mkt": "total", "pt": o.total,
