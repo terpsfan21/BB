@@ -61,14 +61,16 @@
           <th data-field="dk_first">DraftKings<br>first seen</th>
           <th data-field="dk_now">DraftKings<br>now</th>
           <th data-field="dk_move">Move</th>
-          <th data-field="dk_price">Price</th>
           <th data-field="bovada_now">Bovada</th>
           <th data-field="kalshi_now">Kalshi</th>
-          <th data-field="best_total">Best number</th>
-          <th class="l" data-field="best_book">At</th>
           <th data-field="fair_total">Fair total</th>
-          <th data-field="win_pct">Win chance<br>at best number</th>
+          <th data-field="my_total">Your best<br>line</th>
+          <th data-field="my_price">Price</th>
+          <th class="l" data-field="my_book">Book</th>
+          <th class="l" data-field="my_seen">Seen (ET)</th>
+          <th data-field="win_pct">Win chance</th>
           <th data-field="fair_odds">Fair odds</th>
+          <th data-field="ev_pct">EV</th>
         </tr></thead>
         <tbody data-draw="board-body"></tbody>
       </table>
@@ -136,8 +138,9 @@
   <details id="notes">
     <summary>How to read this page</summary>
     <p>The signal comes from the frozen v1 model, which was trained through the 2025-26 season and has not been changed since. It estimates how far the final total will land from the market total, so a signal of +2 means the model expects the game to finish about two points over the number. The rule is fixed: over at +1.5 or more, under at −1.5 or less.</p>
-    <p>Fair total is the current market total (DraftKings where available) shifted by about 0.7 points for each point of signal, which is how far finals have landed from the close in past seasons. Win chance is the estimated chance the play wins at the best number shown, given how widely finals miss the total: about 15 points either way on a total near 120, rising to about 18 on a total near 170, so a point of signal is worth a little more on a low total. Fair odds are the odds that chance is worth: a price better than the fair odds has positive expected value, a worse one does not. Because the fair total is tied to the market total, it moves when the market moves.</p>
-    <p>Best number is the most favourable total among the books collected (the lowest for an over, the highest for an under). Kalshi shows the strike priced closest to even, before its trading fee. Bovada totals come from a once-per-run data pull and can lag.</p>
+    <p>Fair total is the market total (the middle of the current numbers collected) shifted by about 0.7 points for each point of signal, which is how far finals have landed from the close in past seasons. Because it is tied to the market total, it moves when the market moves.</p>
+    <p>Your best line is the most valuable line and price found at your books (DraftKings, FanDuel, BetMGM, Caesars). DraftKings comes from the automatic log; the others appear only when a 4codds export has been uploaded, and Seen shows how old that price is. Win chance is the estimated chance the play wins at that line, given how widely finals miss the total: about 15 points either way on a total near 120, rising to about 18 near 170. Fair odds are the price that chance is worth, and EV is the expected return per dollar at the price shown. These are model estimates, not guarantees.</p>
+    <p>Kalshi shows the strike priced closest to even, before its trading fee. Bovada totals come from a once-per-run data pull and can lag. Both are shown for reference.</p>
     <p>Ratings used says whether a signal was built on Torvik's dated snapshot or on a saved copy of his current ratings, which is the fallback while his snapshot archive is unavailable. The two are scored separately.</p>
   </details>
 </div>
@@ -193,7 +196,7 @@
 
   dash.draw('board-body', (tb) => {
     const g = dash.data('board');
-    if (g.status === 'error') { const tr = el('tr'); const td = el('td', 'l', 'The board did not load.'); td.colSpan = 15; tr.append(td); tb.replaceChildren(tr); return; }
+    if (g.status === 'error') { const tr = el('tr'); const td = el('td', 'l', 'The board did not load.'); td.colSpan = 17; tr.append(td); tb.replaceChildren(tr); return; }
     const rows = shown(), out = [];
     let day = null;
     for (const r of rows) {
@@ -201,7 +204,7 @@
         day = r.date;
         const n = rows.filter((x) => x.date === day && x.tier).length;
         const h = el('tr', 'cbb-day'), th = el('th', null, dayFmt(new Date(day)) + ' · ' + n + ' flagged');
-        th.colSpan = 15; h.append(th); out.push(h);
+        th.colSpan = 17; h.append(th); out.push(h);
       }
       const tr = el('tr', (r.tier === 'big' ? 'cbb-big' : r.tier === 'bet' ? 'cbb-bet' : '') + (r.status === 'started' ? ' cbb-started' : ''));
       tr.dataset.key = encodeURIComponent(r.muid);
@@ -214,10 +217,11 @@
         el('td', 'l', r.tip.replace(/^\w+ \w+ \d+, /, '') + (r.status === 'started' ? ' (started)' : '')),
         el('td', 'l game', r.game), el('td', null, sg(r.signal, 2)), play,
         el('td', null, f1(r.dk_first)), el('td', null, f1(r.dk_now)), mv,
-        el('td', null, r.dk_price == null ? '—' : sg(r.dk_price, 0)),
-        el('td', null, f1(r.bovada_now)), el('td', null, f1(r.kalshi_now)),
-        el('td', 'cbb-best', f1(r.best_total)), el('td', 'l', r.best_book || '—'),
-        el('td', null, f1(r.fair_total)), el('td', null, r.win_pct == null ? '—' : f1(r.win_pct) + '%'), el('td', null, r.fair_odds == null ? '—' : sg(r.fair_odds, 0)));
+        el('td', null, f1(r.bovada_now)), el('td', null, f1(r.kalshi_now)), el('td', null, f1(r.fair_total)),
+        el('td', 'cbb-best', f1(r.my_total)), el('td', 'cbb-best', r.my_price == null ? '—' : sg(r.my_price, 0)),
+        el('td', 'l', r.my_book || '—'), el('td', 'l', r.my_seen || '—'),
+        el('td', null, r.win_pct == null ? '—' : f1(r.win_pct) + '%'), el('td', null, r.fair_odds == null ? '—' : sg(r.fair_odds, 0)),
+        el('td', 'cbb-best ' + (r.ev_pct == null ? '' : r.ev_pct > 0 ? 'cbb-good' : 'cbb-bad'), r.ev_pct == null ? '—' : sg(r.ev_pct, 1) + '%'));
       out.push(tr);
     }
     tb.replaceChildren(...out);

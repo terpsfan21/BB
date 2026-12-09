@@ -34,6 +34,8 @@ API = "https://api.collegebasketballdata.com"
 LINE_COLS = ["obs_ts_utc", "source", "espn_id", "observed", "provider", "total", "over_odds", "under_odds",
              "open_total", "open_over", "open_under", "close_total", "close_over", "close_under", "book_last_update"]
 TH = 1.5
+MY_BOOKS = {"DraftKings", "FanDuel", "BetMGM", "Caesars"}      # the owner's books (from their filtered 4codds export)
+SHOP = os.path.join(ROOT, "data", "raw", "4codds", "price_shop.csv")   # hand-uploaded 4codds exports; not committed
 DAYS_AHEAD = 4
 
 
@@ -70,6 +72,10 @@ def log_bovada(now, today):
     if rows:
         pd.DataFrame(rows).reindex(columns=LINE_COLS).to_csv(f"{FWD}/lines.csv", mode="a", header=False, index=False)
     return len(rows)
+
+
+def payout(a):
+    return a / 100.0 if a > 0 else 100.0 / abs(a)
 
 
 def american(p):
@@ -116,6 +122,9 @@ def main():
     first = lambda prov: pre[pre.provider == prov].drop_duplicates("espn_id", keep="first").set_index("espn_id")   # noqa: E731
     latest = lambda prov: pre[pre.provider == prov].drop_duplicates("espn_id", keep="last").set_index("espn_id")   # noqa: E731
     dk0, dk1, ka, bo = first("DraftKings"), latest("DraftKings"), latest("Kalshi"), latest("Bovada")
+    shop = pd.read_csv(SHOP, dtype={"espn_id": str}).sort_values("obs_ts_utc") if os.path.exists(SHOP) else pd.DataFrame(columns=["muid"])
+    polls = pd.read_csv(f"{FWD}/polls.csv", dtype=str)
+    last_poll = polls[polls.source == "espn"].obs_ts_utc.max()
     rows = []
     for r in b.itertuples():
         e, s = r.espn_id, float(r.signal)
@@ -123,19 +132,31 @@ def main():
         tip = pd.Timestamp(r.tip_utc) if isinstance(r.tip_utc, str) else None
         books = {"DraftKings": dk1.total.get(e), "Bovada": bo.total.get(e), "Kalshi": ka.total.get(e)}
         books = {k: float(v) for k, v in books.items() if v is not None and not pd.isna(v)}
-        best_book = best = None
-        if side and books:
-            best_book = (min if side == 1 else max)(books, key=books.get)     # lowest total for an over, highest for an under
-            best = books[best_book]
-        d0, d1 = dk0.total.get(e), dk1.total.get(e)
-        price = None
-        if side and e in dk1.index:
-            price = dk1.over_odds.get(e) if side == 1 else dk1.under_odds.get(e)
-        anchor = next((books[k] for k in ("DraftKings", "Bovada", "Kalshi") if k in books), None)
+        # hand-uploaded 4codds rows for this game, seen before tip-off
+        sh = shop[(shop.muid == r.muid) & (shop.obs_ts_utc < (r.tip_utc if isinstance(r.tip_utc, str) else "9999"))] if len(shop) else shop
+        totals = list(books.values()) + ([float(sh.total.iloc[-1])] if len(sh) else [])
+        anchor = float(np.median(totals)) if totals else None        # the market total: middle of the current numbers
         fair = anchor + beta * s if anchor is not None else None
         # the spread of finals around the line grows with the total, so a point is worth more on a low total
         sd_g = cal["sd_intercept"] + cal["sd_per_point_of_total"] * anchor if anchor is not None else sd
-        pwin = NormalDist().cdf((fair - best) * side / sd_g) if (side and fair is not None and best is not None) else None
+        d0, d1 = dk0.total.get(e), dk1.total.get(e)
+        # the best line at the owner's books: DraftKings from the live log, or a 4codds row whose best price is at one of their books
+        cands = []
+        if side:
+            dkp = (dk1.over_odds.get(e) if side == 1 else dk1.under_odds.get(e)) if e in dk1.index else None
+            if d1 is not None and not pd.isna(d1) and dkp is not None and not pd.isna(dkp):
+                cands.append((float(d1), float(dkp), "DraftKings", last_poll))    # unchanged lines are not re-logged, so use the last poll
+            for x in sh.itertuples():
+                bk, pr = (x.over_book, x.over_price) if side == 1 else (x.under_book, x.under_price)
+                if bk in MY_BOOKS and not pd.isna(pr) and not (bk == "DraftKings" and cands):
+                    cands.append((float(x.total), float(pr), bk, x.obs_ts_utc))
+        my = None
+        for tot, pr, bk, seen in cands:
+            pw = NormalDist().cdf((fair - tot) * side / sd_g)
+            ev = pw * payout(pr) - (1 - pw)
+            if my is None or ev > my["ev"]:
+                my = {"total": tot, "price": pr, "book": bk, "seen": seen, "p": pw, "ev": ev}
+        pwin = my["p"] if my else None
         tip_et = tip.tz_convert("America/New_York") if tip is not None else None
         rows.append({
             "game": f"{r.team1_away} at {r.team2_home}" if not r.neutral else f"{r.team1_away} vs {r.team2_home}",
@@ -150,8 +171,11 @@ def main():
             "status": "started" if (tip is not None and tip <= pd.Timestamp(now)) else "upcoming",
             "dk_first": num(d0), "dk_now": num(d1),
             "dk_move": num(d1 - d0) if d0 is not None and d1 is not None and not pd.isna(d0) and not pd.isna(d1) else None,
-            "dk_price": num(price, 0), "bovada_open": num(bo.open_total.get(e)), "bovada_now": num(bo.total.get(e)),
-            "kalshi_now": num(ka.total.get(e)), "best_total": num(best), "best_book": best_book,
+            "bovada_open": num(bo.open_total.get(e)), "bovada_now": num(bo.total.get(e)), "kalshi_now": num(ka.total.get(e)),
+            "market_total": num(anchor, 2),
+            "my_total": num(my["total"]) if my else None, "my_price": num(my["price"], 0) if my else None, "my_book": my["book"] if my else None,
+            "my_seen": pd.Timestamp(my["seen"]).tz_convert("America/New_York").strftime("%-I:%M %p") if my else None,
+            "ev_pct": num(100 * my["ev"]) if my else None,
             "ratings": "saved copy" if r.ratings_snapshot in saved else "Torvik snapshot",
             "signal_logged_utc": r.run_ts_utc,
         })
