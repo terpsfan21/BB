@@ -371,3 +371,137 @@ def spread_leans(predictions, scores, quote_runs):
     done = [r for r in bets if r["final"]]
     return {"threshold": SPREAD_THRESHOLD, "pending": len(bets) - len(done),
             "summary": {k: summarize(done, k) for k in ("fd_first", "fd_last")}, "bets": bets}
+
+
+# ----------------------------------------------------------------------------- FanDuel +EV flags
+EV_MIN = 0.01                 # flag at 1% or more, per unit staked
+EV_FRESH_SECONDS = 15 * 60    # both quotes seen within 15 minutes of each other and of the run
+EV_FIELDS = ["gid", "date", "away", "home", "tip_utc", "logged_utc", "market", "side", "line", "fd_price",
+             "pin_price", "pin_other_price", "fair_prob", "ev"]
+
+
+def _decimal(american):
+    return 1 + payout(american)
+
+
+def no_vig(price_a, price_b):
+    """Fair chance of side A from a two-way price, by the power method (does not overstate long shots)."""
+    a, b = 1 / _decimal(price_a), 1 / _decimal(price_b)
+    lo, hi = 1.0, 3.0
+    for _ in range(40):
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if a ** k + b ** k > 1 else (lo, k)
+    return a ** lo
+
+
+def _seconds(a, b):
+    stamp = lambda t: dt.datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ")
+    return abs((stamp(a) - stamp(b)).total_seconds())
+
+
+def _latest(quote_runs, book, before=None):
+    out = {}
+    for q in quote_runs:
+        if q["book"] != book or q.get("src") != "PropLine" or q.get("p1") is None or q.get("p2") is None:
+            continue
+        if before and q["first"] >= before.get(q["gid"], "9"):
+            continue
+        key = (q["gid"], q["mkt"])
+        if key not in out or q["last"] > out[key]["last"]:
+            out[key] = q
+    return out
+
+
+def fd_ev_flags(slate, quote_runs, now):
+    """FanDuel prices that beat Pinnacle's no-vig price right now: same line, before tip, both quotes fresh."""
+    fanduel, pinnacle = _latest(quote_runs, "FanDuel"), _latest(quote_runs, "Pinnacle")
+    flags = []
+    for g in slate:
+        if not g.get("tip_utc") or g["tip_utc"] <= now:
+            continue
+        for market in ("spread", "total", "moneyline"):
+            f, p = fanduel.get((g["gid"], market)), pinnacle.get((g["gid"], market))
+            if not f or not p or (market != "moneyline" and f["pt"] != p["pt"]):
+                continue
+            if max(_seconds(f["last"], p["last"]), _seconds(f["last"], now), _seconds(p["last"], now)) > EV_FRESH_SECONDS:
+                continue
+            fair = no_vig(p["p1"], p["p2"])
+            names = ("Over", "Under") if market == "total" else (g["home"], g["away"])
+            for i, chance in enumerate((fair, 1 - fair)):
+                ev = chance * _decimal(f["p1" if i == 0 else "p2"]) - 1
+                if ev >= EV_MIN:
+                    # the stored line is the backed side's own number: a spread for that team, or the total
+                    line = "" if market == "moneyline" else f["pt"] if market == "total" or i == 0 else -f["pt"]
+                    flags.append({"gid": g["gid"], "date": g["date"], "away": g["away"], "home": g["home"],
+                                  "tip_utc": g["tip_utc"], "logged_utc": now, "market": market, "side": names[i],
+                                  "line": line, "fd_price": f["p1" if i == 0 else "p2"],
+                                  "pin_price": p["p1" if i == 0 else "p2"], "pin_other_price": p["p2" if i == 0 else "p1"],
+                                  "fair_prob": round(chance, 4), "ev": round(ev, 4)})
+    return flags
+
+
+def log_ev_flags(path, flags):
+    """Each game, market and side is logged once, the first time it is flagged."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    done = set()
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as stream:
+            done = {(r["gid"], r["market"], r["side"]) for r in csv.DictReader(stream)}
+    new = [f for f in flags if (f["gid"], f["market"], f["side"]) not in done]
+    if new:
+        with path.open("a", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=EV_FIELDS)
+            if not done and stream.tell() == 0:
+                writer.writeheader()
+            writer.writerows(new)
+    return len(new)
+
+
+def ev_record(path, scores, quote_runs):
+    """Grade each logged flag at the FanDuel price that was logged, and against Pinnacle's last
+    no-vig price before tip on the same line (closing EV: was the flag still good at the close?)."""
+    path = Path(path)
+    logged = []
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as stream:
+            logged = list(csv.DictReader(stream))
+    tips = {r["gid"]: r["tip_utc"] for r in logged}
+    closing = _latest(quote_runs, "Pinnacle", before=tips)
+    bets, pending = [], 0
+    for r in logged:
+        final = scores.get(r["gid"])
+        market, side, price = r["market"], r["side"], float(r["fd_price"])
+        line = float(r["line"]) if r["line"] != "" else None
+        bet = {"gid": r["gid"], "date": r["date"], "away": r["away"], "home": r["home"], "market": market, "side": side,
+               "line": line, "price": price, "ev_pct": round(100 * float(r["ev"]), 1), "logged_utc": r["logged_utc"],
+               "final": f"{final[0]}–{final[1]}" if final else None}
+        first_side = side == ("Over" if market == "total" else r["home"])
+        close = closing.get((r["gid"], market))
+        if close and final:                                   # a close exists only once the game has been played
+            close_line = None if market == "moneyline" else close["pt"] if market == "total" or first_side else -close["pt"]
+            if close_line == line:
+                fair = no_vig(close["p1"], close["p2"])
+                bet["close_ev_pct"] = round(100 * ((fair if first_side else 1 - fair) * _decimal(price) - 1), 1)
+            else:
+                bet["close_line"] = close_line
+        if not final:
+            pending += 1
+        else:
+            away_pts, home_pts = final
+            if market == "total":
+                result, units = grade_total(side, line, away_pts + home_pts, price)
+            elif market == "spread":
+                result, units = grade_spread(first_side, line if first_side else -line, away_pts, home_pts, price)
+            else:
+                won = (home_pts > away_pts) == first_side
+                result, units = ("W", round(payout(price), 3)) if won else ("L", -1.0)
+            bet["fanduel"] = {"result": result, "units": units}
+        bets.append(bet)
+    bets.sort(key=lambda b: (b["date"], b["gid"]), reverse=True)
+    close_evs = [b["close_ev_pct"] for b in bets if "close_ev_pct" in b]
+    expected = round(sum(b["ev_pct"] for b in bets if b.get("fanduel")) / 100, 2)
+    return {"min_ev_pct": 100 * EV_MIN, "pending": pending, "summary": summarize(bets, "fanduel"), "expected_units": expected,
+            "close": {"n": len(close_evs), "mean_ev_pct": round(sum(close_evs) / len(close_evs), 2) if close_evs else None,
+                      "still_positive_pct": round(100 * sum(v > 0 for v in close_evs) / len(close_evs)) if close_evs else None},
+            "bets": bets}

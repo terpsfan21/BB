@@ -120,3 +120,25 @@ def test_spread_leans_grade_the_backed_side_at_fanduel_prices():
     assert bet["team"] == "A" and bet["fd_first"]["line"] == 6.5 and bet["fd_last"]["line"] == 8.5
     assert bet["fd_first"]["result"] == "L" and bet["fd_last"]["result"] == "W"     # lost by 7: +6.5 loses, +8.5 wins
     assert record["summary"]["fd_last"]["wins"] == 1 and record["pending"] == 0
+
+
+def test_ev_flags_need_the_same_line_fresh_quotes_and_a_real_edge():
+    from track_record import ev_record, fd_ev_flags, log_ev_flags, no_vig
+    assert abs(no_vig(-110, -110) - 0.5) < 1e-9
+    assert no_vig(1000, -2000) < (1 / 11) / (1 / 11 + 20 / 21)          # long shots are not overstated
+    now = "2026-12-09T22:00:00Z"
+    slate = [{"gid": g, "date": "2026-12-09", "away": "A", "home": "B", "tip_utc": "2026-12-10T00:00:00Z"} for g in ("g1", "g2", "g3")]
+    q = lambda gid, book, mkt, pt, p1, p2, last="2026-12-09T21:58:00Z": {
+        "gid": gid, "book": book, "mkt": mkt, "pt": pt, "p1": p1, "p2": p2, "first": "2026-12-09T20:00:00Z", "last": last, "src": "PropLine"}
+    quotes = [q("g1", "FanDuel", "total", 140.5, -110, -110), q("g1", "Pinnacle", "total", 140.5, -125, 105),     # Over is +EV
+              q("g2", "FanDuel", "total", 140.5, -110, -110), q("g2", "Pinnacle", "total", 141.5, -125, 105),     # different line
+              q("g3", "FanDuel", "spread", -3.5, -110, -110), q("g3", "Pinnacle", "spread", -3.5, 105, -125, "2026-12-09T21:00:00Z")]  # stale
+    flags = fd_ev_flags(slate, quotes, now)
+    assert [(f["gid"], f["side"]) for f in flags] == [("g1", "Over")] and flags[0]["ev"] > 0.015
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "flags.csv"
+        assert log_ev_flags(path, flags) == 1 and log_ev_flags(path, flags) == 0      # logged once
+        pending = ev_record(path, {}, quotes)
+        assert pending["pending"] == 1 and "close_ev_pct" not in pending["bets"][0]
+        done = ev_record(path, {"g1": (75, 70)}, quotes)
+        assert done["summary"]["wins"] == 1 and done["bets"][0]["close_ev_pct"] > 1.5
