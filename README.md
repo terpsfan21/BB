@@ -121,4 +121,5 @@ Margins use the team listed in the `team` column's perspective. For subscriber p
 copy the header of `data/forward/model_margin_forecasts.csv` to the ignored
 `data/raw/model_margin_forecasts.csv` and append the model's actual projected margin, capture
 time and source with the same game metadata. The normal hub export grades available forecasts
-when a final appears in its results. It displays the closest model after all three can be graded.
+when a final appears in its results. It displays the closest model and the comparison count
+when at least two can be graded.

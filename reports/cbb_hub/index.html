@@ -433,15 +433,15 @@ function viewMarginWatch(){
   return watches.map(g => {
     const fmt = n => n == null ? "—" : sgn(n, 1);
     const final = g.actual_margin == null ? "Awaiting final score" : `Final margin: ${esc(g.team)} ${fmt(g.actual_margin)}`;
-    const best = g.closest.length ? ` · Closest: ${esc(g.closest.join(" / "))}` : "";
+    const best = g.closest.length ? ` · Closest of ${esc(g.graded_count ?? g.forecasts.filter(f => f.absolute_error != null).length)}: ${esc(g.closest.join(" / "))}` : "";
     return `<section><h2>Model margin watch</h2>
       <p><b>${esc(g.team)} vs. ${esc(g.opponent)}</b> · ${dtET(g.tip_utc)} · ${final}${best}</p>
       <div class="scroll"><table><thead><tr><th class="l">Model</th><th>Projected margin</th><th>Error vs. final</th><th class="l">Capture / source</th></tr></thead>
       <tbody>${g.forecasts.map(f => `<tr><td class="l">${esc(f.model)}</td><td>${fmt(f.margin)}</td>
-        <td>${f.absolute_error == null ? "—" : num(f.absolute_error)}</td><td class="l">${f.captured_utc ? dtET(f.captured_utc) : "Pending"}
+        <td>${f.absolute_error == null ? "—" : num(f.absolute_error)}</td><td class="l">${f.captured_utc ? dtET(f.captured_utc) : "Unavailable"}
         ${/^https:\/\//i.test(f.source) ? ` · <a href="${esc(f.source)}" target="_blank" rel="noopener">Source</a>` : ""}
         <div class="sub">${esc(f.note)}</div></td></tr>`).join("")}</tbody></table></div>
-      <p class="note">Margins are from ${esc(g.team)}’s perspective. The first verified pre-tip margin from each source is used. Closest is shown when all three forecasts and a final score are available.</p></section>`;
+      <p class="note">Margins are from ${esc(g.team)}’s perspective. The first verified pre-tip margin from each source is used. Closest is shown among the verified forecasts once at least two can be graded.</p></section>`;
   }).join("");
 }
 

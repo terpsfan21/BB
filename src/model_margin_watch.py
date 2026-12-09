@@ -66,7 +66,7 @@ def build_margin_watch(paths, results):
                 row["absolute_error"] = round(abs(row["margin"] - actual), 3)
                 errors.append(row["absolute_error"])
         closest = []
-        if len(errors) == len(MODELS):
+        if len(errors) >= 2:
             closest = [row["model"] for row in forecasts if row["absolute_error"] == min(errors)]
-        output.append(game | {"actual_margin": actual, "forecasts": forecasts, "closest": closest})
+        output.append(game | {"actual_margin": actual, "forecasts": forecasts, "graded_count": len(errors), "closest": closest})
     return output
