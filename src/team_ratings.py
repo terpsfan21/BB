@@ -10,13 +10,19 @@ from scipy.sparse.linalg import spsolve
 
 ROOT = Path(__file__).resolve().parents[1]
 HISTORY = ROOT / "data/processed/games.parquet"
-MODEL = "team_ratings_v1"
-PRIOR_MODEL = "team_ratings_returning_minutes_v1"
+MODEL = "team_ratings_v2"
+PRIOR_MODEL = "team_ratings_returning_minutes_v2"
 RETURNING_COLUMNS = ["t1_ret_min", "t2_ret_min"]
 GAME_COLUMNS = ["season", "muid", "date", "team1", "team2", "neutral", "t1_pts", "t2_pts", "poss", "poss_40"]
 BENCHMARK_COLUMNS = ["pre_t1_pts", "pre_t2_pts", "pre_total", "close_total", "close_source"]
 TEAM_PENALTY = 8.0
 VENUE_PENALTY = 8.0
+# v2: the home edge is anchored to the previous season's end-of-season value.  Left free, it soaks up
+# the early-season habit of strong teams hosting weak ones and runs at twice its settled size in November.
+VENUE_PRIOR_PENALTY = 3000.0
+DEFAULT_VENUE = 1.5
+# v2: with no dated roster file, each team starts at this share of its previous season-end effects.
+CARRYOVER = 0.5
 BASELINE_PENALTY = 12.0
 DEFAULT_BASELINES = (102.0, 67.0)
 
@@ -54,9 +60,10 @@ def ridge_fit(x, y, penalty, center):
 class RatingSeason:
     """Reuse one season's design matrices; only earlier dates enter each fit."""
 
-    def __init__(self, games, prior):
+    def __init__(self, games, prior, venue_prior=None):
         self.games = games
         self.prior = prior
+        self.venue_prior = venue_prior
         self.teams = pd.Index(sorted(set(games.team1) | set(games.team2)))
         n = len(self.teams)
         a, h = self.teams.get_indexer(games.team1), self.teams.get_indexer(games.team2)
@@ -74,13 +81,16 @@ class RatingSeason:
         self.eff_y = (100 * games[["t1_pts", "t2_pts"]].to_numpy() / games.poss.to_numpy()[:, None]).ravel()
         self.pace_x = design(np.column_stack([z, a + 1, h + 1]), np.ones((len(games), 3)), n + 1)
         self.pace_y = games.poss_40.to_numpy(dtype=float)
-        self.eff_penalty = np.r_[BASELINE_PENALTY, np.full(2 * n, TEAM_PENALTY), VENUE_PENALTY]
+        self.eff_penalty = np.r_[BASELINE_PENALTY, np.full(2 * n, TEAM_PENALTY),
+                                 VENUE_PENALTY if venue_prior is None else VENUE_PRIOR_PENALTY]
         self.pace_penalty = np.r_[BASELINE_PENALTY, np.full(n, TEAM_PENALTY)]
 
     def efficiency_center(self, previous=None, retention=None):
         n = len(self.teams)
         center = np.zeros(2 * n + 2)
         center[0] = self.prior[0]
+        if self.venue_prior is not None:
+            center[-1] = self.venue_prior
         if previous is not None and retention is not None:
             effects = previous.reindex(self.teams).fillna(0)
             shares = retention.reindex(self.teams).fillna(0).to_numpy()
@@ -95,6 +105,11 @@ class RatingSeason:
         pace_center = np.r_[self.prior[1], np.zeros(len(self.teams))]
         pace = ridge_fit(self.pace_x[:before], self.pace_y[:before], self.pace_penalty, pace_center)
         return eff, pace
+
+    def settled_venue_effect(self):
+        """End-of-season home edge from the unanchored fit: next season's anchor."""
+        free = RatingSeason(self.games, self.prior)
+        return float(free.fit(len(self.games))[0][-1])
 
     def final_efficiency_effects(self):
         n = len(self.teams)
@@ -135,9 +150,12 @@ def walk_forward(history, compare_priors=False):
     forecasts = []
     previous = None
     prior = DEFAULT_BASELINES
+    venue = DEFAULT_VENUE
     for _, games in history.groupby("season", sort=True):
-        season = RatingSeason(games.reset_index(drop=True), prior)
+        season = RatingSeason(games.reset_index(drop=True), prior, venue)
         center = season.efficiency_center()
+        if previous is not None and not compare_priors:
+            center = season.efficiency_center(previous, pd.Series(CARRYOVER, index=season.teams))
         if compare_priors:
             shares = archived_retention(games)
             fixed = pd.Series(0.5, index=shares.index)
@@ -155,8 +173,8 @@ def walk_forward(history, compare_priors=False):
             else:
                 rows["model_away"], rows["model_home"] = away, home
             forecasts.append(rows)
-        if compare_priors:
-            previous = season.final_efficiency_effects()
+        previous = season.final_efficiency_effects()
+        venue = season.settled_venue_effect()
         prior = baselines(games)
     return pd.concat(forecasts, ignore_index=True)
 
@@ -180,7 +198,11 @@ def make_snapshot(games, past, season_year, as_of, returning_minutes_path=None):
     if games.empty:
         return None
     previous = past[(past.season == season_year - 1) & (past.date < cutoff)]
-    season = RatingSeason(games, baselines(previous))
+    before_previous = past[(past.season == season_year - 2) & (past.date < cutoff)]
+    venue = DEFAULT_VENUE
+    if not previous.empty:
+        venue = RatingSeason(previous.reset_index(drop=True), baselines(before_previous)).settled_venue_effect()
+    season = RatingSeason(games, baselines(previous), venue)
     center = None
     snapshot_date = None
     if returning_minutes_path is not None:
@@ -190,6 +212,9 @@ def make_snapshot(games, past, season_year, as_of, returning_minutes_path=None):
         before_previous = past[(past.season == season_year - 2) & (past.date < previous.date.min())]
         last = RatingSeason(previous, baselines(before_previous)).final_efficiency_effects()
         center = season.efficiency_center(last, shares)
+    elif not previous.empty:
+        last = RatingSeason(previous.reset_index(drop=True), baselines(before_previous)).final_efficiency_effects()
+        center = season.efficiency_center(last, pd.Series(CARRYOVER, index=season.teams))
     eff, pace = season.fit(len(games), center)
     rating = season.ratings(len(games), eff, pace).round(4)
     return {
@@ -198,7 +223,8 @@ def make_snapshot(games, past, season_year, as_of, returning_minutes_path=None):
         "returning_minutes_as_of": snapshot_date, "teams": rating.to_dict(orient="records"),
         # The three constants a matchup projection needs on top of the team rows.
         "baseline_efficiency": round(float(eff[0]), 4), "baseline_tempo": round(float(pace[0]), 4),
-        "home_edge": round(float(eff[-1]), 4),
+        "home_edge": round(float(eff[-1]), 4), "home_edge_anchor": round(venue, 4),
+        "carryover": None if snapshot_date or previous.empty else CARRYOVER,
     }
 
 

@@ -78,10 +78,12 @@ def run(history):
     margin_scores = scores(margins, "actual_margin", totals[:2],
                            lambda rows: [("All", rows), *seasons(rows)])
     return "\n".join([
-        "# Independent team ratings v1 walk-forward backtest", "",
+        "# Independent team ratings v2 walk-forward backtest", "",
         f"**{len(games):,}** Division I games from season ending years {games.season.min()}–{games.season.max()}. "
         "A game's forecast uses only earlier dates in its season. The national scoring and pace intercept priors use "
-        "the previous season's results, with fixed defaults for the first season. Team effects start at zero each season. "
+        "the previous season's results, with fixed defaults for the first season. From the second season on, each team starts at half of its "
+        "previous season-end offensive and defensive effects, and the home edge is anchored to the previous season's "
+        "settled value (v2; v1 started every team at zero and left the home edge free, which doubled it in November). "
         "The baseline uses equal game weights, fixed ridge penalties and no sportsbook or Torvik inputs.", "",
         "Total and margin errors use final scores including overtime. Projected points use regulation-length pace. "
         "Positive bias means the forecast is high. For margins, positive means the second-listed team outscores the first.", "",

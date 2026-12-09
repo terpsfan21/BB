@@ -106,11 +106,11 @@ Changes below are MAE with the returning-minutes prior minus benchmark MAE. Nega
 
 | Sample      | Forecast                |   Games |   MAE |   RMSE |   Bias |
 |:------------|:------------------------|--------:|------:|-------:|-------:|
-| Full season | Baseline                |   59897 |  9.77 |  12.53 |   1.22 |
-| Full season | Flat 50% prior          |   59897 |  9.34 |  11.92 |   0.88 |
-| Full season | Returning-minutes prior |   59897 |  9.36 |  11.96 |   0.90 |
+| Full season | Baseline                |   59897 |  9.64 |  12.36 |   0.01 |
+| Full season | Flat 50% prior          |   59897 |  9.25 |  11.81 |   0.12 |
+| Full season | Returning-minutes prior |   59897 |  9.28 |  11.85 |   0.12 |
 | Full season | Torvik                  |   59897 |  8.96 |  11.36 |   0.42 |
-| November    | Baseline                |   11436 | 11.83 |  15.25 |  -0.31 |
-| November    | Flat 50% prior          |   11436 | 10.71 |  13.77 |  -0.36 |
-| November    | Returning-minutes prior |   11436 | 10.79 |  13.88 |  -0.36 |
+| November    | Baseline                |   11436 | 11.58 |  14.93 |  -3.66 |
+| November    | Flat 50% prior          |   11436 | 10.48 |  13.47 |  -2.59 |
+| November    | Returning-minutes prior |   11436 | 10.56 |  13.59 |  -2.66 |
 | November    | Torvik                  |   11436 |  9.40 |  11.94 |  -0.26 |
