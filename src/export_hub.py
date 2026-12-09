@@ -47,7 +47,7 @@ from ingest_4codds import norm, pair       # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
 from player_availability import attach_team_reports, read_snapshot  # noqa: E402
-from track_record import gap_cuts, gap_record, log_gap_leans, log_my_projections, torvik_bias, log_parlay, parlay_record, v1_leans  # noqa: E402
+from track_record import gap_cuts, gap_record, log_gap_leans, log_my_projections, torvik_bias, log_parlay, parlay_record, spread_leans, v1_leans  # noqa: E402
 from player_impact import build_player_impact, load_player_data, log_scenarios  # noqa: E402
 from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot, project_game  # noqa: E402
 
@@ -246,6 +246,9 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
     rs = pd.read_csv(f"{FWD}/ratings_sources.csv", dtype=str) if os.path.exists(f"{FWD}/ratings_sources.csv") else pd.DataFrame(columns=["ratings_snapshot", "source"])
     saved = set(rs[rs.source.str.startswith("current_copy")].ratings_snapshot)
     inputs = load_prediction_inputs()
+    sp_path = f"{FWD}/spread_predictions.csv"
+    sp_all = pd.read_csv(sp_path, dtype=str) if os.path.exists(sp_path) else pd.DataFrame(columns=["muid", "run_ts_utc"])
+    sp_last = sp_all.sort_values("run_ts_utc").drop_duplicates("muid", keep="last").set_index("muid")
 
     # ---- slate: Torvik's schedule for today and the next few days, with the logged v1 signal
     d0, d1 = str(today), str(today + dt.timedelta(days=days))
@@ -282,6 +285,11 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
             key = (pr.model, pr.season, r.muid, pr.run_ts_utc, pr.kind)
             if key in inputs:
                 g["v1"]["standardized_inputs"] = inputs[key]
+        if r.muid in sp_last.index:
+            sr = sp_last.loc[r.muid]
+            side = sr.side if isinstance(sr.side, str) else ""
+            g["spread1"] = {"signal": nn(float(sr.signal), 2), "kind": sr.kind, "logged_utc": sr.run_ts_utc,
+                            "team": r.home if side == "team2" else r.away if side == "team1" else None}
         slate.append(g)
 
     # ---- next game for each team
@@ -386,7 +394,8 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
                                    "PropLine odds (last pull)": (polls.get("PropLine") or [None])[-1],
                                    "ESPN odds log (DraftKings, last pull)": (polls.get("ESPN odds log") or [None])[-1],
                                    "Kalshi (last pull)": (polls.get("Kalshi API") or [None])[-1],
-                                   "Frozen v1 signal (last run)": p.run_ts_utc.max()},
+                                   "Frozen v1 signal (last run)": p.run_ts_utc.max(),
+                                   "Frozen spread v1 signal (last run)": sp_all.run_ts_utc.max() if len(sp_all) else None},
                        "notes": ["PropLine supplies no opening line on the free tier: the earliest logged quote is 'first observed'.",
                                  "Spreads are the home team's number: negative means the home team is favoured.",
                                  "The v1 signal is the frozen market-error signal for totals, in points. It is not a projected total."]},
@@ -467,6 +476,8 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
         bundle["track_record"] = {"built_utc": now,
                                   "v1": v1_leans(every, post.to_dict("index"), finals, qruns),
                                   "gap": gap_record(gap_log, finals, qruns),
+                                  "spread": spread_leans(sp_all.to_dict("records"),
+                                                         {r["gid"]: (r["away_pts"], r["home_pts"]) for r in res}, qruns),
                                   "parlay": parlay_record(parlay_log, scores)}
     except Exception as error:
         print(f"track record skipped ({type(error).__name__}: {str(error)[:100]})")

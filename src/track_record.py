@@ -315,3 +315,59 @@ def log_my_projections(path, slate, trained_through, now):
         writer.writeheader()
         writer.writerows(rows.values())
     return changed
+
+
+# ----------------------------------------------------------------------------- frozen spread_v1 leans
+SPREAD_THRESHOLD = 1.0
+
+
+def grade_spread(back_home, home_spread, away_pts, home_pts, price):
+    """('W'|'L'|'P', units) for a side against the home team's spread (negative = home favoured)."""
+    edge = (home_pts - away_pts) + home_spread
+    if edge == 0:
+        return "P", 0.0
+    return ("W", round(payout(price), 3)) if (edge > 0) == back_home else ("L", -1.0)
+
+
+def spread_leans(predictions, scores, quote_runs):
+    """predictions: rows of data/forward/spread_predictions.csv; scores: gid -> (away_pts, home_pts).
+    The earliest prediction logged before tip counts.  Each lean is graded at the first FanDuel spread
+    seen after it was logged and at the last one seen before tip, both at the actual price."""
+    first = {}
+    for p in sorted((p for p in predictions if p["kind"] == "prospective"), key=lambda p: p["run_ts_utc"]):
+        first.setdefault(p["muid"], p)
+    fanduel = {}
+    for q in quote_runs:
+        if q["book"] == "FanDuel" and q["mkt"] == "spread" and q.get("pt") is not None:
+            fanduel.setdefault(q["gid"], []).append(q)
+    bets = []
+    for gid, p in first.items():
+        try:
+            signal = float(p["signal"])
+        except (TypeError, ValueError):
+            continue
+        tip = p.get("tip_utc") if isinstance(p.get("tip_utc"), str) else None
+        if abs(signal) < SPREAD_THRESHOLD or (tip and p["run_ts_utc"] >= tip):
+            continue
+        back_home = signal > 0
+        row = {"gid": gid, "date": p["game_date"], "away": p["team1_away"], "home": p["team2_home"],
+               "team": p["team2_home"] if back_home else p["team1_away"], "signal": round(signal, 2),
+               "logged_utc": p["run_ts_utc"], "final": None}
+        seen = [q for q in fanduel.get(gid, []) if q["last"] >= p["run_ts_utc"] and (not tip or q["first"] < tip)]
+        if not seen:
+            continue                                         # no FanDuel spread to grade against
+        picks = {"fd_first": min(seen, key=lambda q: q["first"]), "fd_last": max(seen, key=lambda q: q["last"])}
+        final = scores.get(gid)
+        if final:
+            row["final"] = f"{final[0]}–{final[1]}"
+        for key, q in picks.items():
+            price = q.get("p1") if back_home else q.get("p2")
+            line = float(q["pt"]) if back_home else -float(q["pt"])          # the backed team's own number
+            row[key] = {"line": line, "price": price, "seen_utc": max(q["first"], p["run_ts_utc"]) if key == "fd_first" else q["last"]}
+            if final:
+                row[key]["result"], row[key]["units"] = grade_spread(back_home, float(q["pt"]), final[0], final[1], price)
+        bets.append(row)
+    bets.sort(key=lambda r: (r["date"], r["gid"]), reverse=True)
+    done = [r for r in bets if r["final"]]
+    return {"threshold": SPREAD_THRESHOLD, "pending": len(bets) - len(done),
+            "summary": {k: summarize(done, k) for k in ("fd_first", "fd_last")}, "bets": bets}

@@ -51,6 +51,8 @@ import build_dataset as B          # noqa: E402
 import fetch_espn_v2 as E2         # noqa: E402
 import features as FZ              # noqa: E402
 import predict as PZ               # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "frozen", "spread_v1"))
+import spread_predict as SPZ       # noqa: E402
 
 RAW = os.path.join(ROOT, "data", "raw")
 FWD = os.path.join(ROOT, "data", "forward")
@@ -232,6 +234,8 @@ def predict(y=SEASON):
     sc = PZ.score(g)
     g["signal"], g["direction"] = sc.signal.values, sc.direction.values
     scoring_games = g
+    spread = SPZ.score(g)
+    g["spread_signal"], g["spread_side"] = spread.signal.values, spread.side.values
 
     tmap = team_map().set_index("team").espn_team_id.astype(str)
     ev = espn_window(today_et)
@@ -263,6 +267,22 @@ def predict(y=SEASON):
     new = out[keep]
     os.makedirs(FWD, exist_ok=True)
     log_prediction_inputs(scoring_games, new)
+    # frozen spread_v1: same games, same logging rule (one prospective row per game per day)
+    sp = out[["run_ts_utc", "kind", "season", "muid", "game_date", "team1_away", "team2_home", "neutral", "espn_id",
+              "tip_utc", "ratings_snapshot"]].copy()
+    sp.insert(0, "model", "frozen_spread_v1")
+    scored = g[g.signal.notna().values]
+    sp["signal"], sp["side"] = scored.spread_signal.round(3).values, scored.spread_side.values
+    sp = sp[sp.signal.notna()]
+    sp_cols = list(sp.columns)
+    sp_old = read_log("spread_predictions.csv", sp_cols)
+    sp_any = set(sp_old.muid)
+    sp_pros = set(zip(sp_old[sp_old.kind == "prospective"].muid, sp_old[sp_old.kind == "prospective"].run_ts_utc.str[:10]))
+    sp_new = sp[[(k == "reconstruction" and m not in sp_any) or (k == "prospective" and (m, run_ts[:10]) not in sp_pros)
+                 for k, m in zip(sp.kind, sp.muid)]]
+    append("spread_predictions.csv", sp_new.copy(), sp_cols)
+    print(f"spread predict {run_ts}: scored {len(sp)}, logged {len(sp_new)} ({int((sp_new.kind=='prospective').sum())} prospective), "
+          f"leans among prospective {int(((sp_new.kind=='prospective') & (sp_new.side!='')).sum())}")
     append("predictions.csv", new.copy(), cols)
     # which file each ratings_snapshot date came from, so signals built on saved current-ratings
     # copies (not the time-machine archive) can be scored separately

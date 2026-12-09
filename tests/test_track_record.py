@@ -91,3 +91,32 @@ class TrackRecordTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_spread_leans_grade_the_backed_side_at_fanduel_prices():
+    from track_record import grade_spread, spread_leans
+    assert grade_spread(True, -3.5, 70, 75, -110) == ("W", 0.909)      # home -3.5 wins by 5
+    assert grade_spread(False, -3.5, 70, 73, -105)[0] == "W"           # visitor +3.5 loses by 3
+    assert grade_spread(True, -3.0, 70, 73, -110) == ("P", 0.0)
+    rows = [
+        {"muid": "g1", "kind": "prospective", "run_ts_utc": "2026-12-09T15:00:00Z", "tip_utc": "2026-12-09T23:00:00Z",
+         "signal": "-1.4", "game_date": "2026-12-09", "team1_away": "A", "team2_home": "B"},
+        {"muid": "g1", "kind": "prospective", "run_ts_utc": "2026-12-09T20:00:00Z", "tip_utc": "2026-12-09T23:00:00Z",
+         "signal": "0.2", "game_date": "2026-12-09", "team1_away": "A", "team2_home": "B"},      # later run is ignored
+        {"muid": "g2", "kind": "prospective", "run_ts_utc": "2026-12-09T15:00:00Z", "tip_utc": "2026-12-09T23:00:00Z",
+         "signal": "0.6", "game_date": "2026-12-09", "team1_away": "C", "team2_home": "D"},      # below the threshold
+        {"muid": "g3", "kind": "reconstruction", "run_ts_utc": "2026-12-09T15:00:00Z", "tip_utc": "2026-12-08T23:00:00Z",
+         "signal": "2.0", "game_date": "2026-12-08", "team1_away": "E", "team2_home": "F"},      # never counts
+    ]
+    quotes = [
+        {"gid": "g1", "book": "FanDuel", "mkt": "spread", "pt": -6.5, "p1": -110, "p2": -110,
+         "first": "2026-12-09T14:00:00Z", "last": "2026-12-09T18:00:00Z"},
+        {"gid": "g1", "book": "FanDuel", "mkt": "spread", "pt": -8.5, "p1": -112, "p2": -108,
+         "first": "2026-12-09T18:02:00Z", "last": "2026-12-09T22:50:00Z"},
+    ]
+    record = spread_leans(rows, {"g1": (70, 77)}, quotes)
+    assert [b["gid"] for b in record["bets"]] == ["g1"]
+    bet = record["bets"][0]
+    assert bet["team"] == "A" and bet["fd_first"]["line"] == 6.5 and bet["fd_last"]["line"] == 8.5
+    assert bet["fd_first"]["result"] == "L" and bet["fd_last"]["result"] == "W"     # lost by 7: +6.5 loses, +8.5 wins
+    assert record["summary"]["fd_last"]["wins"] == 1 and record["pending"] == 0

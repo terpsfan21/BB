@@ -348,10 +348,10 @@ function viewSlate(){
     <th class="l">Tip ET</th><th class="l">Matchup</th>
     <th class="x gl">Torvik score</th><th class="x">Torvik spread</th><th class="x">Torvik total</th>
     <th class="x gl">My score</th><th class="x">My spread</th><th>My total</th>
-    <th class="gl">v1 signal</th>
+    <th class="gl">v1 signal</th><th>Spread signal</th>
     <th class="x gl">FD spread</th><th class="gl">FD total<div class="sub">${basisLbl}</div></th><th>Gap<div class="sub">Torvik − FD</div></th>
     <th class="x gl">DK total</th><th class="x">MGM total</th><th class="x l gl">FD source · age</th></tr></thead><tbody>`;
-  if (!rows.length) h += `<tr><td colspan="15" class="l note">No games match these filters.</td></tr>`;
+  if (!rows.length) h += `<tr><td colspan="16" class="l note">No games match these filters.</td></tr>`;
   for (const g of rows){
     const fdT = fdFor(g, "total"), fdS = fdFor(g, "spread"), gap = gapOf(g), dk = latestQuote(g, "DraftKings", "total"), mg = latestQuote(g, "BetMGM", "total"), k = gameKey(g);
     const sig = g.v1 ? g.v1.signal : null, flag = sig != null && Math.abs(sig) >= 1.5;
@@ -363,14 +363,15 @@ function viewSlate(){
       <td class="x gl">${g.mine ? `${num(g.mine.away, 0)}–${num(g.mine.home, 0)}` : MISS}</td>
       <td class="x">${g.mine ? or_(spreadTxt(g, g.mine.spread)) : MISS}</td><td>${g.mine ? num(g.mine.total) : MISS}</td>
       <td class="gl">${sig == null ? MISS : `${sgn(sig, 2)} ${flag ? `<span class="chip ${sig > 0 ? "over" : "under"}">${sig > 0 ? "Over" : "Under"}</span>` : ""}${g.v1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}`}</td>
+      <td>${g.spread1 ? `${sgn(g.spread1.signal, 2)}${g.spread1.team ? ` <span class="chip n" title="Frozen spread v1 leans to this team against the spread">${esc(g.spread1.team)}</span>` : ""}${g.spread1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}` : MISS}</td>
       <td class="x gl">${qSpread(g, fdS)}</td><td class="gl">${qTotal(fdT)}</td>
       <td class="${gapLean(gap) ? (gap > 0 ? "hot-over" : "hot-under") : ""}">${gap == null ? MISS : sgn(gap)}</td>
       <td class="x gl">${qTotal(dk)}</td><td class="x">${qTotal(mg)}</td><td class="x l gl sub">${fdT ? srcLine(fdT) : "No FanDuel quote logged"}</td></tr>`;
-    if (S.open.has(k)) h += `<tr class="detail"><td colspan="15"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
+    if (S.open.has(k)) h += `<tr class="detail"><td colspan="16"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
   }
   h += `</tbody></table></div>
-  <p class="note">Tap a game for every book and a link to its matchup. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. Spreads are for reference until a spread model exists.</p>
-  ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)"])}</section>`;
+  <p class="note">Tap a game for every book and a link to its matchup. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
+  ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)", "Frozen spread v1 signal (last run)"])}</section>`;
   $("#view").innerHTML = `<div id="daily-parlay">${viewDailyParlay()}</div>` + h; $("#f-sort").value = P.sort;
 }
 function slateDetail(g){
@@ -471,6 +472,15 @@ function viewResults(){
     ${pl.picks.map(p => `<tr><td class="l">${esc(p.date)}<div class="sub">picked ${tET(p.logged_utc)} ET</div></td><td class="l">${esc(p.book)}</td><td>${price(p.american)}</td><td>${num(p.probability * 100)}%</td>
       <td class="l">${p.legs.map(l => `${esc(l.team)} ${price(l.american)} ${l.result == "W" ? "✓" : l.result == "L" ? "✗" : "·"}`).join("<br>")}</td><td>${chip(p.result)}</td><td>${u(p.units)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">No parlay has been logged yet.</p>`}
     <p class="note">${esc(pl.official_rule)} counts as that day’s pick, so the choice cannot depend on results. Odds are estimated from straight prices and the sportsbook’s actual parlay price may differ. ✓ won, ✗ lost, · not final.</p></section>
+  ${(() => { const sp = t.spread; if (!sp) return ""; const SL = [["fd_first", "FanDuel, first spread after the lean"], ["fd_last", "FanDuel, last spread before tip"]];
+    const sc = b => b ? `<td>${sgn(b.line)}<div class="sub">${b.price == null ? "−110 assumed" : price(b.price)}</div></td><td>${b.result ? chip(b.result) : chip(null)}</td>` : `<td>${MISS}</td><td>${MISS}</td>`;
+    return `<section><h2>Frozen spread v1 leans against FanDuel</h2>
+    <p class="note">Leans logged before the game with a spread signal of ${num(sp.threshold)} point or more, backing the named team against the spread. One unit per lean at FanDuel’s actual price. The model was frozen on December 9, 2026 and is never tuned on these results; only games logged before tip count.</p>
+    <div class="scroll"><table><thead><tr><th class="l">Graded against</th><th>Leans</th><th>Record</th><th>Win rate</th><th>Units</th><th>Return</th></tr></thead><tbody>
+    ${SL.map(([k, l]) => { const x = sp.summary[k]; return `<tr><td class="l">${l}</td><td>${x.bets}</td><td>${x.bets ? `${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}` : "—"}</td><td>${pct(x.win_pct)}</td><td>${x.bets ? u(x.units) : "—"}</td><td>${x.roi_pct == null ? "—" : sgn(x.roi_pct) + "%"}</td></tr>`; }).join("")}</tbody></table></div>
+    <p class="note">Break-even at −110 is 52.4%. ${sp.pending} lean${sp.pending == 1 ? " is" : "s are"} waiting on a final score. Leans with no FanDuel spread saved before tip are left out.</p>
+    ${sp.bets.length ? `<div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Final</th><th>First spread</th><th></th><th>Last spread</th><th></th></tr></thead><tbody>
+    ${sp.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip n">${esc(b.team)}</span> ${sgn(b.signal, 2)}</td><td>${b.final || "—"}</td>${sc(b.fd_first)}${sc(b.fd_last)}</tr>`).join("")}</tbody></table></div>` : `<p class="note">No spread lean has a FanDuel spread yet.</p>`}</section>`; })()}
   <section><h2>Frozen v1 leans against the market</h2>
     <p class="note">Leans logged before the game with a signal of ${num(v.threshold)} points or more: Over when positive, Under when negative. One unit per lean at the actual price. This is the frozen rule and is never tuned on these results.</p>
     <div class="scroll"><table><thead><tr><th class="l">Graded against</th><th>Leans</th><th>Record</th><th>Win rate</th><th>Units</th><th>Return</th></tr></thead><tbody>
