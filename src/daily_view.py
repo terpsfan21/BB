@@ -133,7 +133,9 @@ def main():
             price = dk1.over_odds.get(e) if side == 1 else dk1.under_odds.get(e)
         anchor = next((books[k] for k in ("DraftKings", "Bovada", "Kalshi") if k in books), None)
         fair = anchor + beta * s if anchor is not None else None
-        pwin = NormalDist().cdf((fair - best) * side / sd) if (side and fair is not None and best is not None) else None
+        # the spread of finals around the line grows with the total, so a point is worth more on a low total
+        sd_g = cal["sd_intercept"] + cal["sd_per_point_of_total"] * anchor if anchor is not None else sd
+        pwin = NormalDist().cdf((fair - best) * side / sd_g) if (side and fair is not None and best is not None) else None
         tip_et = tip.tz_convert("America/New_York") if tip is not None else None
         rows.append({
             "game": f"{r.team1_away} at {r.team2_home}" if not r.neutral else f"{r.team1_away} vs {r.team2_home}",
