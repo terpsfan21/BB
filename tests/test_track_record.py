@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from src.track_record import grade_total, log_parlay, parlay_record, v1_leans
+from src.track_record import gap_record, grade_total, log_gap_leans, log_parlay, parlay_record, v1_leans
 
 
 class TrackRecordTests(unittest.TestCase):
@@ -52,6 +52,26 @@ class TrackRecordTests(unittest.TestCase):
             self.assertEqual((won["picks"][0]["result"], won["picks"][0]["units"], won["summary"]["wins"]), ("W", 1.1, 1))
             lost = parlay_record(path, {"a": ("A1", "H1", 80, 70)})
             self.assertEqual((lost["picks"][0]["result"], lost["summary"]["units"]), ("L", -1.0))   # one lost leg settles it
+
+    def test_gap_leans_are_logged_once_before_tip_and_graded_at_the_logged_line(self):
+        game = {"gid": "g", "date": "2026-12-09", "tip_utc": "2026-12-10T00:00:00Z", "away": "A", "home": "H", "t_total": 150.0}
+        small = dict(game, gid="s", t_total=146.0)
+        quotes = [{"gid": gid, "book": "FanDuel", "mkt": "total", "pt": 145.5, "p1": -110, "p2": -112,
+                   "first": "2026-12-09T18:00:00Z", "last": "2026-12-09T19:55:00Z"} for gid in ("g", "s")]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "gap.csv"
+            self.assertEqual(log_gap_leans(path, [game, small], quotes, "2026-12-09T21:00:00Z"), 0)   # quote too old
+            self.assertEqual(log_gap_leans(path, [game, small], quotes, "2026-12-09T20:00:00Z"), 2)
+            moved = [dict(quotes[0], pt=148.5, first="2026-12-09T21:00:00Z", last="2026-12-09T21:05:00Z")]
+            self.assertEqual(log_gap_leans(path, [dict(game, t_total=140.0)], moved, "2026-12-09T21:06:00Z"), 0)   # never re-logged
+            self.assertEqual(log_gap_leans(path, [dict(game, gid="late")], [dict(quotes[0], gid="late", last="2026-12-10T00:04:00Z")],
+                                           "2026-12-10T00:05:00Z"), 0)                               # after tip
+            self.assertEqual(gap_record(path, {}, quotes)["pending"], 1)
+            out = gap_record(path, {"g": 147, "s": 160}, quotes + moved)
+            self.assertEqual(len(out["bets"]), 1)                                                     # the 0.5-point gap is no lean
+            bet = out["bets"][0]
+            self.assertEqual((bet["side"], bet["gap"], bet["fanduel"]["result"], bet["fanduel"]["units"]), ("Over", 4.5, "W", 0.909))
+            self.assertEqual((bet["close_line"], bet["clv"]), (148.5, 3.0))
 
 
 if __name__ == "__main__":

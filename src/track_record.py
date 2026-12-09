@@ -178,3 +178,88 @@ def parlay_record(path, scores):
                         "roi_pct": round(100 * units / len(settled), 1) if settled else None,
                         "expected_wins": expected, "pending": len(picks) - len(settled)},
             "picks": picks}
+
+
+# ----------------------------------------------------------------------------- Torvik against FanDuel
+GAP_COLUMNS = ["logged_utc", "gid", "date", "tip_utc", "away", "home", "torvik_total", "fanduel_total",
+               "over_price", "under_price", "gap", "quote_seen_utc"]
+GAP_THRESHOLD = 1.5              # the same cut the Slate page shades
+GAP_FRESH_SECONDS = 1800         # the FanDuel total must have been seen in the last 30 minutes
+
+
+def _seconds(a, b):
+    return (dt.datetime.fromisoformat(a) - dt.datetime.fromisoformat(b)).total_seconds()
+
+
+def log_gap_leans(path, slate, quote_runs, now):
+    """Log each game once, the first time a fresh FanDuel total and a Torvik total are both on hand
+    before tip.  Every game is logged, flagged or not, so the choice of leans cannot drift later."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    done = set()
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as stream:
+            done = {row["gid"] for row in csv.DictReader(stream)}
+    latest = {}
+    for q in quote_runs:
+        if q["book"] == "FanDuel" and q["mkt"] == "total" and q.get("pt") is not None:
+            if q["gid"] not in latest or q["last"] > latest[q["gid"]]["last"]:
+                latest[q["gid"]] = q
+    rows = []
+    for game in slate:
+        q = latest.get(game["gid"])
+        if (game["gid"] in done or not q or game.get("t_total") is None or not game.get("tip_utc")
+                or game["tip_utc"] <= now or not 0 <= _seconds(now, q["last"]) <= GAP_FRESH_SECONDS):
+            continue
+        rows.append({"logged_utc": now, "gid": game["gid"], "date": game["date"], "tip_utc": game["tip_utc"],
+                     "away": game["away"], "home": game["home"], "torvik_total": game["t_total"],
+                     "fanduel_total": q["pt"], "over_price": q.get("p1"), "under_price": q.get("p2"),
+                     "gap": round(game["t_total"] - q["pt"], 1), "quote_seen_utc": q["last"]})
+    if rows:
+        new = not path.exists()
+        with path.open("a", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=GAP_COLUMNS)
+            if new:
+                writer.writeheader()
+            writer.writerows(rows)
+    return len(rows)
+
+
+def gap_record(path, finals, quote_runs):
+    """Grade the logged gaps of 1.5 points or more at the FanDuel line and price that were logged."""
+    path = Path(path)
+    logged = []
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as stream:
+            logged = list(csv.DictReader(stream))
+    closing = {}
+    for q in quote_runs:
+        if q["book"] == "FanDuel" and q["mkt"] == "total" and q.get("pt") is not None:
+            closing.setdefault(q["gid"], []).append(q)
+    bets, pending = [], 0
+    for row in logged:
+        gap = float(row["gap"])
+        if abs(gap) < GAP_THRESHOLD:
+            continue
+        if row["gid"] not in finals:
+            pending += 1
+            continue
+        side, line = ("Over" if gap > 0 else "Under"), float(row["fanduel_total"])
+        result, units = grade_total(side, line, finals[row["gid"]], row["over_price" if side == "Over" else "under_price"])
+        price = row["over_price" if side == "Over" else "under_price"]
+        bet = {"gid": row["gid"], "date": row["date"], "away": row["away"], "home": row["home"], "side": side, "gap": gap,
+               "torvik_total": float(row["torvik_total"]), "logged_utc": row["logged_utc"], "final_total": finals[row["gid"]],
+               "fanduel": {"line": line, "price": float(price) if price not in (None, "") else None, "result": result, "units": units}}
+        before_tip = [q for q in closing.get(row["gid"], []) if q["first"] < row["tip_utc"]]
+        if before_tip:
+            last = max(before_tip, key=lambda q: q["first"])
+            move = float(last["pt"]) - line
+            bet["close_line"] = float(last["pt"])
+            bet["clv"] = round(move if side == "Over" else -move, 1)
+        bets.append(bet)
+    bets.sort(key=lambda r: (r["date"], r["gid"]), reverse=True)
+    clv = [b["clv"] for b in bets if "clv" in b]
+    return {"threshold": GAP_THRESHOLD, "games_logged": len(logged), "pending": pending, "summary": summarize(bets, "fanduel"),
+            "clv": {"n": len(clv), "mean": round(sum(clv) / len(clv), 2) if clv else None,
+                    "toward_pct": round(100 * sum(c > 0 for c in clv) / len(clv)) if clv else None},
+            "bets": bets}

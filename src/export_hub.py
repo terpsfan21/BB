@@ -47,7 +47,7 @@ from ingest_4codds import norm, pair       # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
 from player_availability import attach_team_reports, read_snapshot  # noqa: E402
-from track_record import log_parlay, parlay_record, v1_leans  # noqa: E402
+from track_record import gap_record, log_gap_leans, log_parlay, parlay_record, v1_leans  # noqa: E402
 from player_impact import build_player_impact, load_player_data, log_scenarios  # noqa: E402
 from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot  # noqa: E402
 
@@ -445,11 +445,14 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
     try:
         parlay_log = Path(ROOT) / "data/raw/parlay/daily_parlay_log.csv"
         log_parlay(parlay_log, bundle["daily_parlay"], now)
+        gap_log = Path(ROOT) / "data/raw/leans/torvik_fanduel_gap.csv"
+        print(f"gap leans: {log_gap_leans(gap_log, slate, qruns, now)} games newly logged")
         scores = {r["gid"]: (r["away"], r["home"], r["away_pts"], r["home_pts"]) for r in res}
         finals = {r["gid"]: r["away_pts"] + r["home_pts"] for r in res}
         every = pd.read_csv(f"{FWD}/predictions.csv", dtype=str).to_dict("records")
         bundle["track_record"] = {"built_utc": now,
                                   "v1": v1_leans(every, post.to_dict("index"), finals, qruns),
+                                  "gap": gap_record(gap_log, finals, qruns),
                                   "parlay": parlay_record(parlay_log, scores)}
     except Exception as error:
         print(f"track record skipped ({type(error).__name__}: {str(error)[:100]})")
