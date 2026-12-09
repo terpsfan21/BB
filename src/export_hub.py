@@ -47,6 +47,7 @@ from ingest_4codds import norm, pair       # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
 from player_availability import attach_team_reports, read_snapshot  # noqa: E402
+from player_impact import build_player_impact, load_player_data, log_scenarios  # noqa: E402
 from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -226,7 +227,7 @@ def load_prediction_inputs():
             for key, row in inputs.set_index(keys)[fields].iterrows()}
 
 
-def main(fetch=True, days=3, quote_days=7):
+def main(fetch=True, days=3, quote_days=7, fetch_players=True):
     if fetch:
         try:
             n, quota = fetch_propline()
@@ -427,6 +428,17 @@ def main(fetch=True, days=3, quote_days=7):
                             aliases.setdefault(espn_team[field], set()).add(team)
         bundle["availability"] = attach_team_reports(availability, schools, id_map, aliases)
         bundle["meta"]["sources"]["PropLine availability (last pull)"] = availability["captured_utc"]
+        # display-only availability scenarios from Torvik's public player files; logged privately before tip
+        try:
+            players = load_player_data(Path(ROOT) / "data/raw/torvik_players", SEASON, fetch=fetch_players)
+            impact = build_player_impact(slate, bundle["availability"], players, now)
+            if players:
+                bundle["player_impact"] = impact
+                bundle["meta"]["sources"]["Torvik player game logs (fetched)"] = players["fetched_utc"]
+                logged = log_scenarios(Path(ROOT) / "data/raw/player_impact/scenarios.csv", slate, impact, now)
+                print(f"player impact: {len(impact)} games with scenarios, {logged} scenario rows logged")
+        except Exception as error:
+            print(f"player impact skipped ({type(error).__name__}: {str(error)[:100]})")
     bundle["daily_parlay"] = daily_parlay(slate, qruns, now, d0)
     bundle["model_margin_watch"] = build_margin_watch(
         [Path(FWD) / "model_margin_forecasts.csv", Path(ROOT) / "data/raw/model_margin_forecasts.csv"], res

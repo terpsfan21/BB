@@ -425,6 +425,33 @@ function lineChart(g, mkt){
   s += `</svg><div class="legend">${series.map(se => `<span><i style="background:${cols[se.bk]}"></i>${se.bk} (${se.n} ${se.n == 1 ? "value" : "values"})</span>`).join("")}</div>`;
   return s;
 }
+/* Display-only availability scenarios: never applied to a projection, a rating or the v1 signal */
+function viewPlayerImpact(g){
+  const r = (S.bundle.player_impact || {})[g.gid];
+  if (!r) return "";
+  const chg = (v, d) => Math.abs(v) < .05 ? "0.0" : sgn(v, d);
+  const rows = [`<tr><td class="l"><b>Torvik projection as published</b><div class="sub">No availability adjustment</div></td><td>${spreadTxt(g, r.baseline.spread)}</td><td>${num(r.baseline.total)}</td><td>—</td><td>—</td><td class="l sub">—</td></tr>`]
+    .concat(r.scenarios.map(s => { const out = ["away", "home"].flatMap(k => s.teams[k].out);
+      return `<tr><td class="l"><b>${esc(s.label)}</b></td><td>${spreadTxt(g, s.spread)}</td><td>${num(s.total)}</td>
+        <td>${chg(-s.spread_change)}</td><td>${chg(s.total_change)}</td><td class="l sub">${out.length ? esc(out.join(", ")) : "nobody"}</td></tr>`; }));
+  const team = side => { const list = r.rosters[side], missing = r.unmatched[side];
+    if (!list.length) return `<div><h3>${esc(g[side])}</h3><p class="note">No player game logs found for this team.</p></div>`;
+    const last = r.scenarios[r.scenarios.length - 1].teams[side];
+    return `<div><h3>${esc(g[side])}</h3><div class="scroll"><table><thead><tr><th class="l">Player</th><th>Games</th><th title="Average minutes over every team game so far, missed games counted as zero. This is what the projection already reflects.">In projection</th>
+      ${r.scenarios.map(s => `<th title="${esc(s.label)}">${esc({all_available: "All play", reported_out: "Out sit", questionable_sit: "All sit"}[s.key] || s.key)}</th>`).join("")}<th title="Offensive and defensive BPM per 100 possessions, shrunk for limited minutes">O / D BPM</th></tr></thead><tbody>
+      ${list.map(p => `<tr><td class="l">${esc(p.name)}${p.status ? ` <span class="chip ${/out/i.test(p.status) ? "bad" : "flag"}">${esc(p.status)}</span>` : ""}<div class="sub">${esc(p.role || "")}${p.status ? " · last played " + esc(p.last_played.slice(5)) : ""}</div></td>
+        <td>${p.games}/${p.team_games}</td><td>${num(p.reference)}</td>${r.scenarios.map(s => { const m = s.teams[side].minutes[p.pid] ?? 0, d = m - p.reference;
+          return `<td class="${m == 0 && p.status ? "sub" : ""}">${num(m)}${Math.abs(d) >= 2 ? `<div class="sub">${sgn(d)}</div>` : ""}</td>`; }).join("")}
+        <td>${sgn(p.obpm)} / ${sgn(p.dbpm)}</td></tr>`).join("")}</tbody></table></div>
+      ${Object.keys(last.replacements).length ? `<p class="note">Likely to pick up minutes if ${esc(last.out.join(" and "))} sit${last.out.length == 1 ? "s" : ""}: ${Object.entries(last.replacements).map(([n, m]) => `${esc(n)} +${num(m)}`).join(", ")}.</p>` : ""}
+      ${missing.length ? `<p class="note">${esc(missing.join(", "))}: no minutes this season, so nothing to adjust.</p>` : ""}</div>`; };
+  return `<section><h2>Availability scenarios <span class="chip flag">Display only · untested</span></h2>
+    <p class="note">What the listed players’ status could mean for the spread and total. Each row is compared with the rotation Torvik’s projection already reflects, so a long-term absence is not deducted twice. These numbers are logged before tip and are not applied to any projection, rating or the v1 signal until they are shown to improve on the baseline.</p>
+    <div class="scroll"><table><thead><tr><th class="l">Scenario</th><th>Spread</th><th>Total</th><th title="Change in the home team’s expected margin, in points">${esc(g.home)} margin change</th><th>Total change</th><th class="l">Sitting</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
+    <div class="cols" style="margin-top:12px">${team("away")}${team("home")}</div>
+    <p class="note">Minutes are per 40-minute game and each column totals 200 for the team. Small changes with nobody sitting come from recent minutes differing from the season average. Player logs through ${esc(r.player_data_through)} (Torvik) · availability pulled ${dtET(r.availability_captured_utc)}.</p></section>`;
+}
+
 function viewAvailability(g){
   const feed = S.bundle.availability;
   if (!feed) return '<section><h2>Player availability</h2><p class="note">No availability snapshot has been loaded.</p></section>';
@@ -467,6 +494,7 @@ function viewMatchup(k){
      <dt>Adj. O / D</dt><dd>${esc(g.away)} ${tr(ta)} · ${esc(g.home)} ${tr(th)}</dd>
      <dt>Tempo</dt><dd>${ta ? num(ta.t) : "—"} and ${th ? num(th.t) : "—"} possessions per 40</dd></dl></div></section>
    ${viewAvailability(g)}
+   ${viewPlayerImpact(g)}
    <section><h2>Offense against defense</h2><div class="cols">${ovd(0, 0, g.away, g.home, vA, vH)}${ovd(0, 0, g.home, g.away, vH, vA)}</div>
    <p class="note">Each cell is the value with its national rank; green is a strong rank, red a weak one. Venue columns use only ${g.neutral ? "neutral-site games for both teams" : esc(g.away) + "'s road games and " + esc(g.home) + "'s home games"}. These rows come from Torvik's game-only splits, so adjusted efficiency here leaves out the preseason prior and differs from the T-Rank numbers above.</p></section>
    <section><h2>Line movement</h2><div class="cols"><div><h3>Total</h3>${lineChart(g, "total")}</div><div><h3>Spread (${esc(g.home)}'s number)</h3>${lineChart(g, "spread")}</div></div>
