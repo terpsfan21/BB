@@ -66,3 +66,82 @@ Raw downloads (~430 MB) are git-ignored.
 | `err_close`, `edge` | Actual minus close; Torvik minus close |
 
 `team1` is the road team (first-listed at neutral sites), `team2` the home team.
+
+## Independent team ratings
+
+The ratings model fits separate offensive and defensive effects from points per 100 possessions
+and a separate pace model from possessions per 40 minutes. It learns one home-court term for
+scoring, applies zero home-court adjustment at neutral sites, and uses fixed ridge penalties.
+Rank is adjusted offense minus adjusted defense. The previous season sets only the national
+scoring and pace priors. Team effects reset each season. The first archived season starts
+with priors of 102 points per 100 possessions and 67 possessions per 40 minutes.
+
+Run the historical evaluation and inspect [the backtest](reports/TEAM_RATINGS_BACKTEST.md):
+
+```bash
+python3 src/backtest_team_ratings.py
+python3 src/team_ratings.py --season 2026 --as-of 2026-04-01
+```
+
+The date is the first date excluded from training. Use the season-ending year. For 2027, the
+snapshot command reads the same local Torvik schedule cache as the hub exporter. It writes JSON
+and a Rankings-compatible CSV under the ignored `data/raw/team_ratings/` directory.
+
+The regular `src/export_hub.py` export adds the daily snapshot automatically when there are
+completed Division I games before the current Eastern date. In the hub, open **Rankings →
+Compare sources → My ratings**. A manually imported My ratings CSV takes precedence. The model
+is independent of the frozen v1 market-error signal.
+
+### Returning-minutes preseason prior
+
+Run `python3 src/backtest_returning_minutes.py` for the
+[matched comparison](reports/RETURNING_MINUTES_BACKTEST.md). It replays the original fit,
+a flat 50% previous-season carryover, and each team's actual returning-minutes carryover.
+All three use the same pace and venue model. Archived player lists are retrospective, so
+the historical comparison is exploratory.
+
+Use a dated opening-night roster file to enable this variant in live snapshots. Store it as
+`data/raw/team_ratings/returning_minutes_2027.csv` for the 2026–27 hub, or pass its path via
+`--returning-minutes` to `src/team_ratings.py`. Expected header:
+`season,team,returning_minutes,snapshot_date`. Use the Torvik team name, a 0–1 share of
+last season's minutes, and a date before the first game in the season cache. Teams without
+usable returning minutes or previous-season effects get zero carryover. With no roster
+file, the hub defaults to the original baseline. The Rankings panel displays the roster
+date when a prior is used.
+
+### Consensus rankings and model margin watch
+
+**Rankings → Compare sources** shows the median and range of the Torvik, KenPom and EvanMiya
+ranks when all three are present. The hub accepts manual ratings CSVs and can also use the
+public ShootyHoops snapshot written by `src/collect_shootyhoops.py` (Playwright + Chromium).
+Per-source dates are shown. The independent ratings and market ratings remain separate.
+
+The model margin watch keeps the first verified pre-tip forecast for each source and game.
+Margins use the team listed in the `team` column's perspective. For subscriber projections,
+copy the header of `data/forward/model_margin_forecasts.csv` to the ignored
+`data/raw/model_margin_forecasts.csv` and append the model's actual projected margin, capture
+time and source with the same game metadata. The normal hub export grades available forecasts
+when a final appears in its results. It displays the closest model and the comparison count
+when at least two can be graded.
+
+### High-frequency private odds collection
+
+Run one persistent collector on the private host that already has `PROPLINE_API_KEY` set:
+
+```bash
+python3 src/poll_propline.py
+```
+
+One slate-wide request collects full-game totals, spreads and moneylines for FanDuel,
+DraftKings, BetMGM and Pinnacle. The collector uses 90-second UTC slots (at most
+960 pulls per UTC day), honors rate-limit responses and stops for the UTC reset once
+the provider reports 40 or fewer requests left. It stores UTC-dated compressed snapshots
+under `data/raw/propline/daily/`. To avoid double polling, use `python3 src/export_hub.py
+--no-fetch` for hub refreshes on that host. The exporter loads seven days of continuous
+snapshots by default. Use `--quote-days 0` to include the full private archive, which
+can produce a large bundle.
+
+The slate can show one 3–5 leg moneyline candidate per snapshot. The default book is FanDuel
+with DraftKings and BetMGM as fallbacks. The shortlist uses Torvik probabilities and recent
+prices from a single book. Combined odds are estimated from the straight prices, with a range
+of −135 to +125. The card clears when a quoted leg starts or its snapshot becomes stale.

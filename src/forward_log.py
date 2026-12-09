@@ -9,6 +9,7 @@ projected total.  Nothing here refits or tunes it.
 
 Append-only logs in data/forward/ (commit them: the git history is the timestamp audit trail)
   predictions.csv    one row per (game, run date).  kind = prospective if logged before tip-off.
+  prediction_inputs.csv  standardized v1 inputs for each newly logged prediction.
   lines.csv          one row each time a book's total or price is first seen or CHANGES
                      (observed = pre_tip), plus one post-game row per book with the provider's own
                      open/close record (observed = post_game).
@@ -94,6 +95,22 @@ def append(name, df, cols):
         return
     p = f"{FWD}/{name}"
     df[cols].to_csv(p, mode="a", header=not os.path.exists(p), index=False)
+
+
+def log_prediction_inputs(games, predictions):
+    """Capture the frozen inputs for newly logged rows using the full scoring window."""
+    if predictions.empty:
+        return
+    model = PZ.MODEL
+    fields = model["features"]
+    values = FZ.model_features(games, model["lgm"])[fields]
+    standardized = (values - pd.Series(model["mean"])) / pd.Series(model["sd"])
+    keys = ["model", "season", "muid", "run_ts_utc", "kind"]
+    inputs = predictions[keys].join(standardized.loc[predictions.index])
+    old = read_log("prediction_inputs.csv", keys)
+    seen = pd.MultiIndex.from_frame(old[keys])
+    new_keys = pd.MultiIndex.from_frame(inputs[keys].astype(str))
+    append("prediction_inputs.csv", inputs.loc[~new_keys.isin(seen)], keys + fields)
 
 
 # ----------------------------------------------------------------------------- ESPN slate
@@ -214,13 +231,14 @@ def predict(y=SEASON):
     # day-level tempo centring needs each full day's slate, which the window filter preserves
     sc = PZ.score(g)
     g["signal"], g["direction"] = sc.signal.values, sc.direction.values
+    scoring_games = g
 
     tmap = team_map().set_index("team").espn_team_id.astype(str)
     ev = espn_window(today_et)
     g["key"] = ["|".join(sorted([tmap.get(a, "?" + a), tmap.get(b, "?" + b)])) for a, b in zip(g.team1, g.team2)]
     if len(ev):
         g = g.merge(ev[["date", "key", "id", "tip_utc"]].drop_duplicates(["date", "key"]).rename(columns={"id": "espn_id"}),
-                    on=["date", "key"], how="left")
+                    on=["date", "key"], how="left", validate="many_to_one")
     else:
         g["espn_id"], g["tip_utc"] = None, pd.NaT
     run_ts = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -244,6 +262,7 @@ def predict(y=SEASON):
             for k, m in zip(out.kind, out.muid)]
     new = out[keep]
     os.makedirs(FWD, exist_ok=True)
+    log_prediction_inputs(scoring_games, new)
     append("predictions.csv", new.copy(), cols)
     # which file each ratings_snapshot date came from, so signals built on saved current-ratings
     # copies (not the time-machine archive) can be scored separately

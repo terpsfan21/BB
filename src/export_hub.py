@@ -5,7 +5,7 @@
   python3 src/export_hub.py --days 3     # how many days of slate after today (default 3)
 
 What it does
-  1. One PropLine request for the college basketball slate (spreads and totals at FanDuel,
+  1. One PropLine request for the college basketball slate (full-game spreads, totals and moneylines at FanDuel,
      DraftKings, BetMGM and Pinnacle).  Every quote seen is appended to
      data/raw/propline/quotes.csv with the time of the pull, so history builds up one snapshot
      per run.  The free tier allows 1,000 requests a day; this uses one per run.
@@ -35,6 +35,7 @@ import gzip
 import io
 import json
 import os
+from pathlib import Path
 import sys
 import urllib.request
 
@@ -42,17 +43,21 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ingest_4codds import pair       # noqa: E402
+from ingest_4codds import norm, pair       # noqa: E402
+from model_margin_watch import build_margin_watch  # noqa: E402
+from daily_parlay import daily_parlay  # noqa: E402
+from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FWD = os.path.join(ROOT, "data", "forward")
 PL_DIR = os.path.join(ROOT, "data", "raw", "propline")
 QUOTES = os.path.join(PL_DIR, "quotes.csv")
 OUT = os.path.join(ROOT, "data", "raw", "hub_export")
+SHOOTYHOOPS = os.path.join(ROOT, "data", "raw", "shootyhoops", "rankings.json")
 SEASON = 2027
 UA = {"User-Agent": "Mozilla/5.0"}
 BOOKS = {"fanduel": "FanDuel", "draftkings": "DraftKings", "betmgm": "BetMGM", "pinnacle": "Pinnacle"}
-PL_URL = "https://api.prop-line.com/v1/sports/basketball_ncaab/odds?markets=spreads,totals&bookmakers=" + ",".join(BOOKS)
+PL_URL = "https://api.prop-line.com/v1/sports/basketball_ncaab/odds?markets=spreads,totals,h2h&bookmakers=" + ",".join(BOOKS)
 QCOLS = ["obs_ts_utc", "pl_event", "away", "home", "commence_utc", "book", "market", "point", "price1", "price2", "book_ts_utc"]
 # Torvik team-slice columns (checked against the labelled 2027_fffinal.csv): value index, and whether higher is better
 STATS = [("efg", 7, 1), ("to", 11, -1), ("or", 13, 1), ("ftr", 9, 1), ("p2", 16, 1), ("p3", 18, 1), ("r3", 24, 0), ("ft", 35, 1),
@@ -68,14 +73,15 @@ def http(url, headers=None, timeout=120):
 
 
 # ----------------------------------------------------------------------------- PropLine snapshot
-def fetch_propline():
-    """Append one snapshot of every pre-game quote to quotes.csv.  Returns (rows, requests left)."""
+def fetch_propline(quote_directory=None):
+    """Append one pregame quote snapshot and return the row count and quota headers."""
     h = {"User-Agent": "cbb-hub-export", "Accept": "application/json", "X-API-Key": os.environ.get("PROPLINE_API_KEY", "proxy-injected")}
-    r = urllib.request.urlopen(urllib.request.Request(PL_URL, headers=h), timeout=120)
-    left = r.headers.get("X-Daily-Remaining")
+    with urllib.request.urlopen(urllib.request.Request(PL_URL, headers=h), timeout=45) as r:
+        quota = r.headers
+        events = json.load(r)
     now = utc_now()
     rows = []
-    for e in json.loads(r.read()):
+    for e in events:
         ak, hk = e.get("away_team_key"), e.get("home_team_key")
         if e.get("live") or e["commence_time"] <= now or not ak or not hk or ak == hk:
             continue                       # in play, started, or a duplicate/mislabelled listing
@@ -89,22 +95,30 @@ def fetch_propline():
                     d = {x["name"]: x for x in o}
                     if "Over" in d and "Under" in d and d["Over"].get("point") is not None:
                         rows.append(base + ["total", d["Over"]["point"], d["Over"].get("price"), d["Under"].get("price"), m.get("last_update")])
-                elif m["key"] == "spreads":
-                    hm = [x for x in o if x.get("side") == "home"]      # PropLine marks each outcome home or away
-                    aw = [x for x in o if x.get("side") == "away"]
-                    if hm and aw and hm[0].get("point") is not None:
-                        # point is the HOME team's spread: negative when the home team is favoured
-                        rows.append(base + ["spread", hm[0]["point"], hm[0].get("price"), aw[0].get("price"), m.get("last_update")])
+                elif m["key"] in {"spreads", "h2h"}:
+                    hm = [x for x in o if x.get("side") == "home" or x.get("name") == e.get("home_team")]
+                    aw = [x for x in o if x.get("side") == "away" or x.get("name") == e.get("away_team")]
+                    if len(hm) == len(aw) == 1:
+                        spread = m["key"] == "spreads"
+                        point = hm[0].get("point") if spread else 0
+                        if point is not None:
+                            kind = "spread" if spread else "moneyline"
+                            rows.append(base + [kind, point, hm[0].get("price"), aw[0].get("price"), m.get("last_update")])
     os.makedirs(PL_DIR, exist_ok=True)
-    new = not os.path.exists(QUOTES)
-    with open(QUOTES, "a", newline="") as f:
+    if quote_directory is None:
+        path, writer = Path(QUOTES), open
+    else:
+        quote_directory.mkdir(parents=True, exist_ok=True)
+        path, writer = quote_directory / f"{now[:10]}.csv.gz", gzip.open
+    new = not path.exists()
+    with writer(path, "at", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         if new:
             w.writerow(QCOLS)
         w.writerows(rows)
     with open(os.path.join(PL_DIR, "quote_polls.txt"), "a") as f:
         f.write(now + "\n")
-    return len(rows), left
+    return len(rows), quota
 
 
 # ----------------------------------------------------------------------------- Torvik
@@ -153,7 +167,7 @@ def load_sked():
     g = pd.DataFrame({"muid": d[0], "date": pd.to_datetime(d[1], format="%m/%d/%y").dt.strftime("%Y-%m-%d"), "confs": d[2], "tline": d[4],
                       "gtype": d[6], "neutral": d[7].astype(int), "away": d[8], "home": d[14], "away_wp": d[12], "home_wp": d[18],
                       "away_proj": d[13], "home_proj": d[19], "tempo": d[20], "played": d[23], "away_pts": d[27], "home_pts": d[28],
-                      "away_rk": d[46], "home_rk": d[47]})
+                      "away_rk": d[46], "home_rk": d[47], "poss_40": d[25], "poss": d[26]})
     return g
 
 
@@ -199,15 +213,26 @@ def nn(v, nd=1):
     return None if v is None or pd.isna(v) else round(float(v), nd)
 
 
-def main(fetch=True, days=3):
-    now = utc_now()
-    today = pd.Timestamp(now).tz_convert("America/New_York").date()
+def load_prediction_inputs():
+    path = f"{FWD}/prediction_inputs.csv"
+    if not os.path.exists(path):
+        return {}
+    inputs = pd.read_csv(path, dtype=str)
+    keys = ["model", "season", "muid", "run_ts_utc", "kind"]
+    fields = inputs.columns.difference(keys, sort=False)
+    return {key: {field: float(value) for field, value in row.items() if pd.notna(value)}
+            for key, row in inputs.set_index(keys)[fields].iterrows()}
+
+
+def main(fetch=True, days=3, quote_days=7):
     if fetch:
         try:
-            n, left = fetch_propline()
-            print(f"propline: logged {n} quotes, {left} requests left today")
+            n, quota = fetch_propline()
+            print(f"propline: logged {n} quotes, {quota.get('X-Daily-Remaining')} requests left today")
         except Exception as e:
             print("propline pull failed (bundle is built from what is on disk):", str(e)[:120])
+    now = utc_now()
+    today = pd.Timestamp(now).tz_convert("America/New_York").date()
     os.makedirs(OUT, exist_ok=True)
 
     teams, tr_ts, split_ts = torvik_teams()
@@ -216,6 +241,7 @@ def main(fetch=True, days=3):
     p = pd.read_csv(f"{FWD}/predictions.csv", dtype=str).sort_values("run_ts_utc").drop_duplicates("muid", keep="last").set_index("muid")
     rs = pd.read_csv(f"{FWD}/ratings_sources.csv", dtype=str) if os.path.exists(f"{FWD}/ratings_sources.csv") else pd.DataFrame(columns=["ratings_snapshot", "source"])
     saved = set(rs[rs.source.str.startswith("current_copy")].ratings_snapshot)
+    inputs = load_prediction_inputs()
 
     # ---- slate: Torvik's schedule for today and the next few days, with the logged v1 signal
     d0, d1 = str(today), str(today + dt.timedelta(days=days))
@@ -249,6 +275,9 @@ def main(fetch=True, days=3):
             g["v1"] = {"signal": nn(pr.signal, 2), "kind": pr.kind, "logged_utc": pr.run_ts_utc, "ratings_snapshot": pr.ratings_snapshot,
                        "ratings_source": "saved morning copy of Torvik ratings" if pr.ratings_snapshot in saved else "Torvik time-machine snapshot",
                        "away_games_in_inputs": nn(pr.t1_games_in_inputs, 0), "home_games_in_inputs": nn(pr.t2_games_in_inputs, 0)}
+            key = (pr.model, pr.season, r.muid, pr.run_ts_utc, pr.kind)
+            if key in inputs:
+                g["v1"]["standardized_inputs"] = inputs[key]
         slate.append(g)
 
     # ---- next game for each team
@@ -261,23 +290,42 @@ def main(fetch=True, days=3):
     # ---- quotes: PropLine snapshots, plus the repo's own DraftKings / Bovada / Kalshi logs and hand-uploaded 4codds rows
     by_pair = {}
     for r in sk[sk.date >= "2026-12-01"].itertuples():
-        by_pair.setdefault(r.date, []).append((pair(r.away, r.home), r.muid, r.home))
+        by_pair.setdefault(r.date, []).append((pair(r.away, r.home), r.muid, r.away, r.home))
     q = []
     polls = {}
-    if os.path.exists(QUOTES):
-        pq = pd.read_csv(QUOTES)
+    cutoff = str(pd.Timestamp(now).date() - dt.timedelta(days=max(0, quote_days - 1)))
+    shards = sorted(p for p in (Path(PL_DIR) / "daily").glob("*.csv.gz") if quote_days == 0 or p.name[:10] >= cutoff)
+    inputs = ([Path(QUOTES)] if os.path.exists(QUOTES) else []) + shards
+    if inputs:
+        frames = []
+        for path in inputs:
+            try:
+                frames.append(pd.read_csv(path))
+            except EOFError:
+                # A collector can be appending the latest gzip member while the hub is refreshing.
+                print(f"PropLine snapshot still being written: {path.name}")
+        pq = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=QCOLS)
         polls["PropLine"] = sorted(pq.obs_ts_utc.unique())
         cache = {}
         for (ev, a, h, c), _ in pq.groupby(["pl_event", "away", "home", "commence_utc"]):
             day = str(pd.Timestamp(c).tz_convert("America/New_York").date())
-            best, key = (0, None, None), pair(a, h)
-            for pk, muid, home in by_pair.get(day, []):
-                s = difflib.SequenceMatcher(None, key, pk).ratio()
-                if s > best[0]:
-                    best = (s, muid, home)
-            cache[ev] = best[1] if best[0] >= 0.75 else None
-        pq["gid"] = pq.pl_event.map(cache)
-        pq = pq[pq.gid.notna() & (pq.obs_ts_utc < pq.commence_utc)]
+            best, key = (0, None, False), pair(a, h)
+            for pk, muid, away, home in by_pair.get(day, []):
+                score = difflib.SequenceMatcher(None, key, pk).ratio()
+                if score > best[0]:
+                    forward = (difflib.SequenceMatcher(None, norm(h), norm(home)).ratio()
+                               + difflib.SequenceMatcher(None, norm(a), norm(away)).ratio())
+                    reverse = (difflib.SequenceMatcher(None, norm(h), norm(away)).ratio()
+                               + difflib.SequenceMatcher(None, norm(a), norm(home)).ratio())
+                    best = (score, muid, reverse > forward)
+            cache[ev] = (best[1], best[2]) if best[0] >= 0.75 else (None, False)
+        pq["gid"] = pq.pl_event.map({event: match[0] for event, match in cache.items()})
+        pq = pq[pq.gid.notna() & (pq.obs_ts_utc < pq.commence_utc)].copy()
+        swap = pq.pl_event.map({event: match[1] for event, match in cache.items()}).fillna(False)
+        spread = pq.market.eq("spread")
+        pq.loc[swap & spread, "point"] *= -1
+        switch = swap & pq.market.isin(["spread", "moneyline"])
+        pq.loc[switch, ["price1", "price2"]] = pq.loc[switch, ["price2", "price1"]].to_numpy()
         q.append(pd.DataFrame({"ts": pq.obs_ts_utc, "gid": pq.gid, "book": pq.book, "mkt": pq.market, "pt": pq.point,
                                "p1": pq.price1, "p2": pq.price2, "src": "PropLine"}))
     old = os.path.join(PL_DIR, "totals.csv")            # totals logged by src/fetch_propline.py (changes only)
@@ -339,6 +387,33 @@ def main(fetch=True, days=3):
                                  "Spreads are the home team's number: negative means the home team is favoured.",
                                  "The v1 signal is the frozen market-error signal for totals, in points. It is not a projected total."]},
               "slate": slate, "teams": teams, "quotes": qruns, "polls": polls, "results": res}
+    games_for_ratings = sk[(sk.played == 1) & (sk.gtype != 99)].rename(
+        columns={"away": "team1", "home": "team2", "away_pts": "t1_pts", "home_pts": "t2_pts"}
+    ).assign(season=SEASON)
+    path = os.path.join(ROOT, "data", "raw", "team_ratings", f"returning_minutes_{SEASON}.csv")
+    use_roster_prior = os.path.exists(path)
+    prior_years = [SEASON - 2, SEASON - 1] if use_roster_prior else [SEASON - 1]
+    prior_games = pd.read_parquet(HISTORY, columns=GAME_COLUMNS, filters=[("season", "in", prior_years)])
+    prior_games["date"] = pd.to_datetime(prior_games.date)
+    try:
+        ratings = make_snapshot(games_for_ratings, prior_games, SEASON, today, path if use_roster_prior else None)
+    except (KeyError, TypeError, ValueError) as error:
+        if not use_roster_prior:
+            raise
+        print(f"Independent ratings: preseason roster rejected ({error}); using the baseline")
+        ratings = make_snapshot(games_for_ratings, prior_games, SEASON, today)
+    if ratings:
+        bundle["team_ratings"] = ratings
+        bundle["meta"]["sources"]["Independent team ratings"] = now
+    rankings_path = Path(ROOT) / "data/raw/shootyhoops/rankings.json"
+    if rankings_path.is_file():
+        with rankings_path.open(encoding="utf-8") as stream:
+            bundle["shootyhoops"] = comparisons = json.load(stream)
+        bundle["meta"]["sources"]["ShootyHoops rankings (captured)"] = comparisons["captured_utc"]
+    bundle["daily_parlay"] = daily_parlay(slate, qruns, now, d0)
+    bundle["model_margin_watch"] = build_margin_watch(
+        [Path(FWD) / "model_margin_forecasts.csv", Path(ROOT) / "data/raw/model_margin_forecasts.csv"], res
+    )
     stamp = now.replace("-", "").replace(":", "")
     for name in ("cbb_hub_latest.json", f"cbb_hub_{stamp}.json"):
         with open(os.path.join(OUT, name), "w") as f:
@@ -353,4 +428,5 @@ def main(fetch=True, days=3):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(fetch="--no-fetch" not in a, days=int(a[a.index("--days") + 1]) if "--days" in a else 3)
+    main(fetch="--no-fetch" not in a, days=int(a[a.index("--days") + 1]) if "--days" in a else 3,
+         quote_days=int(a[a.index("--quote-days") + 1]) if "--quote-days" in a else 7)
