@@ -11,7 +11,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 BACKUP="${BB_PRIVATE_BACKUP:-$HERE/../bb-private-data}"
-FOLDERS="parlay leans bookiebeats player_impact shootyhoops propline 4codds cbbd cbbd_validation"
+FOLDERS="spreads parlay leans bookiebeats player_impact shootyhoops propline 4codds cbbd cbbd_validation"
 
 [ -d "$BACKUP/.git" ] || { echo "backup: no clone at $BACKUP"; exit 1; }
 
