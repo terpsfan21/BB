@@ -1,0 +1,58 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from src.track_record import grade_total, log_parlay, parlay_record, v1_leans
+
+
+class TrackRecordTests(unittest.TestCase):
+    def test_totals_are_graded_at_the_actual_price(self):
+        self.assertEqual(grade_total("Over", 140.5, 150, -110), ("W", 0.909))
+        self.assertEqual(grade_total("Under", 140.5, 150, 105), ("L", -1.0))
+        self.assertEqual(grade_total("Under", 150, 150, -110), ("P", 0.0))
+        self.assertEqual(grade_total("Under", 151, 150, None)[1], 0.909)        # missing price: -110
+
+    def test_only_the_earliest_prospective_flagged_lean_counts(self):
+        base = {"muid": "g", "game_date": "2026-12-09", "team1_away": "A", "team2_home": "H", "espn_id": "1",
+                "tip_utc": "2026-12-10T00:00:00Z"}
+        predictions = [base | {"kind": "prospective", "run_ts_utc": "2026-12-09T10:00:00Z", "signal": "-2.0"},
+                       base | {"kind": "prospective", "run_ts_utc": "2026-12-09T21:00:00Z", "signal": "2.5"},
+                       base | {"kind": "reconstruction", "run_ts_utc": "2026-12-01T00:00:00Z", "signal": "3.0"},
+                       base | {"muid": "small", "kind": "prospective", "run_ts_utc": "2026-12-09T10:00:00Z", "signal": "1.0"},
+                       base | {"muid": "late", "kind": "prospective", "run_ts_utc": "2026-12-10T00:30:00Z", "signal": "4.0"}]
+        post = {"1": {"open_total": 145.5, "open_over": -110, "open_under": -105, "close_total": 143.5,
+                      "close_over": -110, "close_under": -115}}
+        quotes = [{"gid": "g", "book": "FanDuel", "mkt": "total", "pt": 146.5, "p1": -112, "p2": -108, "first": "2026-12-09T09:00:00Z"},
+                  {"gid": "g", "book": "FanDuel", "mkt": "total", "pt": 144.5, "p1": -110, "p2": -110, "first": "2026-12-09T12:00:00Z"},
+                  {"gid": "g", "book": "FanDuel", "mkt": "total", "pt": 139.5, "p1": -110, "p2": -110, "first": "2026-12-10T00:10:00Z"}]
+        out = v1_leans(predictions, post, {"g": 144, "small": 150, "late": 150}, quotes)
+        self.assertEqual(len(out["bets"]), 1)
+        bet = out["bets"][0]
+        self.assertEqual((bet["side"], bet["signal"]), ("Under", -2.0))
+        self.assertEqual((bet["dk_open"]["result"], bet["dk_close"]["result"]), ("W", "L"))
+        self.assertEqual(bet["clv"], 2.0)                                       # the line fell toward the under
+        self.assertEqual(bet["fanduel"]["line"], 144.5)                          # first quote after the lean, before tip
+        self.assertEqual(out["summary"]["dk_open"]["units"], 0.95)
+
+    def test_parlay_log_keeps_the_first_afternoon_pick_and_grades_it(self):
+        legs = [{"gid": "a", "team": "H1", "opponent": "A1", "tip_utc": "2026-12-10T00:00:00Z", "american": -200, "probability": 0.7},
+                {"gid": "b", "team": "A2", "opponent": "H2", "tip_utc": "2026-12-10T01:00:00Z", "american": -150, "probability": 0.65}]
+        pick = {"date": "2026-12-09", "book": "FanDuel", "american": 120, "probability": 0.45, "ev": 0.05, "legs": legs}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "log.csv"
+            self.assertTrue(log_parlay(path, pick, "2026-12-09T15:00:00Z"))      # 10 AM ET: before noon
+            self.assertFalse(log_parlay(path, pick, "2026-12-09T16:00:00Z"))     # unchanged: not repeated
+            later = dict(pick, american=110, legs=[legs[0], dict(legs[1], gid="c", team="H3")])
+            self.assertTrue(log_parlay(path, later, "2026-12-09T18:00:00Z"))     # 1 PM ET: the official pick
+            self.assertTrue(log_parlay(path, pick, "2026-12-09T20:00:00Z"))
+            pending = parlay_record(path, {"a": ("A1", "H1", 60, 70)})
+            self.assertEqual((pending["picks"][0]["american"], pending["picks"][0]["result"]), (110.0, None))
+            won = parlay_record(path, {"a": ("A1", "H1", 60, 70), "c": ("A3", "H3", 50, 80)})
+            self.assertEqual((won["picks"][0]["result"], won["picks"][0]["units"], won["summary"]["wins"]), ("W", 1.1, 1))
+            lost = parlay_record(path, {"a": ("A1", "H1", 80, 70)})
+            self.assertEqual((lost["picks"][0]["result"], lost["summary"]["units"]), ("L", -1.0))   # one lost leg settles it
+
+
+if __name__ == "__main__":
+    unittest.main()

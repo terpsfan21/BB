@@ -81,7 +81,7 @@ textarea{width:100%;min-height:110px;font-family:ui-monospace,Menlo,Consolas,mon
   <header class="top">
     <h1>CBB <span>Hub</span></h1>
     <nav id="nav" aria-label="Views">
-      <a href="#slate">Slate</a><a href="#rankings">Rankings</a><a href="#alerts">Alert grader</a><a href="#data">Data</a>
+      <a href="#slate">Slate</a><a href="#rankings">Rankings</a><a href="#results">Results</a><a href="#alerts">Alert grader</a><a href="#data">Data</a>
     </nav>
     <div class="stamp" id="stamp">Loading data…</div>
   </header>
@@ -452,6 +452,30 @@ function viewPlayerImpact(g){
     <p class="note">Minutes are per 40-minute game and each column totals 200 for the team. Small changes with nobody sitting come from recent minutes differing from the season average. Player logs through ${esc(r.player_data_through)} (Torvik) · availability pulled ${dtET(r.availability_captured_utc)}.</p></section>`;
 }
 
+/* Track record: frozen v1 leans against the market, and the daily moneyline parlay */
+function viewResults(){
+  const t = S.bundle.track_record;
+  if (!t){ $("#view").innerHTML = `<section><h2>Results</h2><p class="note">${S.bundle.meta.demo ? "Demo data has no track record." : "No track record in this export yet."}</p></section>`; return; }
+  const u = v => v == null ? "—" : sgn(v, 2) + "u", pct = v => v == null ? "—" : num(v) + "%";
+  const chip = r => r == "W" ? `<span class="chip ok">Win</span>` : r == "L" ? `<span class="chip bad">Loss</span>` : r == "P" ? `<span class="chip n">Push</span>` : `<span class="chip flag">Pending</span>`;
+  const pl = t.parlay, ps = pl.summary, v = t.v1, LINES = [["dk_open", "DraftKings open"], ["dk_close", "DraftKings close"], ["fanduel", "FanDuel, first line after the lean"]];
+  const cell = b => b ? `<td>${num(b.line)}<div class="sub">${b.price == null ? "−110 assumed" : price(b.price)}</div></td><td>${chip(b.result)}</td>` : `<td>${MISS}</td><td>${MISS}</td>`;
+  let h = `<section><h2>Daily moneyline parlay</h2>
+    <p><b>${ps.wins}–${ps.losses}</b> · ${u(ps.units)} on one unit a day${ps.roi_pct != null ? ` · return ${sgn(ps.roi_pct)}%` : ""}${ps.picks ? ` · Torvik expected ${num(ps.expected_wins)} wins from ${ps.picks}` : ""}${ps.pending ? ` · ${ps.pending} pending` : ""}</p>
+    ${pl.picks.length ? `<div class="scroll"><table><thead><tr><th class="l">Date</th><th class="l">Book</th><th>Odds</th><th>Torvik win chance</th><th class="l">Legs</th><th>Result</th><th>Units</th></tr></thead><tbody>
+    ${pl.picks.map(p => `<tr><td class="l">${esc(p.date)}<div class="sub">picked ${tET(p.logged_utc)} ET</div></td><td class="l">${esc(p.book)}</td><td>${price(p.american)}</td><td>${num(p.probability * 100)}%</td>
+      <td class="l">${p.legs.map(l => `${esc(l.team)} ${price(l.american)} ${l.result == "W" ? "✓" : l.result == "L" ? "✗" : "·"}`).join("<br>")}</td><td>${chip(p.result)}</td><td>${u(p.units)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">No parlay has been logged yet.</p>`}
+    <p class="note">${esc(pl.official_rule)} counts as that day’s pick, so the choice cannot depend on results. Odds are estimated from straight prices and the sportsbook’s actual parlay price may differ. ✓ won, ✗ lost, · not final.</p></section>
+  <section><h2>Frozen v1 leans against the market</h2>
+    <p class="note">Leans logged before the game with a signal of ${num(v.threshold)} points or more: Over when positive, Under when negative. One unit per lean at the actual price. This is the frozen rule and is never tuned on these results.</p>
+    <div class="scroll"><table><thead><tr><th class="l">Graded against</th><th>Leans</th><th>Record</th><th>Win rate</th><th>Units</th><th>Return</th></tr></thead><tbody>
+    ${LINES.map(([k, l]) => { const x = v.summary[k]; return `<tr><td class="l">${l}</td><td>${x.bets}</td><td>${x.bets ? `${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}` : "—"}</td><td>${pct(x.win_pct)}</td><td>${x.bets ? u(x.units) : "—"}</td><td>${x.roi_pct == null ? "—" : sgn(x.roi_pct) + "%"}</td></tr>`; }).join("")}</tbody></table></div>
+    <p class="note">Break-even at −110 is 52.4%. ${v.clv.n ? `Closing-line value from the DraftKings open: ${sgn(v.clv.mean, 2)} points on average; the line moved toward the lean ${v.clv.toward_pct}% of the time.` : ""} FanDuel grading starts on the first day FanDuel quotes were saved, so it has fewer leans.</p>
+    <div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Final</th><th>DK open</th><th></th><th>DK close</th><th></th><th>FanDuel</th><th></th><th title="Points the DraftKings line moved toward the lean between open and close">Line move</th></tr></thead><tbody>
+    ${v.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip ${b.side == "Over" ? "over" : "under"}">${b.side}</span> ${sgn(b.signal, 2)}</td><td>${b.final_total}</td>${cell(b.dk_open)}${cell(b.dk_close)}${cell(b.fanduel)}<td>${b.clv == null ? "—" : sgn(b.clv)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  $("#view").innerHTML = h + `<p class="note">Track record built ${dtET(t.built_utc)}.</p>`;
+}
+
 function viewAvailability(g){
   const feed = S.bundle.availability;
   if (!feed) return '<section><h2>Player availability</h2><p class="note">No availability snapshot has been loaded.</p></section>';
@@ -684,9 +708,9 @@ async function getSample(name){
 /* ---------------------------------------------------------------- routing and events */
 function render(){
   if (!S.bundle) return; S.now = Date.now();
-  const hsh = (location.hash || "#slate").slice(1), v = /^game-/.test(hsh) ? "game" : ["slate", "rankings", "alerts", "data"].includes(hsh) ? hsh : "slate";
+  const hsh = (location.hash || "#slate").slice(1), v = /^game-/.test(hsh) ? "game" : ["slate", "rankings", "results", "alerts", "data"].includes(hsh) ? hsh : "slate";
   for (const a of document.querySelectorAll("#nav a")) a.toggleAttribute("aria-current", false), (a.getAttribute("href") == "#" + (v == "game" ? "slate" : v)) && a.setAttribute("aria-current", "page");
-  ({slate: viewSlate, rankings: viewRankings, alerts: viewAlerts, data: viewData, game: () => viewMatchup(hsh)})[v]();
+  ({slate: viewSlate, rankings: viewRankings, results: viewResults, alerts: viewAlerts, data: viewData, game: () => viewMatchup(hsh)})[v]();
 }
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 document.addEventListener("click", e => {
