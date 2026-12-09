@@ -1,0 +1,602 @@
+<title>CBB Hub</title>
+<meta name="claude:search" content="CBB Hub is a private college basketball workbench. Scan the day's slate with Torvik projections, the frozen v1 totals signal and FanDuel, DraftKings and BetMGM lines, open a matchup to compare offense against defense, sort team rankings, and grade FanDuel totals alerts against logged quotes. Dense tables with color-coded ranks; imports CSV and JSON.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one scoreboard-style header with four views; every view is a dense table that sheds secondary columns on a phone. */
+:root{
+  --bg:#f5f4f0; --panel:#ffffff; --fg:#1b1a17; --muted:#6a665d; --line:#dcd8cd; --soft:#ece9e0;
+  --accent:#b3122b; --gold:#c79a00; --good:#1f8a4c; --bad:#c2372b; --over:#0f6fb8; --under:#a2571a; --warn:#a36a00;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#131418; --panel:#1b1d23; --fg:#ecebe6; --muted:#9c9a92; --line:#30333c; --soft:#23262e;
+  --accent:#ff5a70; --gold:#f2c230; --good:#46c07c; --bad:#f0705f; --over:#5db4f5; --under:#e7a05c; --warn:#e5b24a; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#131418; --panel:#1b1d23; --fg:#ecebe6; --muted:#9c9a92; --line:#30333c; --soft:#23262e;
+  --accent:#ff5a70; --gold:#f2c230; --good:#46c07c; --bad:#f0705f; --over:#5db4f5; --under:#e7a05c; --warn:#e5b24a; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:13px;line-height:1.4}
+.wrap{max-width:1500px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;border-bottom:2px solid var(--fg);padding-bottom:8px}
+h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.02em;margin:0;line-height:1;text-transform:uppercase}
+h1 span{color:var(--accent)}
+nav{display:flex;gap:2px;overflow-x:auto;min-width:0}
+nav a{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:4px 4px 0 0;white-space:nowrap}
+nav a[aria-current="page"]{color:var(--bg);background:var(--fg)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.stamp{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}
+.banner{background:var(--soft);border-left:4px solid var(--warn);padding:7px 10px;font-size:12.5px}
+.banner b{color:var(--warn)}
+h2{font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:.03em;text-transform:uppercase;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.04em;text-transform:uppercase;margin:0;color:var(--muted)}
+p{margin:0;max-width:78ch}
+.note{color:var(--muted);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.bar label{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:12px}
+select,input[type=text],input[type=search],textarea{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+button,.btn{font:inherit;font-weight:500;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 9px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--fg)}
+button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:4px 0 0 4px;margin-left:0}.seg button:last-child{border-radius:0 4px 4px 0}
+.scroll{overflow-x:auto;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-weight:600;font-size:13.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--soft);position:sticky;top:0;vertical-align:bottom}
+th.l,td.l{text-align:left}
+th[data-sort]{cursor:pointer}th[data-sort]:hover{color:var(--fg)}th.sorted{color:var(--fg)}
+th.grp{text-align:center;border-left:1px solid var(--line)} td.gl,th.gl{border-left:1px solid var(--line)}
+tbody tr.game{cursor:pointer}tbody tr.game:hover td{background:var(--soft)}
+tr.pin td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+tr.day td{background:var(--fg);color:var(--bg);font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.05em;text-transform:uppercase;text-align:left}
+.tm{display:flex;gap:6px;align-items:baseline}.tm .rk{color:var(--muted);font-size:11px;min-width:22px;text-align:right}.tm b{font-weight:600}
+.sub{color:var(--muted);font-size:11px;white-space:normal}
+.chip{display:inline-block;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding:0 6px;border-radius:3px;border:1px solid currentColor}
+.chip.over{color:var(--over)}.chip.under{color:var(--under)}.chip.flag{color:var(--warn)}.chip.demo{color:var(--accent)}.chip.ok{color:var(--good)}.chip.bad{color:var(--bad)}.chip.n{color:var(--muted)}
+td.hot-over{background:color-mix(in oklab,var(--over) 20%,transparent);font-weight:600}
+td.hot-under{background:color-mix(in oklab,var(--under) 22%,transparent);font-weight:600}
+.pr{color:var(--muted);font-size:11px}
+.miss{color:var(--muted)}
+tr.detail td{background:var(--bg);white-space:normal;text-align:left;padding:10px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dgrid>div{min-width:0}
+.dwrap{position:sticky;left:10px;max-width:min(1100px,calc(100vw - 56px))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}.cols>*{min-width:0}
+section{display:flex;flex-direction:column;gap:8px}
+.mhead{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.mteam{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.05;text-transform:uppercase}
+.mteam small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted);text-transform:none;display:block}
+.score{font-family:var(--display);font-weight:700;font-size:30px}
+svg text{font-family:var(--body);font-size:11px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+textarea{width:100%;min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.imp>div{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.up{color:var(--good)}.down{color:var(--bad)}
+@media (max-width:760px){ .x{display:none} tr.game .sub{display:none} tr.game td{white-space:normal;padding:5px 4px} tr.game .chip.over,tr.game .chip.under{display:block;border:0;padding:0;font-size:11px} tr.game .pr{font-size:10px} .dgrid{grid-template-columns:1fr} .tm .rk{min-width:18px} td.l .sub{max-width:150px} h1{font-size:26px} th,td{padding:4px 5px} .stamp{margin-left:0;text-align:left;width:100%} }
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>CBB <span>Hub</span></h1>
+    <nav id="nav" aria-label="Views">
+      <a href="#slate">Slate</a><a href="#rankings">Rankings</a><a href="#alerts">Alert grader</a><a href="#data">Data</a>
+    </nav>
+    <div class="stamp" id="stamp">Loading data…</div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="view"><p class="note">Loading the slate…</p></main>
+</div>
+
+<script>
+"use strict";
+/* ---------------------------------------------------------------- helpers */
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ET = "America/New_York";
+const fET = (iso, o) => iso ? new Intl.DateTimeFormat("en-US", Object.assign({timeZone: ET}, o)).format(new Date(iso)) : "";
+const tET = iso => iso ? fET(iso, {hour: "numeric", minute: "2-digit"}) : "";
+const dtET = iso => iso ? fET(iso, {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) + " ET" : "";
+const dayET = iso => fET(iso, {year: "numeric", month: "2-digit", day: "2-digit"}).replace(/(\d+)\/(\d+)\/(\d+)/, "$3-$1-$2");
+const dayName = d => new Intl.DateTimeFormat("en-US", {timeZone: "UTC", weekday: "long", month: "short", day: "numeric"}).format(new Date(d + "T12:00:00Z"));
+function age(ms){ if (ms == null || isNaN(ms)) return ""; const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + "m" : m < 2880 ? (m / 60).toFixed(m < 600 ? 1 : 0) + "h" : Math.round(m / 1440) + "d"; }
+const num = (v, d) => v == null || v === "" || isNaN(v) ? null : Number(v).toFixed(d == null ? 1 : d);
+const sgn = (v, d) => v == null || isNaN(v) ? "" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d == null ? 1 : d);
+const price = p => p == null || isNaN(p) ? "" : (p > 0 ? "+" : "−") + Math.abs(Math.round(p));
+const MISS = '<span class="miss" title="No feed for this field yet">—</span>';
+const or_ = v => v == null || v === "" ? MISS : v;
+/* wall-clock ET -> UTC ISO, correct in both standard and daylight time */
+function etToUtc(y, mo, d, h, mi){
+  let t = Date.UTC(y, mo - 1, d, h, mi);
+  for (let i = 0; i < 2; i++){
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: ET, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric"}).formatToParts(new Date(t)).map(x => [x.type, +x.value]));
+    t += Date.UTC(y, mo - 1, d, h, mi) - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+  }
+  return new Date(t).toISOString().slice(0, 19) + "Z";
+}
+function parseTime(s){
+  s = String(s || "").trim(); if (!s) return null;
+  if (/Z$|[+-]\d\d:?\d\d$/.test(s)) { const d = new Date(s); return isNaN(d) ? null : d.toISOString().slice(0, 19) + "Z"; }
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?/i) ;
+  if (!m){ const a = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})[ ,]+(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?/i); if (a) m = [0, a[3].length == 2 ? "20" + a[3] : a[3], a[1], a[2], a[4], a[5], a[6]]; }
+  if (!m) return null;
+  let h = +m[4]; const ap = (m[6] || "").toLowerCase(); if (ap == "pm" && h < 12) h += 12; if (ap == "am" && h == 12) h = 0;
+  return etToUtc(+m[1], +m[2], +m[3], h, +m[5]);
+}
+function parseCSV(text){
+  const rows = []; let row = [], cur = "", q = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++){ const c = text[i];
+    if (q){ if (c == '"'){ if (text[i + 1] == '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c == '"') q = true; else if (c == ","){ row.push(cur); cur = ""; }
+    else if (c == "\n" || c == "\r"){ if (c == "\r" && text[i + 1] == "\n") i++; row.push(cur); cur = ""; if (row.some(x => x !== "")) rows.push(row); row = []; }
+    else cur += c; }
+  row.push(cur); if (row.some(x => x !== "")) rows.push(row);
+  if (!rows.length) return [];
+  const h = rows[0].map(x => x.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""));
+  return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, (r[i] ?? "").trim()])));
+}
+const normTeam = s => String(s || "").toLowerCase().replace(/\bstate\b/g, "st").replace(/\bsaint\b/g, "st").replace(/[.'’]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+function dice(a, b){ if (a == b) return 1; const g = s => { const m = new Map(); for (let i = 0; i < s.length - 1; i++){ const k = s.slice(i, i + 2); m.set(k, (m.get(k) || 0) + 1); } return m; };
+  const A = g(a), B = g(b); let n = 0; for (const [k, v] of A) n += Math.min(v, B.get(k) || 0); return 2 * n / Math.max(1, a.length + b.length - 2); }
+const pairKey = (a, b) => [normTeam(a), normTeam(b)].sort().join("|");
+/* rank -> background tint: green for the best ranks, red for the worst */
+function tint(rank, n){ if (rank == null || !n) return ""; const p = (rank - 1) / Math.max(1, n - 1), k = Math.round(Math.abs(.5 - p) * 2 * 42);
+  return k < 4 ? "" : `background:color-mix(in oklab,var(--${p < .5 ? "good" : "bad"}) ${k}%,transparent)`; }
+
+/* ---------------------------------------------------------------- state */
+const S = { live: null, bundle: null, mode: "live", Q: {}, now: Date.now(),
+  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", gapOnly: false, v1Only: false, fdOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread" },
+  alerts: null, ratings: {}, open: new Set(), storeNote: "" };
+const SRC_CHANGE_ONLY = new Set(["ESPN odds log", "Kalshi API"]);   // these logs record a line only when it changes
+const STALE_MIN = 30;
+
+function indexQuotes(b){
+  const Q = {};
+  for (const r of b.quotes || []){ (((Q[r.gid] ??= {})[r.book] ??= {})[r.mkt] ??= []).push(r); }
+  for (const g in Q) for (const k in Q[g]) for (const m in Q[g][k]) Q[g][k][m].sort((a, c) => a.first < c.first ? -1 : 1);
+  return Q;
+}
+const runsOf = (gid, book, mkt) => ((S.Q[gid] || {})[book] || {})[mkt] || [];
+const lastPoll = (src, lo, hi) => { let best = null; for (const p of (S.bundle.polls || {})[src] || []) if (p >= lo && p <= hi && (!best || p > best)) best = p; return best; };
+/* the quote a book showed at time t (ISO), using nothing observed after t */
+function quoteAt(gid, book, mkt, t){
+  let best = null;
+  for (const r of runsOf(gid, book, mkt)){
+    if (r.first > t) continue;
+    const later = runsOf(gid, book, mkt).some(o => o.src == r.src && o.first > r.first && o.first <= t);
+    if (later) continue;                                   // superseded within its own source before t
+    let seen = r.last <= t ? r.last : (lastPoll(r.src, r.first, t) || r.first);
+    if (SRC_CHANGE_ONLY.has(r.src)) seen = lastPoll(r.src, r.first, t) || seen;
+    if (!best || seen > best.seen || (seen == best.seen && r.p1 != null && r.p2 != null)) best = {pt: r.pt, p1: r.p1, p2: r.p2, src: r.src, seen, first: r.first, opener: !!r.opener};
+  }
+  return best;
+}
+function firstQuote(gid, book, mkt){
+  const rs = runsOf(gid, book, mkt); if (!rs.length) return null;
+  const op = rs.find(r => r.opener), r = op || rs[0];
+  return {pt: r.pt, p1: r.p1, p2: r.p2, src: r.src, seen: r.first, first: r.first, opener: !!op};
+}
+const capNow = g => { const n = new Date(S.now).toISOString().slice(0, 19) + "Z"; return g.tip_utc && g.tip_utc < n ? g.tip_utc : n; };
+const latestQuote = (g, book, mkt) => quoteAt(g.gid, book, mkt, capNow(g));
+
+/* ---------------------------------------------------------------- storage (personal, private to you) */
+const store = { db: null, uid: null, ready: null };
+store.ready = (async () => {
+  try { const [db, user] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+    const uid = user ? await user.id() : null; if (db && uid){ store.db = db; store.uid = uid; } } catch (e) {}
+})();
+async function saveKV(key, obj){
+  const s = JSON.stringify(obj);
+  try { if (s.length < 3e6) localStorage.setItem("hub:" + key, s); } catch (e) {}
+  await store.ready; if (!store.db) return "browser";
+  const col = store.db.collection("data/users/" + store.uid), n = Math.ceil(s.length / 150000) || 1;
+  for (let i = 0; i < n; i++) await col.doc(key + "__" + i).set({i, s: s.slice(i * 150000, (i + 1) * 150000)});
+  await col.doc(key + "__meta").set({n, saved_utc: new Date().toISOString()});
+  return "personal";
+}
+async function loadKV(key){
+  await store.ready;
+  if (store.db){ try {
+      const col = store.db.collection("data/users/" + store.uid), m = await col.doc(key + "__meta").get();
+      if (m.exists){ const n = m.data().n; let s = ""; for (let i = 0; i < n; i++){ const d = await col.doc(key + "__" + i).get(); if (!d.exists) throw 0; s += d.data().s; } return JSON.parse(s); }
+    } catch (e) {} }
+  try { const s = localStorage.getItem("hub:" + key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+}
+let prefTimer = null;
+function savePrefs(){ clearTimeout(prefTimer); prefTimer = setTimeout(() => saveKV("prefs", S.prefs).catch(() => {}), 1200); }
+
+/* ---------------------------------------------------------------- demo data (fictional teams) */
+function demoBundle(){
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const names = ["Demo State","Sample Tech","Placeholder A&M","Example University","Mock Valley","Fixture College","Test Poly","Specimen State"];
+  const keys = ["efg","to","or","ftr","p2","p3","r3","ft","efgd","tod","ord","ftrd","p2d","p3d","r3d","oe","de"], hi = {to:-1,efgd:-1,ord:-1,ftrd:-1,p2d:-1,p3d:-1,de:-1};
+  const base = {efg:51,to:17,or:30,ftr:33,p2:51,p3:34,r3:38,ft:72,efgd:50,tod:17,ord:29,ftrd:32,p2d:50,p3d:33,r3d:38,oe:106,de:104};
+  const teams = {}; names.forEach((n, i) => { const v = {}; keys.forEach(k => v[k] = +(base[k] + (rnd() - .5) * 14).toFixed(1));
+    teams[n] = {conf: i < 4 ? "DEMO-E" : "DEMO-W", rec: (3 + i % 5) + "-" + (2 + (i * 3) % 4), oe: v.oe, de: v.de, bar: +(.2 + rnd() * .75).toFixed(4), wab: +((rnd() - .5) * 4).toFixed(2), t: +(64 + rnd() * 8).toFixed(1), sp: {}, _v: v}; });
+  const rankBy = (f, asc) => { const o = names.slice().sort((a, b) => asc ? f(a) - f(b) : f(b) - f(a)); return n => o.indexOf(n) + 1; };
+  const rr = {}; keys.forEach(k => rr[k] = rankBy(n => teams[n]._v[k], hi[k] == -1));
+  const rk = rankBy(n => teams[n].bar), wr = rankBy(n => teams[n].wab), tr = rankBy(n => teams[n].t);
+  names.forEach(n => { const t = teams[n]; t.rk = rk(n); t.oer = rr.oe(n); t.der = rr.de(n); t.wabr = wr(n); t.tr = tr(n);
+    const r = {}; keys.forEach(k => r[k] = rr[k](n)); for (const s of ["all","H","A","N"]) t.sp[s] = {g: s == "all" ? 9 : 3, rec: s == "all" ? t.rec : "2-1", n: 8, v: t._v, r}; delete t._v; });
+  const now = Date.now(), iso = ms => new Date(ms).toISOString().slice(0, 19) + "Z", today = dayET(iso(now));
+  const slate = [], quotes = [], polls = {PropLine: [iso(now - 5 * 3600e3), iso(now - 3 * 3600e3), iso(now - 20 * 60e3)]};
+  for (let i = 0; i < 4; i++){ const a = names[i], h = names[7 - i], ta = teams[a], th = teams[h];
+    const tempo = (ta.t + th.t) / 2, pa = +(ta.oe * th.de / 105 * tempo / 100).toFixed(1), ph = +(th.oe * ta.de / 105 * tempo / 100 + (i == 3 ? 0 : 1.5)).toFixed(1), tot = +(pa + ph).toFixed(1);
+    const gid = "demo" + i, fd = Math.round((tot - 2 + rnd() * 4) * 2) / 2;
+    slate.push({gid, date: today, tip_utc: iso(now + (2 + i) * 3600e3), away: a, home: h, neutral: i == 3 ? 1 : 0, espn_id: null, away_conf: ta.conf, home_conf: th.conf,
+      venue: i == 3 ? "Demo Neutral Arena" : h + " Arena", city: "Nowhere, ZZ", away_rk: ta.rk, home_rk: th.rk, t_away: pa, t_home: ph, t_away_wp: +(50 + (pa - ph) * 3).toFixed(1), t_home_wp: +(50 - (pa - ph) * 3).toFixed(1),
+      t_spread: +(pa - ph).toFixed(1), t_total: tot, t_tempo: +tempo.toFixed(1), d1: true,
+      v1: {signal: +((rnd() - .5) * 5).toFixed(2), kind: "prospective", logged_utc: iso(now - 6 * 3600e3), ratings_snapshot: today, ratings_source: "demo", away_games_in_inputs: 9, home_games_in_inputs: 9}});
+    for (const [bk, off] of [["FanDuel", 0], ["DraftKings", .5], ["BetMGM", 0]]){
+      quotes.push({gid, book: bk, mkt: "total", pt: fd + off - 1, p1: -110, p2: -110, first: polls.PropLine[0], last: polls.PropLine[1], src: "PropLine"});
+      quotes.push({gid, book: bk, mkt: "total", pt: fd + off, p1: -112, p2: -108, first: polls.PropLine[2], last: polls.PropLine[2], src: "PropLine"});
+      quotes.push({gid, book: bk, mkt: "spread", pt: Math.round((pa - ph) * 2) / 2 + off, p1: -110, p2: -110, first: polls.PropLine[0], last: polls.PropLine[2], src: "PropLine"}); }
+    ta.next = {date: today, opp: h, loc: i == 3 ? "vs" : "at", gid}; th.next = {date: today, opp: a, loc: "vs", gid}; }
+  const results = [0, 1, 2].map(i => ({gid: "demoR" + i, date: "2026-12-03", away: names[i + 1], home: names[i + 4], neutral: 0, away_pts: 68 + i * 5, home_pts: 72 - i * 2, tip_utc: "2026-12-04T00:00:00Z", dk_open_total: 141.5 + i, dk_close_total: 140.5 + i * 2}));
+  return {meta: {kind: "cbb_hub_bundle", demo: true, built_utc: iso(now), sources: {"Demo generator (fictional teams and numbers)": iso(now)}, notes: []}, slate, teams, quotes, polls, results};
+}
+function demoAlerts(b){
+  const out = [], iso = ms => new Date(ms).toISOString().slice(0, 19) + "Z";
+  const withFd = b.slate.filter(g => ((S.Q[g.gid] || {}).FanDuel || {}).total && g.tip_utc).slice(0, 3);
+  withFd.forEach((g, i) => { const f = firstQuote(g.gid, "FanDuel", "total"), t0 = Date.parse(f.first);
+    const ping = i == 2 ? t0 - 40 * 60e3 : Math.min(Date.now(), t0 + (i == 0 ? 6 : 75) * 60e3);
+    out.push({ping_utc: iso(ping), away: g.away, home: g.home, side: i % 2 ? "Under" : "Over", line: f.pt, price: -110, reconstructed: false, demo: true, note: "Demo alert on a real slate game"}); });
+  (b.results || []).filter(r => r.date == "2026-12-03" && r.dk_close_total != null && r.tip_utc).slice(0, 4).forEach((r, i) =>
+    out.push({ping_utc: iso(Date.parse(r.tip_utc) - (3 + i) * 3600e3), away: r.away, home: r.home, side: i % 2 ? "Under" : "Over", line: r.dk_close_total + (i % 2 ? 1 : -1), price: i == 1 ? -115 : -110, reconstructed: i == 3, demo: true, note: "Demo alert, Dec 3"}));
+  return out;
+}
+
+/* ---------------------------------------------------------------- alert grading (pure) */
+function findGame(a){
+  const key = pairKey(a.away, a.home), pingDay = a.ping_utc ? dayET(a.ping_utc) : null; let best = null;
+  const pool = [...(S.bundle.results || []).map(r => ({r, fin: true})), ...S.bundle.slate.map(r => ({r, fin: false}))];
+  for (const {r, fin} of pool){
+    if (pingDay){ const dd = (Date.parse(r.date + "T12:00:00Z") - Date.parse(pingDay + "T12:00:00Z")) / 864e5; if (dd < 0 || dd > 2) continue; }
+    const s = dice(key, pairKey(r.away, r.home)) - (fin ? 0 : .001);
+    if (s >= .75 && (!best || s > best.s)) best = {s, r, fin};
+  }
+  return best;
+}
+function gradeAlert(a){
+  const o = {a, flags: []}, m = findGame(a);
+  if (a.demo) o.flags.push(["demo", "Demo"]);
+  if (a.reconstructed) o.flags.push(["flag", "Reconstructed"]);
+  if (!a.ping_utc) o.flags.push(["bad", "No ping time"]);
+  if (!m){ o.flags.push(["bad", "Game not matched"]); return o; }
+  const g = m.r; o.g = g; const side = /^u/i.test(a.side) ? -1 : 1;
+  if (a.ping_utc && g.tip_utc && a.ping_utc >= g.tip_utc) o.flags.push(["bad", "Ping after tip"]);
+  if (a.ping_utc){ o.at = quoteAt(g.gid, "FanDuel", "total", a.ping_utc);                 // never looks past the ping
+    if (!o.at) o.flags.push(["flag", "No FanDuel quote before ping"]);
+    else { o.ageMs = Date.parse(a.ping_utc) - Date.parse(o.at.seen); if (o.ageMs > STALE_MIN * 60e3) o.flags.push(["flag", "Stale quote"]); } }
+  if (g.tip_utc){ const t = new Date(Date.parse(g.tip_utc) - 1000).toISOString().slice(0, 19) + "Z"; o.pre = quoteAt(g.gid, "FanDuel", "total", t); }
+  o.tipped = !!g.tip_utc && Date.parse(g.tip_utc) <= S.now;
+  if (g.tip_utc && !o.tipped){ o.pre = null; o.sofar = latestQuote(g, "FanDuel", "total"); o.flags.push(["n", "Not tipped yet"]); }
+  else if (!o.pre) o.flags.push(["flag", "No FanDuel pre-tip line"]);
+  else if (a.line != null) o.clv = (o.pre.pt - a.line) * side;
+  if (g.away_pts != null && g.home_pts != null){ o.total = g.away_pts + g.home_pts; if (a.line != null){ const d = (o.total - a.line) * side; o.res = d > 0 ? "Win" : d < 0 ? "Loss" : "Push"; } }
+  else if (o.tipped || !g.tip_utc) o.flags.push(["n", "No final yet"]);
+  if (g.dk_close_total != null && a.line != null) o.dkclv = (g.dk_close_total - a.line) * side;
+  return o;
+}
+
+/* ---------------------------------------------------------------- views */
+function setBundle(b, mode){ S.bundle = b; S.mode = mode; S.Q = indexQuotes(b); S.now = Date.now(); S.open.clear();
+  const src = b.meta || {}; $("#stamp").textContent = (b.meta.demo ? "Demo data" : "Export built " + dtET(src.built_utc) + " (" + age(S.now - Date.parse(src.built_utc)) + " ago)");
+  const bn = $("#banner"); bn.hidden = !b.meta.demo; if (b.meta.demo) bn.innerHTML = "<b>Demo data.</b> Fictional teams and made-up numbers, for trying the page. Switch to your export under Data.";
+}
+const gameKey = g => g.espn_id ? "game-" + g.espn_id : "game-i" + S.bundle.slate.indexOf(g);
+const teamCell = (name, rk, extra) => `<div class="tm"><span class="rk">${rk || ""}</span><b>${esc(name)}</b>${extra || ""}</div>`;
+function spreadTxt(g, hs){ if (hs == null) return null; if (hs == 0) return "Pick"; return esc(hs < 0 ? g.home : g.away) + " −" + Math.abs(hs).toFixed(1); }
+function qTotal(q){ return q ? `${num(q.pt)}<div class="pr">${price(q.p1) || "·"} / ${price(q.p2) || "·"}</div>` : MISS; }
+function qSpread(g, q){ return q ? `${spreadTxt(g, q.pt)}<div class="pr">${esc(g.home)} ${price(q.p1) || "·"} · ${esc(g.away)} ${price(q.p2) || "·"}</div>` : MISS; }
+function srcLine(q){ if (!q) return ""; return `${esc(q.src)}${q.opener ? " · opener" : ""} · ${tET(q.seen)} ET · ${age(S.now - Date.parse(q.seen))} old`; }
+function fdFor(g, mkt){ return S.prefs.basis == "first" ? firstQuote(g.gid, "FanDuel", mkt) : latestQuote(g, "FanDuel", mkt); }
+const gapOf = g => { const q = fdFor(g, "total"); return q && g.t_total != null ? g.t_total - q.pt : null; };
+
+function viewSlate(){
+  const b = S.bundle, P = S.prefs, days = [...new Set(b.slate.map(g => g.date))].sort();
+  if (!days.includes(P.day)) P.day = days[0] || "";
+  const confs = [...new Set(b.slate.flatMap(g => [g.away_conf, g.home_conf]).filter(Boolean))].sort();
+  const pinned = g => P.pins.some(p => normTeam(p) == normTeam(g.away) || normTeam(p) == normTeam(g.home));
+  let rows = b.slate.filter(g => g.date == P.day && (!P.conf || g.away_conf == P.conf || g.home_conf == P.conf));
+  if (P.gapOnly) rows = rows.filter(g => Math.abs(gapOf(g) ?? 0) >= 1.5);
+  if (P.v1Only) rows = rows.filter(g => g.v1 && Math.abs(g.v1.signal) >= 1.5);
+  if (P.fdOnly) rows = rows.filter(g => fdFor(g, "total"));
+  const key = {tip: g => g.tip_utc || "9", gap: g => -Math.abs(gapOf(g) ?? -1), v1: g => -Math.abs(g.v1 ? g.v1.signal : -1)}[P.sort];
+  rows.sort((a, c) => (pinned(c) - pinned(a)) || (key(a) < key(c) ? -1 : key(a) > key(c) ? 1 : 0));
+  const basisLbl = P.basis == "first" ? "first seen" : "latest";
+  let h = `<section><div class="bar">
+    <div class="seg" role="group" aria-label="Day">${days.map(d => `<button id="day-${d}" data-day="${d}" aria-pressed="${d == P.day}">${esc(dayName(d).replace(/^(\w{3})\w*/, "$1"))}</button>`).join("")}</div>
+    <label>Conference <select id="f-conf"><option value="">All</option>${confs.map(c => `<option ${c == P.conf ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+    <label>Sort <select id="f-sort"><option value="tip">Tip time</option><option value="gap">Torvik gap</option><option value="v1">v1 signal</option></select></label>
+    <span class="seg" role="group" aria-label="FanDuel line to compare"><button id="b-first" data-basis="first" aria-pressed="${P.basis == "first"}">FanDuel first seen</button><button id="b-latest" data-basis="latest" aria-pressed="${P.basis == "latest"}">FanDuel latest</button></span>
+    <button id="t-gap" data-tog="gapOnly" aria-pressed="${P.gapOnly}">Torvik gap 1.5+</button>
+    <button id="t-v1" data-tog="v1Only" aria-pressed="${P.v1Only}">v1 signal 1.5+</button>
+    <button id="t-fd" data-tog="fdOnly" aria-pressed="${P.fdOnly}">Has FanDuel total</button>
+    <label>Pinned <input type="text" id="f-pins" size="14" value="${esc(P.pins.join(", "))}" title="Teams kept at the top, separated by commas"></label>
+  </div>
+  <div class="scroll"><table><thead><tr>
+    <th class="l">Tip ET</th><th class="l">Matchup</th>
+    <th class="x gl">Torvik score</th><th class="x">Torvik spread</th><th class="x">Torvik total</th>
+    <th class="gl">v1 signal</th>
+    <th class="x gl">FD spread</th><th class="gl">FD total<div class="sub">${basisLbl}</div></th><th>Gap<div class="sub">Torvik − FD</div></th>
+    <th class="x gl">DK total</th><th class="x">MGM total</th><th class="x l gl">FD source · age</th></tr></thead><tbody>`;
+  if (!rows.length) h += `<tr><td colspan="12" class="l note">No games match these filters.</td></tr>`;
+  for (const g of rows){
+    const fdT = fdFor(g, "total"), fdS = fdFor(g, "spread"), gap = gapOf(g), dk = latestQuote(g, "DraftKings", "total"), mg = latestQuote(g, "BetMGM", "total"), k = gameKey(g);
+    const sig = g.v1 ? g.v1.signal : null, flag = sig != null && Math.abs(sig) >= 1.5;
+    h += `<tr class="game${pinned(g) ? " pin" : ""}" data-g="${esc(k)}" tabindex="0" aria-expanded="${S.open.has(k)}">
+      <td class="l">${g.tip_utc ? tET(g.tip_utc) : '<span class="miss">TBD</span>'}</td>
+      <td class="l">${teamCell(g.away, g.away_rk)}${teamCell(g.home, g.home_rk, g.neutral ? ' <span class="chip n" title="Neutral site: the second team is not at home">N</span>' : "")}<div class="sub">${esc(g.venue || "Venue not in feed")}${g.city ? " · " + esc(g.city) : ""}</div></td>
+      <td class="x gl">${g.t_away != null ? `${num(g.t_away, 0)}–${num(g.t_home, 0)}<div class="pr">${num(g.t_away_wp, 0)}% / ${num(g.t_home_wp, 0)}%</div>` : MISS}</td>
+      <td class="x">${or_(spreadTxt(g, g.t_spread))}</td><td class="x">${or_(num(g.t_total))}</td>
+      <td class="gl">${sig == null ? MISS : `${sgn(sig, 2)} ${flag ? `<span class="chip ${sig > 0 ? "over" : "under"}">${sig > 0 ? "Over" : "Under"}</span>` : ""}${g.v1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}`}</td>
+      <td class="x gl">${qSpread(g, fdS)}</td><td class="gl">${qTotal(fdT)}</td>
+      <td class="${gap != null && Math.abs(gap) >= 1.5 ? (gap > 0 ? "hot-over" : "hot-under") : ""}">${gap == null ? MISS : sgn(gap)}</td>
+      <td class="x gl">${qTotal(dk)}</td><td class="x">${qTotal(mg)}</td><td class="x l gl sub">${fdT ? srcLine(fdT) : "No FanDuel quote logged"}</td></tr>`;
+    if (S.open.has(k)) h += `<tr class="detail"><td colspan="12"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
+  }
+  h += `</tbody></table></div>
+  <p class="note">Tap a game for every book and a link to its matchup. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. Spreads are for reference until a spread model exists.</p>
+  ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)"])}</section>`;
+  $("#view").innerHTML = h; $("#f-sort").value = P.sort;
+}
+function slateDetail(g){
+  const books = ["FanDuel", "DraftKings", "BetMGM", "Pinnacle", "Bovada", "Kalshi"];
+  let t = `<div class="dgrid"><div><h3>Books</h3><div class="scroll"><table><thead><tr><th class="l">Book</th><th>Spread</th><th>Total</th><th class="l">Source · seen</th></tr></thead><tbody>`;
+  const f1 = firstQuote(g.gid, "FanDuel", "total"), f1s = firstQuote(g.gid, "FanDuel", "spread");
+  if (f1 || f1s) t += `<tr><td class="l">FanDuel ${f1 && f1.opener ? "opener" : "first seen"}</td><td>${qSpread(g, f1s)}</td><td>${qTotal(f1)}</td><td class="l sub">${f1 ? `${esc(f1.src)} · ${dtET(f1.first)}` : ""}</td></tr>`;
+  for (const bk of books){ const qt = latestQuote(g, bk, "total"), qs = latestQuote(g, bk, "spread"); if (!qt && !qs && bk != "FanDuel") continue;
+    t += `<tr><td class="l">${bk} latest</td><td>${qSpread(g, qs)}</td><td>${qTotal(qt)}</td><td class="l sub">${srcLine(qt || qs) || "No quote logged"}</td></tr>`; }
+  const fs = latestQuote(g, "FanDuel", "spread");
+  t += `</tbody></table></div></div><div><h3>Torvik and model</h3><dl class="kv">
+    <dt>Projection</dt><dd>${g.t_away != null ? `${esc(g.away)} ${num(g.t_away)} – ${esc(g.home)} ${num(g.t_home)}` : MISS}</dd>
+    <dt>Win chance</dt><dd>${g.t_away_wp != null ? `${esc(g.away)} ${num(g.t_away_wp, 0)}% · ${esc(g.home)} ${num(g.t_home_wp, 0)}%` : MISS}</dd>
+    <dt>Torvik total</dt><dd>${or_(num(g.t_total))}</dd>
+    <dt>Torvik spread</dt><dd>${or_(spreadTxt(g, g.t_spread))}${fs && g.t_spread != null ? ` <span class="pr">(FanDuel ${spreadTxt(g, fs.pt)}; differ by ${Math.abs(fs.pt - g.t_spread).toFixed(1)}, reference only)</span>` : ""}</dd>
+    <dt>Pace</dt><dd>${or_(num(g.t_tempo))} possessions</dd>
+    <dt>v1 signal</dt><dd>${g.v1 ? `${sgn(g.v1.signal, 2)} pts · ${esc(g.v1.kind)} · logged ${dtET(g.v1.logged_utc)}` : "Not logged for this game"}</dd>
+    <dt>Site</dt><dd>${g.neutral ? "Neutral" : esc(g.home) + " at home"}</dd></dl>
+    <p style="margin-top:8px"><a class="btn" href="#${esc(gameKey(g))}">Open matchup</a></p></div></div>`;
+  return t;
+}
+function sourcesLine(keys){
+  const s = (S.bundle.meta || {}).sources || {}, ks = keys ? keys.filter(k => k in s) : Object.keys(s);
+  const list = (ks.length ? ks : Object.keys(s)).map(k => `${esc(k)}: ${s[k] ? dtET(s[k]) + " (" + age(S.now - Date.parse(s[k])) + " ago)" : "never"}`);
+  return `<p class="note">Sources. ${list.join(" · ")}</p>`;
+}
+
+const STAT_ROWS = [["Adj. efficiency", "oe", "de"], ["eFG%", "efg", "efgd"], ["Turnover %", "to", "tod"], ["Off. rebound %", "or", "ord"], ["FT rate", "ftr", "ftrd"], ["2P%", "p2", "p2d"], ["3P%", "p3", "p3d"], ["3P attempt rate", "r3", "r3d"]];
+function statCell(sp, k){ if (!sp || sp.v[k] == null) return `<td>${MISS}</td>`; const neutral = k == "r3" || k == "r3d";
+  return `<td style="${neutral ? "" : tint(sp.r[k], sp.n)}">${num(sp.v[k])} <span class="pr">${sp.r[k] ?? ""}</span></td>`; }
+function ovd(off, def, offName, defName, vOff, vDef){
+  const to = S.bundle.teams[offName], td = S.bundle.teams[defName];
+  const so = to && to.sp.all, sd = td && td.sp.all, vo = to && to.sp[vOff], vd = td && td.sp[vDef], lab = {H: "home", A: "away", N: "neutral"};
+  let h = `<div><h3>${esc(offName)} offense vs ${esc(defName)} defense</h3><div class="scroll"><table><thead><tr><th class="l">Stat</th>
+    <th>Off season<div class="sub">${so ? so.g + " games" : ""}</div></th><th>Off ${lab[vOff]}<div class="sub">${vo ? vo.g + " games" : "none"}</div></th>
+    <th class="gl">Def season<div class="sub">${sd ? sd.g + " games" : ""}</div></th><th>Def ${lab[vDef]}<div class="sub">${vd ? vd.g + " games" : "none"}</div></th></tr></thead><tbody>`;
+  for (const [name, ko, kd] of STAT_ROWS) h += `<tr><td class="l">${name}</td>${statCell(so, ko)}${statCell(vo, ko)}${statCell(sd, kd).replace("<td", '<td class="gl"')}${statCell(vd, kd)}</tr>`;
+  return h + `</tbody></table></div></div>`;
+}
+function lineChart(g, mkt){
+  const cols = {FanDuel: "var(--over)", DraftKings: "var(--good)", BetMGM: "var(--gold)", Pinnacle: "var(--fg)", Bovada: "var(--under)", Kalshi: "var(--muted)", Caesars: "var(--accent)"};
+  const end = Date.parse(capNow(g)), series = [];
+  for (const bk of Object.keys(cols)){ const rs = runsOf(g.gid, bk, mkt).filter(r => Date.parse(r.first) <= end); if (!rs.length) continue;
+    const pts = []; for (const r of rs){ pts.push([Date.parse(r.first), r.pt]); }
+    pts.sort((a, c) => a[0] - c[0]); pts.push([end, pts[pts.length - 1][1]]); series.push({bk, pts, n: rs.length}); }
+  if (!series.length) return `<p class="note">No ${mkt} snapshots logged for this game yet.</p>`;
+  const all = series.flatMap(s => s.pts), x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(end, x0 + 60e3);
+  let y0 = Math.floor(Math.min(...all.map(p => p[1])) - .5), y1 = Math.ceil(Math.max(...all.map(p => p[1])) + .5); if (y1 - y0 < 2) y1 = y0 + 2;
+  const W = 640, H = 220, L = 44, R = 12, T = 10, B = 26, X = t => L + (t - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${mkt} line movement by book" style="width:100%;max-width:${W}px;height:auto">`;
+  const step = (y1 - y0) > 8 ? 2 : (y1 - y0) > 4 ? 1 : .5;
+  for (let v = y0; v <= y1 + 1e-9; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(step < 1 ? 1 : 0)}</text>`;
+  for (let i = 0; i <= 4; i++){ const t = x0 + (x1 - x0) * i / 4; s += `<text x="${X(t)}" y="${H - 8}" text-anchor="${i == 0 ? "start" : i == 4 ? "end" : "middle"}">${fET(new Date(t).toISOString(), {month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit"})}</text>`; }
+  for (const se of series){ let d = ""; se.pts.forEach((p, i) => { d += i ? `H${X(p[0]).toFixed(1)}V${Y(p[1]).toFixed(1)}` : `M${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`; });
+    s += `<path d="${d}" fill="none" stroke="${cols[se.bk]}" stroke-width="2"/>`;
+    se.pts.slice(0, -1).forEach(p => s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.5" fill="${cols[se.bk]}"/>`); }
+  s += `</svg><div class="legend">${series.map(se => `<span><i style="background:${cols[se.bk]}"></i>${se.bk} (${se.n} ${se.n == 1 ? "value" : "values"})</span>`).join("")}</div>`;
+  return s;
+}
+function viewMatchup(k){
+  const g = S.bundle.slate.find(x => gameKey(x) == k);
+  if (!g){ $("#view").innerHTML = `<section><p>That game is not in the loaded slate.</p><p><a class="btn" href="#slate">Back to the slate</a></p></section>`; return; }
+  const ta = S.bundle.teams[g.away], th = S.bundle.teams[g.home], vA = g.neutral ? "N" : "A", vH = g.neutral ? "N" : "H";
+  const tv = `https://barttorvik.com/matchup.php?year=${(S.bundle.meta.season || 2027)}&t1l=${encodeURIComponent(g.away)}&t2l=${encodeURIComponent(g.home)}`;
+  const side = (n, t, rk, proj, wp) => `<div><div class="mteam">${esc(n)}<small>${rk ? "#" + rk + " T-Rank · " : ""}${t ? esc(t.rec) + " · " + esc(t.conf) : "not in ratings feed"}</small></div><div class="score">${proj != null ? num(proj) : "—"} <span class="pr">${wp != null ? num(wp, 0) + "%" : ""}</span></div></div>`;
+  const tr = t => t ? `${num(t.oe)} <span class="pr">${t.oer}</span> / ${num(t.de)} <span class="pr">${t.der}</span>` : MISS;
+  let h = `<section><div class="bar"><a class="btn" href="#slate">← Slate</a>${S.bundle.meta.demo ? "" : `<a class="btn" href="${esc(tv)}" target="_blank" rel="noopener">Torvik matchup ↗</a>`}</div>
+   <div class="mhead">${side(g.away, ta, g.away_rk, g.t_away, g.t_away_wp)}<div class="note" style="font-size:13px">${g.neutral ? "vs (neutral)" : "at"}</div>${side(g.home, th, g.home_rk, g.t_home, g.t_home_wp)}
+     <dl class="kv"><dt>Tip</dt><dd>${g.tip_utc ? dtET(g.tip_utc) : "TBD"}</dd><dt>Venue</dt><dd>${esc(g.venue || "not in feed")}${g.city ? ", " + esc(g.city) : ""}</dd>
+     <dt>Torvik</dt><dd>${or_(spreadTxt(g, g.t_spread))} · total ${or_(num(g.t_total))} · pace ${or_(num(g.t_tempo))}</dd>
+     <dt>Adj. O / D</dt><dd>${esc(g.away)} ${tr(ta)} · ${esc(g.home)} ${tr(th)}</dd>
+     <dt>Tempo</dt><dd>${ta ? num(ta.t) : "—"} and ${th ? num(th.t) : "—"} possessions per 40</dd></dl></div></section>
+   <section><h2>Offense against defense</h2><div class="cols">${ovd(0, 0, g.away, g.home, vA, vH)}${ovd(0, 0, g.home, g.away, vH, vA)}</div>
+   <p class="note">Each cell is the value with its national rank; green is a strong rank, red a weak one. Venue columns use only ${g.neutral ? "neutral-site games for both teams" : esc(g.away) + "'s road games and " + esc(g.home) + "'s home games"}. These rows come from Torvik's game-only splits, so adjusted efficiency here leaves out the preseason prior and differs from the T-Rank numbers above.</p></section>
+   <section><h2>Line movement</h2><div class="cols"><div><h3>Total</h3>${lineChart(g, "total")}</div><div><h3>Spread (${esc(g.home)}'s number)</h3>${lineChart(g, "spread")}</div></div>
+   <p class="note">Each dot is a value a log first recorded; lines hold until the next change. The earliest point is the first quote seen, not the book's opener. Times are Eastern.</p></section>
+   <section><h2>Frozen v1 inputs for this game</h2>${g.v1 ? `<dl class="kv"><dt>Signal</dt><dd>${sgn(g.v1.signal, 2)} points ${Math.abs(g.v1.signal) >= 1.5 ? `<span class="chip ${g.v1.signal > 0 ? "over" : "under"}">${g.v1.signal > 0 ? "Over" : "Under"}</span>` : "(below the 1.5 threshold)"}</dd>
+     <dt>Kind</dt><dd>${g.v1.kind == "prospective" ? "Prospective: logged before tip" : "Reconstruction: computed after the fact"}</dd><dt>Logged</dt><dd>${dtET(g.v1.logged_utc)}</dd>
+     <dt>Ratings used</dt><dd>${esc(g.v1.ratings_snapshot)} · ${esc(g.v1.ratings_source)}</dd><dt>Games in inputs</dt><dd>${esc(g.away)} ${or_(g.v1.away_games_in_inputs)} · ${esc(g.home)} ${or_(g.v1.home_games_in_inputs)}</dd>
+     <dt>Factor values</dt><dd>${MISS} The 33 individual factor values are not written to the forward log yet.</dd></dl>` : `<p class="note">No v1 prediction is logged for this game.</p>`}</section>
+   <section><h2>Later phase</h2><p class="note">Play-by-play and lineup metrics are left out until the feed and its game coverage are verified.</p>${sourcesLine(["Torvik ratings (T-Rank)", "Torvik four factors and splits", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)"])}</section>`;
+  $("#view").innerHTML = h;
+}
+
+const RCOLS = [["rk", "Rk", t => t.rk, 1], ["team", "Team", 0, 1], ["conf", "Conf", t => t.conf, 1], ["rec", "Rec", 0, 0], ["oe", "Adj O", t => t.oe, -1, t => t.oer], ["de", "Adj D", t => t.de, 1, t => t.der],
+  ["bar", "Barthag", t => t.bar, -1, t => t.rk], ["t", "Tempo", t => t.t, -1], ["wab", "WAB", t => t.wab, -1, t => t.wabr],
+  ["efg", "eFG%"], ["to", "TO%"], ["or", "OR%"], ["ftr", "FTR"], ["efgd", "eFG% D"], ["tod", "TO% D"], ["ord", "OR% D"], ["ftrd", "FTR D"]];
+function viewRankings(){
+  const P = S.prefs, T = S.bundle.teams, names = Object.keys(T), confs = [...new Set(names.map(n => T[n].conf))].sort(), nT = names.length;
+  let h = `<section><div class="bar"><div class="seg" role="group" aria-label="Table"><button id="rt-teams" data-rtab="teams" aria-pressed="${P.rtab == "teams"}">Teams</button><button id="rt-cmp" data-rtab="cmp" aria-pressed="${P.rtab == "cmp"}">Compare sources</button></div>
+    <label>Conference <select id="r-conf"><option value="">All</option>${confs.map(c => `<option ${c == P.rconf ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+    <label>Find <input type="search" id="r-find" size="14" placeholder="team"></label></div>`;
+  let list = names.filter(n => !P.rconf || T[n].conf == P.rconf);
+  if (P.rtab == "teams"){
+    const val = (n, k) => { const c = RCOLS.find(c => c[0] == k); if (k == "team") return n; if (k == "rec") return T[n].rec; if (c[2]) return c[2](T[n]); const a = T[n].sp.all; return a ? a.v[k] : null; };
+    list.sort((a, c) => { const x = val(a, P.rsort), y = val(c, P.rsort); return (x == null) - (y == null) || (x < y ? -1 : x > y ? 1 : 0) * P.rdir; });
+    h += `<div class="scroll" style="max-height:75vh;overflow-y:auto"><table><thead><tr>${RCOLS.map(c => `<th class="${c[0] == "team" || c[0] == "conf" ? "l " : ""}${P.rsort == c[0] ? "sorted" : ""}" data-sort="${c[0]}">${c[1]}${P.rsort == c[0] ? (P.rdir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}<th class="l">Next game</th></tr></thead><tbody id="r-body">`;
+    for (const n of list){ const t = T[n], a = t.sp.all; h += `<tr data-n="${esc(normTeam(n))}"><td>${t.rk}</td><td class="l"><b>${esc(n)}</b></td><td class="l">${esc(t.conf)}</td><td>${esc(t.rec)}</td>
+      <td style="${tint(t.oer, nT)}">${num(t.oe)}</td><td style="${tint(t.der, nT)}">${num(t.de)}</td><td style="${tint(t.rk, nT)}">${num(t.bar, 3)}</td><td>${num(t.t)}</td><td style="${tint(t.wabr, nT)}">${sgn(t.wab)}</td>
+      ${["efg", "to", "or", "ftr", "efgd", "tod", "ord", "ftrd"].map(k => a && a.v[k] != null ? `<td style="${tint(a.r[k], a.n)}">${num(a.v[k])}</td>` : `<td>${MISS}</td>`).join("")}
+      <td class="l sub">${t.next ? `${esc(t.next.date.slice(5))} ${t.next.loc} ${esc(t.next.opp)}` : "—"}</td></tr>`; }
+    h += `</tbody></table></div><p class="note">Click a column heading to sort. Colors follow national rank: green is strong, red is weak (for defense and turnovers, low is strong). Adjusted O, D, Barthag, tempo and WAB are Torvik's T-Rank; the four factors are season to date.</p>`;
+  } else {
+    const SRC = [["torvik", "Torvik"], ["kenpom", "KenPom"], ["evanmiya", "EvanMiya"], ["mine", "My ratings"], ["market", "Market-implied"]];
+    const R = {torvik: {date: ((S.bundle.meta.sources || {})["Torvik ratings (T-Rank)"] || "").slice(0, 10), rows: Object.fromEntries(names.map(n => [normTeam(n), {rank: T[n].rk, rating: +(T[n].oe - T[n].de).toFixed(1)}]))}};
+    for (const [k] of SRC.slice(1)) if (S.ratings[k]) R[k] = S.ratings[k];
+    if (S.bundle.meta.demo) for (const k of ["kenpom", "evanmiya"]) if (!R[k]){ const o = names.slice().sort((a, c) => (T[c].oe - T[c].de + (k == "kenpom" ? T[c].wab : -T[c].wab)) - (T[a].oe - T[a].de + (k == "kenpom" ? T[a].wab : -T[a].wab)));
+      R[k] = {date: "demo", demo: true, rows: Object.fromEntries(o.map((n, i) => [normTeam(n), {rank: i + 1, rating: +(T[n].oe - T[n].de + (k == "kenpom" ? T[n].wab : -T[n].wab)).toFixed(1)}]))}; }
+    const have = SRC.filter(([k]) => R[k]);
+    const row = n => { const key = normTeam(n), rs = have.map(([k]) => (R[k].rows[key] || {}).rank).filter(v => v != null); return {n, key, spread: rs.length > 1 ? Math.max(...rs) - Math.min(...rs) : null}; };
+    let rows = list.map(row);
+    rows.sort((a, c) => S.prefs.csort == "spread" ? (c.spread ?? -1) - (a.spread ?? -1) : T[a.n].rk - T[c.n].rk);
+    h += `<div class="bar"><div class="seg" role="group" aria-label="Order"><button id="cs-spread" data-csort="spread" aria-pressed="${P.csort == "spread"}">Biggest disagreement first</button><button id="cs-rk" data-csort="rk" aria-pressed="${P.csort == "rk"}">Torvik rank</button></div></div>
+    <div class="scroll" style="max-height:75vh;overflow-y:auto"><table><thead><tr><th class="l" rowspan="2">Team</th>${SRC.map(([k, l]) => `<th class="grp" colspan="2">${l}<div class="sub">${R[k] ? (R[k].demo ? "DEMO values" : "as of " + esc(R[k].date || "date not given")) : "no data yet"}</div></th>`).join("")}<th rowspan="2">Rank range</th></tr>
+    <tr>${SRC.map(() => `<th class="gl">Rank</th><th>Rating</th>`).join("")}</tr></thead><tbody id="r-body">`;
+    for (const r of rows){ const tk = R.torvik.rows[r.key].rank;
+      h += `<tr data-n="${esc(r.key)}"><td class="l"><b>${esc(r.n)}</b> <span class="pr">${esc(T[r.n].conf)}</span></td>${SRC.map(([k]) => { const v = R[k] && R[k].rows[r.key]; if (!v) return `<td class="gl">${MISS}</td><td>${MISS}</td>`;
+        const d = k == "torvik" || v.rank == null ? 0 : tk - v.rank;
+        return `<td class="gl">${v.rank ?? "—"}${d ? ` <span class="${d > 0 ? "up" : "down"}" title="${d > 0 ? "Ranks this team higher than Torvik" : "Ranks this team lower than Torvik"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>` : ""}</td><td>${v.rating == null ? "—" : num(v.rating)}</td>`; }).join("")}
+        <td class="${r.spread >= 25 ? "hot-under" : ""}">${r.spread ?? "—"}</td></tr>`; }
+    h += `</tbody></table></div><p class="note">Torvik's rating here is adjusted offense minus adjusted defense. ▲ means that source ranks the team higher than Torvik does, ▼ lower. KenPom and EvanMiya stay blank until you import a CSV from your own subscription under Data. My ratings and market-implied ratings stay blank until each has a written calculation. The frozen v1 signal is a game-level totals signal and lives on the slate, not here.</p>`;
+  }
+  h += sourcesLine(["Torvik ratings (T-Rank)", "Torvik four factors and splits"]) + `</section>`;
+  $("#view").innerHTML = h;
+}
+
+function viewAlerts(){
+  const list = S.alerts && S.alerts.length ? S.alerts : demoAlerts(S.bundle), isDemo = !(S.alerts && S.alerts.length);
+  const G = list.map(gradeAlert).sort((a, c) => (c.a.ping_utc || "") < (a.a.ping_utc || "") ? -1 : 1);
+  const w = G.filter(o => o.res == "Win").length, l = G.filter(o => o.res == "Loss").length, pu = G.filter(o => o.res == "Push").length, cl = G.filter(o => o.clv != null);
+  const fl = n => G.filter(o => o.flags.some(f => f[1] == n)).length;
+  let h = `<section>${isDemo ? `<div class="banner"><b>Demo alerts.</b> No alert history has been imported yet, so these rows are invented to show how grading works. They are not your alerts. Import your export under Data.</div>` : ""}
+   <div class="bar"><span><b>${G.length}</b> alerts</span><span>Record <b>${w}–${l}${pu ? "–" + pu : ""}</b></span><span>FanDuel closing-line value: <b>${cl.length ? sgn(cl.reduce((s, o) => s + o.clv, 0) / cl.length, 2) + " pts" : "no data"}</b> on ${cl.length}</span>
+     <span class="note">${fl("Reconstructed")} reconstructed · ${fl("Stale quote")} stale · ${fl("No FanDuel quote before ping")} with no FanDuel quote before the ping · ${fl("Game not matched")} unmatched</span></div>
+   <div class="scroll"><table><thead><tr><th class="l">Ping ET</th><th class="l">Game</th><th>Alert</th><th class="gl">FanDuel at ping</th><th class="x">Quote age</th><th class="gl">FanDuel pre-tip</th><th>CLV pts</th><th class="gl">Final</th><th>Result</th><th class="x gl">DK close</th><th class="l gl">Flags</th></tr></thead><tbody>`;
+  for (const o of G){ const a = o.a, g = o.g;
+    h += `<tr><td class="l">${a.ping_utc ? dtET(a.ping_utc).replace(" ET", "") : MISS}</td><td class="l">${esc(g ? g.away : a.away)} ${g && g.neutral ? "vs" : "at"} ${esc(g ? g.home : a.home)}<div class="sub">${g ? esc(g.date) + (g.tip_utc ? " · tip " + tET(g.tip_utc) : "") : "no match in results or slate"}</div></td>
+      <td><span class="chip ${/^u/i.test(a.side) ? "under" : "over"}">${esc(a.side)}</span> ${num(a.line) ?? "—"}<div class="pr">${price(a.price) || "price not given"}</div></td>
+      <td class="gl">${o.at ? `${num(o.at.pt)}<div class="pr">${price(o.at.p1) || "·"} / ${price(o.at.p2) || "·"} · seen ${tET(o.at.seen)}</div>` : MISS}</td>
+      <td class="x">${o.ageMs != null ? age(o.ageMs) : MISS}</td>
+      <td class="gl">${o.pre ? `${num(o.pre.pt)}<div class="pr">seen ${tET(o.pre.seen)} · ${esc(o.pre.src)}</div>` : o.sofar ? `<span class="miss">${num(o.sofar.pt)}</span><div class="pr">latest so far, not final</div>` : MISS}</td>
+      <td>${o.clv != null ? `<span class="${o.clv > 0 ? "up" : o.clv < 0 ? "down" : ""}">${sgn(o.clv)}</span>` : MISS}</td>
+      <td class="gl">${o.total != null ? `${o.total}<div class="pr">${g.away_pts}–${g.home_pts}</div>` : MISS}</td>
+      <td>${o.res ? `<span class="chip ${o.res == "Win" ? "ok" : o.res == "Loss" ? "bad" : "n"}">${o.res}</span>` : MISS}</td>
+      <td class="x gl">${g && g.dk_close_total != null ? `${num(g.dk_close_total)}<div class="pr">${o.dkclv != null ? sgn(o.dkclv) + " vs alert" : ""}</div>` : MISS}</td>
+      <td class="l gl" style="white-space:normal">${o.flags.map(f => `<span class="chip ${f[0]}">${esc(f[1])}</span>`).join(" ") || '<span class="chip ok">Clean</span>'}</td></tr>`; }
+  h += `</tbody></table></div>
+   <p class="note">FanDuel at ping is the last FanDuel total a log recorded at or before the ping; nothing recorded after the ping is used. Quote age is how long before the ping that quote was last confirmed, and it is marked stale past ${STALE_MIN} minutes. Result grades the final score against the alerted total. Closing-line value is FanDuel's last pre-tip total minus your alerted total, signed so that positive means the line moved your way. DraftKings close is shown only as an outside reference. FanDuel logging began on Dec 9, 2026, so older alerts show no FanDuel history.</p>
+   ${sourcesLine(["PropLine odds (last pull)", "Torvik schedule and projections", "ESPN odds log (DraftKings, last pull)"])}</section>`;
+  $("#view").innerHTML = h;
+}
+
+const SAMPLES = {
+  "alerts_sample.csv": "ping_time_et,away,home,side,line,price,reconstructed,note\n2026-12-03 13:42,Michigan St.,Maryland,Under,146.5,-110,false,copied from the alert\n2026-12-03 15:05,Kennesaw St.,Georgia St.,Over,151.5,-112,true,rebuilt from memory\n",
+  "ratings_sample.csv": "team,rank,rating,date\nHouston,1,31.2,2026-12-09\nMaryland,61,12.4,2026-12-09\n",
+  "quotes_sample.csv": "ts_utc,away,home,book,market,point,price1,price2,source,opener\n2026-12-09T17:36:00Z,Michigan St.,Maryland,FanDuel,total,145.5,-110,-110,my log,false\n2026-12-09T17:36:00Z,Michigan St.,Maryland,FanDuel,spread,3.5,-105,-115,my log,false\n",
+  "bundle_sample.json": JSON.stringify({meta: {kind: "cbb_hub_bundle", built_utc: "2026-12-09T17:47:51Z", sources: {"PropLine odds (last pull)": "2026-12-09T17:47:30Z"}}, slate: [{gid: "Michigan St.Maryland12-9", date: "2026-12-09", tip_utc: "2026-12-10T01:30:00Z", away: "Michigan St.", home: "Maryland", neutral: 0, t_away: 75.3, t_home: 71.5, t_spread: 3.9, t_total: 146.8}], teams: {}, quotes: [{gid: "Michigan St.Maryland12-9", book: "FanDuel", mkt: "total", pt: 145.5, p1: -110, p2: -110, first: "2026-12-09T17:36:43Z", last: "2026-12-09T17:47:52Z", src: "PropLine"}], polls: {}, results: []}, null, 1)
+};
+function viewData(){
+  const have = k => S.ratings[k] ? `${Object.keys(S.ratings[k].rows).length} teams, as of ${esc(S.ratings[k].date || "date not given")}` : "nothing imported";
+  const card = (id, title, body, sample, accept) => `<div><h3>${title}</h3><p class="note">${body}</p><input type="file" id="imp-${id}" data-imp="${id}" accept="${accept || ".csv,text/csv"}" aria-label="Import ${esc(title)}">
+     <div class="bar"><button id="smp-${id}" data-sample="${sample}">Get sample file</button><span class="note" id="st-${id}"></span></div></div>`;
+  const s = (S.bundle.meta || {}).sources || {};
+  let h = `<section><h2>What is loaded</h2><div class="bar"><div class="seg" role="group" aria-label="Dataset"><button id="m-live" data-mode="live" aria-pressed="${S.mode == "live"}" ${S.live ? "" : "disabled"}>My export</button><button id="m-demo" data-mode="demo" aria-pressed="${S.mode == "demo"}">Demo data</button></div>
+    <span class="note">${S.live ? "" : "No export is loaded, so the page is showing demo data. "}${esc(S.storeNote)}</span></div>
+   <div class="scroll"><table><thead><tr><th class="l">Source</th><th class="l">Last updated (ET)</th><th>Age</th></tr></thead><tbody>
+   ${Object.keys(s).map(k => `<tr><td class="l">${esc(k)}</td><td class="l">${s[k] ? dtET(s[k]) : "never"}</td><td>${s[k] ? age(S.now - Date.parse(s[k])) : "—"}</td></tr>`).join("")}
+   <tr><td class="l">Alert history</td><td class="l">${S.alerts && S.alerts.length ? S.alerts.length + " alerts imported" : "nothing imported (demo rows shown)"}</td><td></td></tr>
+   <tr><td class="l">KenPom ratings</td><td class="l">${have("kenpom")}</td><td></td></tr><tr><td class="l">EvanMiya ratings</td><td class="l">${have("evanmiya")}</td><td></td></tr></tbody></table></div></section>
+   <section><h2>Import</h2><div class="imp">
+    ${card("bundle", "Hub export (JSON)", "The file <code>cbb_hub_latest.json</code> written by <code>python3 src/export_hub.py</code>: slate, teams, odds snapshots and results in one file. Replaces the loaded export.", "bundle_sample.json", ".json,application/json")}
+    ${card("alerts", "FanDuel alert history (CSV)", "Columns: ping_time_et (or ping_utc), away, home, side, line, price, reconstructed, note. Replaces the alert list.", "alerts_sample.csv")}
+    ${card("quotes", "Extra odds quotes (CSV)", "Columns: ts_utc, away, home, book, market (total or spread), point, price1, price2, source, opener. Spread point is the home team's number. Adds to the loaded quotes.", "quotes_sample.csv")}
+    ${card("kenpom", "KenPom ratings (CSV)", "Columns: team, rank, rating, date. Export it from your own subscription.", "ratings_sample.csv")}
+    ${card("evanmiya", "EvanMiya ratings (CSV)", "Columns: team, rank, rating, date. Export it from your own subscription.", "ratings_sample.csv")}
+   </div><div id="sample-box" hidden><h3 id="sample-name"></h3><textarea id="sample-text" readonly aria-label="Sample file contents"></textarea><p class="note">Saving a file is not available in this view, so copy the text above into a file with that name.</p></div>
+   <div class="bar"><button id="clear-imports">Remove my imported alerts and ratings</button><span class="note" id="st-clear"></span></div></section>
+   <section><h2>Still needs a feed</h2><div class="scroll"><table><thead><tr><th class="l">Field</th><th class="l">Status</th></tr></thead><tbody>
+    <tr><td class="l">FanDuel opening line</td><td class="l" style="white-space:normal">Not supplied on PropLine's free tier. The earliest logged quote is labelled first seen.</td></tr>
+    <tr><td class="l">FanDuel history before Dec 9, 2026</td><td class="l" style="white-space:normal">Not logged. Alerts from earlier dates cannot be checked against FanDuel.</td></tr>
+    <tr><td class="l">KenPom, EvanMiya</td><td class="l" style="white-space:normal">CSV import only; no feed is connected.</td></tr>
+    <tr><td class="l">My team ratings, market-implied ratings</td><td class="l" style="white-space:normal">Blank until each has a written calculation.</td></tr>
+    <tr><td class="l">v1 factor values per game</td><td class="l" style="white-space:normal">Only the signal, its kind, the ratings date and game counts are logged.</td></tr>
+    <tr><td class="l">Caesars</td><td class="l" style="white-space:normal">Not on PropLine's free tier.</td></tr>
+    <tr><td class="l">Play-by-play and lineup metrics</td><td class="l" style="white-space:normal">Later phase, once the feed and coverage are verified.</td></tr>
+    <tr><td class="l">Venue and tip time for some games</td><td class="l" style="white-space:normal">Come from ESPN; games against non-Division I teams often have neither.</td></tr></tbody></table></div></section>`;
+  $("#view").innerHTML = h;
+}
+
+/* ---------------------------------------------------------------- imports */
+function parseRatings(text){ const rows = {}; let date = "";
+  for (const r of parseCSV(text)){ const t = r.team || r.teamname || r.school; if (!t) continue; rows[normTeam(t)] = {rank: r.rank || r.rk ? +(r.rank || r.rk) : null, rating: r.rating !== "" && r.rating != null ? +r.rating : null}; date = date || r.date || ""; }
+  return {date, rows}; }
+function parseAlerts(text){ return parseCSV(text).map(r => ({ping_utc: parseTime(r.ping_utc ? (/Z$|[+-]\d\d:?\d\d$/.test(r.ping_utc) ? r.ping_utc : r.ping_utc + "Z") : (r.ping_time_et || r.ping_et || r.ping_time || r.time)), away: r.away || r.team1 || "", home: r.home || r.team2 || "",
+  side: /^u/i.test(r.side || r.play || "") ? "Under" : "Over", line: r.line !== "" && !isNaN(r.line) ? +r.line : (r.total ? +r.total : null), price: r.price !== "" && !isNaN(r.price) ? +r.price : null, reconstructed: /^(1|true|yes|y)$/i.test(r.reconstructed || ""), note: r.note || ""})).filter(a => a.away && a.home); }
+function addQuotes(text){ let n = 0, miss = 0;
+  for (const r of parseCSV(text)){ const ts = parseTime(r.ts_utc && !/Z$/.test(r.ts_utc) ? r.ts_utc + "Z" : r.ts_utc || r.ts); if (!ts || r.point === "") { miss++; continue; }
+    const m = r.gid ? {r: {gid: r.gid}} : findGame({away: r.away, home: r.home, ping_utc: ts}); if (!m){ miss++; continue; }
+    S.bundle.quotes.push({gid: m.r.gid, book: r.book || "FanDuel", mkt: /^s/i.test(r.market || r.mkt || "") ? "spread" : "total", pt: +r.point, p1: r.price1 === "" ? null : +r.price1, p2: r.price2 === "" ? null : +r.price2, first: ts, last: ts, src: r.source || "import", opener: /^(1|true|yes)$/i.test(r.opener || "")}); n++; }
+  S.Q = indexQuotes(S.bundle); return [n, miss]; }
+async function doImport(kind, file){
+  const st = $("#st-" + kind), say = t => { if (st) st.textContent = t; };
+  try { const text = await file.text(); let where = "";
+    if (kind == "bundle"){ const b = JSON.parse(text); if (!b || !Array.isArray(b.slate) || !b.teams) throw new Error("This is not a hub export: it needs slate and teams."); b.quotes ??= []; b.polls ??= {}; b.results ??= []; b.meta ??= {};
+      S.live = b; setBundle(b, "live"); where = await saveKV("bundle", b); say(`Loaded ${b.slate.length} games.`); }
+    else if (kind == "alerts"){ const a = parseAlerts(text); if (!a.length) throw new Error("No alerts found. Check the column names against the sample file."); S.alerts = a; where = await saveKV("alerts", a); say(`Loaded ${a.length} alerts; ${a.filter(x => !x.ping_utc).length} without a readable ping time.`); }
+    else if (kind == "quotes"){ const [n, miss] = addQuotes(text); if (S.mode == "live") where = await saveKV("bundle", S.bundle); say(`Added ${n} quotes; ${miss} rows could not be matched to a game.`); }
+    else { const r = parseRatings(text); if (!Object.keys(r.rows).length) throw new Error("No teams found. The file needs a team column."); S.ratings[kind] = r; where = await saveKV("ratings", S.ratings); say(`Loaded ${Object.keys(r.rows).length} teams.`); }
+    S.storeNote = where == "personal" ? "Imports are saved to your personal storage for this page." : "Imports are saved in this browser only.";
+  } catch (e) { say("Import failed: " + (e.message || "the file could not be read") + "."); }
+}
+async function getSample(name){
+  try { const dl = await window.claude?.use?.("downloads"); if (!dl) throw 0; await dl.save({filename: name, data: new Blob([SAMPLES[name]], {type: name.endsWith(".json") ? "application/json" : "text/csv"})}); }
+  catch (e) { if (e && e.code == "declined") return; $("#sample-box").hidden = false; $("#sample-name").textContent = name; $("#sample-text").value = SAMPLES[name]; $("#sample-text").select(); }
+}
+
+/* ---------------------------------------------------------------- routing and events */
+function render(){
+  if (!S.bundle) return; S.now = Date.now();
+  const hsh = (location.hash || "#slate").slice(1), v = /^game-/.test(hsh) ? "game" : ["slate", "rankings", "alerts", "data"].includes(hsh) ? hsh : "slate";
+  for (const a of document.querySelectorAll("#nav a")) a.toggleAttribute("aria-current", false), (a.getAttribute("href") == "#" + (v == "game" ? "slate" : v)) && a.setAttribute("aria-current", "page");
+  ({slate: viewSlate, rankings: viewRankings, alerts: viewAlerts, data: viewData, game: () => viewMatchup(hsh)})[v]();
+}
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,tr.game,th[data-sort]"); if (!t) return; const P = S.prefs, d = t.dataset;
+  if (t.matches("tr.game")){ if (e.target.closest("a")) return; S.open.has(d.g) ? S.open.delete(d.g) : S.open.add(d.g); return render(); }
+  if (d.day){ P.day = d.day; } else if (d.basis){ P.basis = d.basis; } else if (d.tog){ P[d.tog] = !P[d.tog]; } else if (d.rtab){ P.rtab = d.rtab; } else if (d.csort){ P.csort = d.csort; }
+  else if (d.sort){ if (P.rsort == d.sort) P.rdir *= -1; else { P.rsort = d.sort; P.rdir = (RCOLS.find(c => c[0] == d.sort)[3] || -1) < 0 ? -1 : 1; } }
+  else if (d.mode){ if (d.mode == "demo") setBundle(demoBundle(), "demo"); else if (S.live) setBundle(S.live, "live"); return render(); }
+  else if (d.sample){ return getSample(d.sample); }
+  else if (t.id == "clear-imports"){ S.alerts = null; S.ratings = {}; Promise.all([saveKV("alerts", []), saveKV("ratings", {})]).then(() => { render(); const s = $("#st-clear"); if (s) s.textContent = "Removed."; }); return; }
+  else return;
+  savePrefs(); render();
+});
+document.addEventListener("keydown", e => { if ((e.key == "Enter" || e.key == " ") && e.target.matches("tr.game")){ e.preventDefault(); e.target.click(); } });
+document.addEventListener("change", e => { const t = e.target, P = S.prefs;
+  if (t.id == "f-conf") P.conf = t.value; else if (t.id == "f-sort") P.sort = t.value; else if (t.id == "r-conf") P.rconf = t.value;
+  else if (t.id == "f-pins") P.pins = t.value.split(",").map(s => s.trim()).filter(Boolean);
+  else if (t.dataset.imp){ if (t.files[0]) doImport(t.dataset.imp, t.files[0]).then(() => { const id = t.dataset.imp, msg = ($("#st-" + id) || {}).textContent; render(); const s = $("#st-" + id); if (s) s.textContent = msg; }); return; }
+  else return; savePrefs(); render(); });
+document.addEventListener("input", e => { if (e.target.id != "r-find") return; const q = normTeam(e.target.value); for (const tr of document.querySelectorAll("#r-body tr")) tr.hidden = !!q && !tr.dataset.n.includes(q); });
+
+async function start(){
+  let live = null;
+  try { const r = await fetch("data.json"); if (r.ok) live = await r.json(); } catch (e) {}
+  if (live && Array.isArray(live.slate)){ S.live = live; setBundle(live, "live"); } else setBundle(demoBundle(), "demo");
+  render();
+  // personal storage answers later: apply saved preferences and imports once, without writing anything on load
+  const [prefs, alerts, ratings, mine] = await Promise.all([loadKV("prefs"), loadKV("alerts"), loadKV("ratings"), loadKV("bundle")]);
+  if (prefs) Object.assign(S.prefs, prefs);
+  if (Array.isArray(alerts) && alerts.length) S.alerts = alerts;
+  if (ratings && typeof ratings == "object") S.ratings = ratings;
+  if (mine && Array.isArray(mine.slate) && (!S.live || ((mine.meta || {}).built_utc || "") > ((S.live.meta || {}).built_utc || ""))){ S.live = mine; setBundle(mine, "live"); }
+  S.storeNote = store.db ? "Imports and settings are saved to your personal storage for this page." : "Personal storage is not available in this view, so imports and settings stay in this browser.";
+  render();
+}
+start();
+</script>

@@ -1,0 +1,356 @@
+"""Build the data bundle for the CBB Hub page, and log PropLine odds snapshots.
+
+  python3 src/export_hub.py              # pull odds once, then write the bundle
+  python3 src/export_hub.py --no-fetch   # rebuild the bundle from what is already on disk
+  python3 src/export_hub.py --days 3     # how many days of slate after today (default 3)
+
+What it does
+  1. One PropLine request for the college basketball slate (spreads and totals at FanDuel,
+     DraftKings, BetMGM and Pinnacle).  Every quote seen is appended to
+     data/raw/propline/quotes.csv with the time of the pull, so history builds up one snapshot
+     per run.  The free tier allows 1,000 requests a day; this uses one per run.
+  2. Writes data/raw/hub_export/cbb_hub_latest.json (the file the page imports), a
+     timestamped copy beside it, and quotes_latest.csv / slate_latest.csv for a spreadsheet.
+
+The API key is read from the PROPLINE_API_KEY environment variable and sent in a request header.
+It is never written to any file.  (In the Claude cloud environment the variable is not set and the
+network proxy adds the key instead.)
+
+Everything under data/raw is ignored by git: PropLine's terms allow local storage for research
+but not republishing the data in bulk, and this repository is public.
+
+Labels that matter
+  * PropLine's free tier supplies no opening line, so the earliest quote this log holds for a
+    game is called "first observed", never "open".
+  * The frozen v1 signal is copied from data/forward/predictions.csv unchanged, with its kind
+    (prospective or reconstruction).  Nothing here recomputes or alters the model.
+  * Team efficiency in the venue splits comes from Torvik's team-slice feed (games played only,
+    no preseason prior), so it differs from the headline T-Rank numbers.
+"""
+import csv
+import datetime as dt
+import difflib
+import glob
+import gzip
+import io
+import json
+import os
+import sys
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ingest_4codds import pair       # noqa: E402
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+FWD = os.path.join(ROOT, "data", "forward")
+PL_DIR = os.path.join(ROOT, "data", "raw", "propline")
+QUOTES = os.path.join(PL_DIR, "quotes.csv")
+OUT = os.path.join(ROOT, "data", "raw", "hub_export")
+SEASON = 2027
+UA = {"User-Agent": "Mozilla/5.0"}
+BOOKS = {"fanduel": "FanDuel", "draftkings": "DraftKings", "betmgm": "BetMGM", "pinnacle": "Pinnacle"}
+PL_URL = "https://api.prop-line.com/v1/sports/basketball_ncaab/odds?markets=spreads,totals&bookmakers=" + ",".join(BOOKS)
+QCOLS = ["obs_ts_utc", "pl_event", "away", "home", "commence_utc", "book", "market", "point", "price1", "price2", "book_ts_utc"]
+# Torvik team-slice columns (checked against the labelled 2027_fffinal.csv): value index, and whether higher is better
+STATS = [("efg", 7, 1), ("to", 11, -1), ("or", 13, 1), ("ftr", 9, 1), ("p2", 16, 1), ("p3", 18, 1), ("r3", 24, 0), ("ft", 35, 1),
+         ("efgd", 8, -1), ("tod", 12, 1), ("ord", 14, -1), ("ftrd", 10, -1), ("p2d", 17, -1), ("p3d", 19, -1), ("r3d", 25, 0)]
+
+
+def utc_now():
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def http(url, headers=None, timeout=120):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=headers or UA), timeout=timeout).read()
+
+
+# ----------------------------------------------------------------------------- PropLine snapshot
+def fetch_propline():
+    """Append one snapshot of every pre-game quote to quotes.csv.  Returns (rows, requests left)."""
+    h = {"User-Agent": "cbb-hub-export", "Accept": "application/json", "X-API-Key": os.environ.get("PROPLINE_API_KEY", "proxy-injected")}
+    r = urllib.request.urlopen(urllib.request.Request(PL_URL, headers=h), timeout=120)
+    left = r.headers.get("X-Daily-Remaining")
+    now = utc_now()
+    rows = []
+    for e in json.loads(r.read()):
+        ak, hk = e.get("away_team_key"), e.get("home_team_key")
+        if e.get("live") or e["commence_time"] <= now or not ak or not hk or ak == hk:
+            continue                       # in play, started, or a duplicate/mislabelled listing
+        for b in e.get("bookmakers", []):
+            for m in b.get("markets", []):
+                if b["key"] not in BOOKS or m.get("line_type") != "main" or m.get("team") or m.get("period") or m.get("suspended_at"):
+                    continue
+                o = m.get("outcomes", [])
+                base = [now, e["id"], ak.replace("_", " "), hk.replace("_", " "), e["commence_time"], BOOKS[b["key"]]]
+                if m["key"] == "totals":
+                    d = {x["name"]: x for x in o}
+                    if "Over" in d and "Under" in d and d["Over"].get("point") is not None:
+                        rows.append(base + ["total", d["Over"]["point"], d["Over"].get("price"), d["Under"].get("price"), m.get("last_update")])
+                elif m["key"] == "spreads":
+                    hm = [x for x in o if x.get("side") == "home"]      # PropLine marks each outcome home or away
+                    aw = [x for x in o if x.get("side") == "away"]
+                    if hm and aw and hm[0].get("point") is not None:
+                        # point is the HOME team's spread: negative when the home team is favoured
+                        rows.append(base + ["spread", hm[0]["point"], hm[0].get("price"), aw[0].get("price"), m.get("last_update")])
+    os.makedirs(PL_DIR, exist_ok=True)
+    new = not os.path.exists(QUOTES)
+    with open(QUOTES, "a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(QCOLS)
+        w.writerows(rows)
+    with open(os.path.join(PL_DIR, "quote_polls.txt"), "a") as f:
+        f.write(now + "\n")
+    return len(rows), left
+
+
+# ----------------------------------------------------------------------------- Torvik
+def torvik_teams():
+    """Headline T-Rank numbers from the newest saved copy, plus the team-slice splits."""
+    cur = sorted(glob.glob(f"{FWD}/ratings_current/*.json.gz"))
+    if cur:
+        tr, stamp = json.load(gzip.open(cur[-1])), os.path.basename(cur[-1])[:14]
+        tr_ts = f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:00Z"
+    else:
+        tr, tr_ts = json.loads(http(f"https://barttorvik.com/{SEASON}_team_results.json")), utc_now()
+    teams = {}
+    for x in tr:
+        teams[x[1]] = {"rk": x[0], "conf": x[2], "rec": x[3], "oe": round(x[4], 1), "oer": x[5], "de": round(x[6], 1), "der": x[7],
+                       "bar": round(x[8], 4), "wab": round(x[41], 2), "wabr": x[42], "t": round(x[44], 1), "sp": {}}
+    order = sorted(teams, key=lambda k: -teams[k]["t"])
+    for i, k in enumerate(order):
+        teams[k]["tr"] = i + 1
+    split_ts = utc_now()
+    for key, q in (("all", ""), ("H", "&venue=H"), ("A", "&venue=A"), ("N", "&venue=N")):
+        try:
+            sl = json.loads(http(f"https://barttorvik.com/teamslicejson.php?year={SEASON}&json=1&type=R{q}", timeout=60))
+        except Exception as e:
+            print(f"torvik split {key} skipped:", str(e)[:80])
+            continue
+        if not sl or not isinstance(sl[0], list) or len(sl[0]) < 37:
+            print(f"torvik split {key} skipped: unexpected format")
+            continue
+        vals = {s: np.array([float(r[i]) if r[i] not in ("", None) else np.nan for r in sl]) for s, i, _ in STATS}
+        vals["oe"] = np.array([float(r[1]) for r in sl])
+        vals["de"] = np.array([float(r[2]) for r in sl])
+        rank = {}
+        for s, _, hi in STATS + [("oe", 1, 1), ("de", 2, -1)]:
+            v = pd.Series(vals[s])
+            rank[s] = v.rank(ascending=(hi < 0), method="min") if hi else v.rank(ascending=False, method="min")
+        for j, r in enumerate(sl):
+            if r[0] in teams:
+                teams[r[0]]["sp"][key] = {"g": int(r[6]), "rec": str(r[4]).replace("–", "-"), "n": len(sl),
+                                          "v": {s: (None if np.isnan(vals[s][j]) else round(float(vals[s][j]), 1)) for s in vals},
+                                          "r": {s: (None if np.isnan(rank[s][j]) else int(rank[s][j])) for s in rank}}
+    return teams, tr_ts, split_ts
+
+
+def load_sked():
+    d = pd.read_csv(f"{ROOT}/data/raw/torvik/sked/{SEASON}.csv", header=None, low_memory=False)
+    g = pd.DataFrame({"muid": d[0], "date": pd.to_datetime(d[1], format="%m/%d/%y").dt.strftime("%Y-%m-%d"), "confs": d[2], "tline": d[4],
+                      "gtype": d[6], "neutral": d[7].astype(int), "away": d[8], "home": d[14], "away_wp": d[12], "home_wp": d[18],
+                      "away_proj": d[13], "home_proj": d[19], "tempo": d[20], "played": d[23], "away_pts": d[27], "home_pts": d[28],
+                      "away_rk": d[46], "home_rk": d[47]})
+    return g
+
+
+def espn_venues(days):
+    out = {}
+    for day in days:
+        try:
+            j = json.loads(http("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
+                                f"?dates={day.replace('-', '')}&groups=50&limit=400", timeout=40))
+        except Exception as e:
+            print("espn venues skipped for", day, str(e)[:60])
+            continue
+        for e in j.get("events", []):
+            c = e["competitions"][0]
+            v = c.get("venue") or {}
+            a = v.get("address") or {}
+            out[str(e["id"])] = {"venue": v.get("fullName"), "city": ", ".join(x for x in (a.get("city"), a.get("state")) if x),
+                                 "tip_utc": e.get("date"), "neutral_espn": bool(c.get("neutralSite"))}
+    return out
+
+
+# ----------------------------------------------------------------------------- quotes
+def runs(df, keys):
+    """Collapse repeated identical observations into runs: first and last time each value was seen."""
+    out = []
+    df = df.sort_values("ts")
+    for k, g in df.groupby(keys, sort=False):
+        prev = None
+        for r in g.itertuples():
+            sig = (r.pt, r.p1, r.p2)
+            if prev is not None and prev["sig"] == sig:
+                prev["last"] = r.ts
+            else:
+                prev = {"sig": sig, "gid": r.gid, "book": r.book, "mkt": r.mkt, "pt": r.pt, "p1": r.p1, "p2": r.p2,
+                        "first": r.ts, "last": r.ts, "src": r.src}
+                out.append(prev)
+    for r in out:
+        del r["sig"]
+    return out
+
+
+def nn(v, nd=1):
+    return None if v is None or pd.isna(v) else round(float(v), nd)
+
+
+def main(fetch=True, days=3):
+    now = utc_now()
+    today = pd.Timestamp(now).tz_convert("America/New_York").date()
+    if fetch:
+        try:
+            n, left = fetch_propline()
+            print(f"propline: logged {n} quotes, {left} requests left today")
+        except Exception as e:
+            print("propline pull failed (bundle is built from what is on disk):", str(e)[:120])
+    os.makedirs(OUT, exist_ok=True)
+
+    teams, tr_ts, split_ts = torvik_teams()
+    sk = load_sked()
+    sk_ts = dt.datetime.fromtimestamp(os.path.getmtime(f"{ROOT}/data/raw/torvik/sked/{SEASON}.csv"), dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    p = pd.read_csv(f"{FWD}/predictions.csv", dtype=str).sort_values("run_ts_utc").drop_duplicates("muid", keep="last").set_index("muid")
+    rs = pd.read_csv(f"{FWD}/ratings_sources.csv", dtype=str) if os.path.exists(f"{FWD}/ratings_sources.csv") else pd.DataFrame(columns=["ratings_snapshot", "source"])
+    saved = set(rs[rs.source.str.startswith("current_copy")].ratings_snapshot)
+
+    # ---- slate: Torvik's schedule for today and the next few days, with the logged v1 signal
+    d0, d1 = str(today), str(today + dt.timedelta(days=days))
+    up = sk[(sk.date >= d0) & (sk.date <= d1)]
+    ven = espn_venues(sorted(up.date.unique()))
+    slate = []
+    for r in up.itertuples():
+        pr = p.loc[r.muid] if r.muid in p.index else None
+        eid = pr.espn_id if pr is not None and isinstance(pr.espn_id, str) else None
+        v = ven.get(eid, {})
+        tl = str(r.tline) if isinstance(r.tline, str) else ""
+        t_home_spread = None
+        if "," in tl and r.gtype != 99:
+            fav, num = tl.split(",")[0].rsplit(" ", 1)
+            try:
+                # Torvik writes "<favourite> -x.x"; store it as the HOME team's spread (negative = home favoured)
+                t_home_spread = float(num) if fav.strip() == r.home else -float(num)
+            except ValueError:
+                pass
+        d1g = r.gtype != 99 and not pd.isna(r.away_proj) and not pd.isna(r.home_proj)
+        cf = str(r.confs).replace(" vs. ", " at ").split(" at ") if isinstance(r.confs, str) else [None, None]
+        g = {"gid": r.muid, "date": r.date, "tip_utc": (pr.tip_utc if pr is not None and isinstance(pr.tip_utc, str) else v.get("tip_utc")),
+             "away": r.away, "home": r.home, "neutral": int(r.neutral), "espn_id": eid,
+             "away_conf": cf[0], "home_conf": cf[-1], "venue": v.get("venue"), "city": v.get("city"),
+             "away_rk": int(r.away_rk) if d1g and r.away_rk else None, "home_rk": int(r.home_rk) if d1g and r.home_rk else None,
+             "t_away": nn(r.away_proj) if d1g else None, "t_home": nn(r.home_proj) if d1g else None,
+             "t_away_wp": nn(100 * r.away_wp) if d1g else None, "t_home_wp": nn(100 * r.home_wp) if d1g else None,
+             "t_spread": t_home_spread if d1g else None, "t_total": nn(r.away_proj + r.home_proj) if d1g else None,
+             "t_tempo": nn(r.tempo) if d1g else None, "t_line_text": tl or None, "d1": bool(d1g)}
+        if pr is not None:
+            g["v1"] = {"signal": nn(pr.signal, 2), "kind": pr.kind, "logged_utc": pr.run_ts_utc, "ratings_snapshot": pr.ratings_snapshot,
+                       "ratings_source": "saved morning copy of Torvik ratings" if pr.ratings_snapshot in saved else "Torvik time-machine snapshot",
+                       "away_games_in_inputs": nn(pr.t1_games_in_inputs, 0), "home_games_in_inputs": nn(pr.t2_games_in_inputs, 0)}
+        slate.append(g)
+
+    # ---- next game for each team
+    fut = sk[(sk.date >= d0) & (sk.played != 1)].sort_values("date")
+    for r in fut.itertuples():
+        for me, opp, loc in ((r.away, r.home, "vs" if r.neutral else "at"), (r.home, r.away, "vs")):
+            if me in teams and "next" not in teams[me]:
+                teams[me]["next"] = {"date": r.date, "opp": opp, "loc": loc, "gid": r.muid}
+
+    # ---- quotes: PropLine snapshots, plus the repo's own DraftKings / Bovada / Kalshi logs and hand-uploaded 4codds rows
+    by_pair = {}
+    for r in sk[sk.date >= "2026-12-01"].itertuples():
+        by_pair.setdefault(r.date, []).append((pair(r.away, r.home), r.muid, r.home))
+    q = []
+    polls = {}
+    if os.path.exists(QUOTES):
+        pq = pd.read_csv(QUOTES)
+        polls["PropLine"] = sorted(pq.obs_ts_utc.unique())
+        cache = {}
+        for (ev, a, h, c), _ in pq.groupby(["pl_event", "away", "home", "commence_utc"]):
+            day = str(pd.Timestamp(c).tz_convert("America/New_York").date())
+            best, key = (0, None, None), pair(a, h)
+            for pk, muid, home in by_pair.get(day, []):
+                s = difflib.SequenceMatcher(None, key, pk).ratio()
+                if s > best[0]:
+                    best = (s, muid, home)
+            cache[ev] = best[1] if best[0] >= 0.75 else None
+        pq["gid"] = pq.pl_event.map(cache)
+        pq = pq[pq.gid.notna() & (pq.obs_ts_utc < pq.commence_utc)]
+        q.append(pd.DataFrame({"ts": pq.obs_ts_utc, "gid": pq.gid, "book": pq.book, "mkt": pq.market, "pt": pq.point,
+                               "p1": pq.price1, "p2": pq.price2, "src": "PropLine"}))
+    old = os.path.join(PL_DIR, "totals.csv")            # totals logged by src/fetch_propline.py (changes only)
+    if os.path.exists(old):
+        o = pd.read_csv(old)
+        q.append(pd.DataFrame({"ts": o.obs_ts_utc, "gid": o.muid, "book": o.book, "mkt": "total", "pt": o.total,
+                               "p1": o.over_price, "p2": o.under_price, "src": "PropLine"}))
+        lp = os.path.join(PL_DIR, "last_poll.txt")
+        polls["PropLine"] = sorted(set(polls.get("PropLine", [])) | set(o.obs_ts_utc) | ({open(lp).read().strip()} if os.path.exists(lp) else set()))
+    ln = pd.read_csv(f"{FWD}/lines.csv", dtype={"espn_id": str})
+    ln["provider"] = ln.provider.replace({"Draft Kings": "DraftKings"})
+    e2m = {v: k for k, v in p.espn_id.dropna().items()}
+    tips = p.tip_utc.to_dict()
+    pre = ln[(ln.observed == "pre_tip") & ln.provider.isin(["DraftKings", "Bovada", "Kalshi"])].copy()
+    pre["gid"] = pre.espn_id.map(e2m)
+    pre = pre[pre.gid.notna()]
+    pre = pre[pre.obs_ts_utc < pre.gid.map(tips).fillna("9999")]
+    q.append(pd.DataFrame({"ts": pre.obs_ts_utc, "gid": pre.gid, "book": pre.provider, "mkt": "total", "pt": pre.total, "p1": pre.over_odds,
+                           "p2": pre.under_odds, "src": pre.source.map({"espn": "ESPN odds log", "cbbd": "CBBD lines", "kalshi": "Kalshi API"})}))
+    pol = pd.read_csv(f"{FWD}/polls.csv", dtype=str)
+    polls["ESPN odds log"] = sorted(pol[pol.source == "espn"].obs_ts_utc)
+    polls["Kalshi API"] = sorted(pol[pol.source == "kalshi"].obs_ts_utc)
+    shop = f"{ROOT}/data/raw/4codds/price_shop.csv"
+    if os.path.exists(shop):
+        s = pd.read_csv(shop, dtype={"espn_id": str})
+        for side, bk, pr_ in (("over", "over_book", "over_price"), ("under", "under_book", "under_price")):
+            f = s[s[bk].isin(["FanDuel", "BetMGM", "DraftKings", "Caesars"])]
+            q.append(pd.DataFrame({"ts": f.obs_ts_utc, "gid": f.muid, "book": f[bk], "mkt": "total", "pt": f.total,
+                                   "p1": f[pr_] if side == "over" else np.nan, "p2": f[pr_] if side == "under" else np.nan,
+                                   "src": "4codds export"}))
+    allq = pd.concat(q, ignore_index=True)
+    allq = allq[allq.pt.notna()]
+    slate_ids = {g["gid"] for g in slate}
+    keep = allq[allq.gid.isin(slate_ids) | allq.book.eq("FanDuel")]         # full history for the slate; FanDuel kept for every game (alert grader)
+    qruns = runs(keep, ["gid", "book", "mkt", "src"])
+    for r in qruns:
+        for k in ("pt", "p1", "p2"):
+            r[k] = nn(r[k], 1 if k == "pt" else 0)
+
+    # ---- results (for grading alerts): finals from Torvik, tip time and DraftKings open/close from the forward log
+    post = ln[(ln.observed == "post_game") & (ln.provider == "DraftKings")].drop_duplicates("espn_id", keep="last").set_index("espn_id")
+    res = []
+    for r in sk[(sk.played == 1) & sk.away_pts.notna() & (sk.gtype != 99)].itertuples():
+        pr = p.loc[r.muid] if r.muid in p.index else None
+        eid = pr.espn_id if pr is not None and isinstance(pr.espn_id, str) else None
+        po = post.loc[eid] if eid in post.index else None
+        res.append({"gid": r.muid, "date": r.date, "away": r.away, "home": r.home, "neutral": int(r.neutral),
+                    "away_pts": int(r.away_pts), "home_pts": int(r.home_pts),
+                    "tip_utc": pr.tip_utc if pr is not None and isinstance(pr.tip_utc, str) else None,
+                    "dk_open_total": nn(po.open_total) if po is not None else None, "dk_close_total": nn(po.close_total) if po is not None else None})
+
+    bundle = {"meta": {"kind": "cbb_hub_bundle", "version": 1, "season": SEASON, "built_utc": now, "slate_from": d0, "slate_to": d1,
+                       "sources": {"Torvik ratings (T-Rank)": tr_ts, "Torvik schedule and projections": sk_ts, "Torvik four factors and splits": split_ts,
+                                   "PropLine odds (last pull)": (polls.get("PropLine") or [None])[-1],
+                                   "ESPN odds log (DraftKings, last pull)": (polls.get("ESPN odds log") or [None])[-1],
+                                   "Kalshi (last pull)": (polls.get("Kalshi API") or [None])[-1],
+                                   "Frozen v1 signal (last run)": p.run_ts_utc.max()},
+                       "notes": ["PropLine supplies no opening line on the free tier: the earliest logged quote is 'first observed'.",
+                                 "Spreads are the home team's number: negative means the home team is favoured.",
+                                 "The v1 signal is the frozen market-error signal for totals, in points. It is not a projected total."]},
+              "slate": slate, "teams": teams, "quotes": qruns, "polls": polls, "results": res}
+    stamp = now.replace("-", "").replace(":", "")
+    for name in ("cbb_hub_latest.json", f"cbb_hub_{stamp}.json"):
+        with open(os.path.join(OUT, name), "w") as f:
+            json.dump(bundle, f, separators=(",", ":"))
+    pd.DataFrame(qruns).to_csv(os.path.join(OUT, "quotes_latest.csv"), index=False)
+    pd.DataFrame([{k: v for k, v in g.items() if k != "v1"} | {"v1_signal": (g.get("v1") or {}).get("signal"), "v1_kind": (g.get("v1") or {}).get("kind")}
+                  for g in slate]).to_csv(os.path.join(OUT, "slate_latest.csv"), index=False)
+    size = os.path.getsize(os.path.join(OUT, "cbb_hub_latest.json")) // 1024
+    print(f"hub bundle {now}: {len(slate)} slate games ({d0} to {d1}), {len(teams)} teams, {len(qruns)} quote runs, {len(res)} results, {size} KB")
+    print("wrote", os.path.relpath(os.path.join(OUT, "cbb_hub_latest.json"), ROOT))
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    main(fetch="--no-fetch" not in a, days=int(a[a.index("--days") + 1]) if "--days" in a else 3)
