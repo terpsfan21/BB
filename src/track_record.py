@@ -375,7 +375,6 @@ def spread_leans(predictions, scores, quote_runs):
 
 # ----------------------------------------------------------------------------- FanDuel +EV flags
 EV_MIN = 0.01                 # flag at 1% or more, per unit staked
-EV_FRESH_SECONDS = 15 * 60    # both quotes seen within 15 minutes of each other and of the run
 EV_FIELDS = ["gid", "date", "away", "home", "tip_utc", "logged_utc", "market", "side", "line", "fd_price",
              "pin_price", "pin_other_price", "fair_prob", "ev"]
 
@@ -394,11 +393,6 @@ def no_vig(price_a, price_b):
     return a ** lo
 
 
-def _seconds(a, b):
-    stamp = lambda t: dt.datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ")
-    return abs((stamp(a) - stamp(b)).total_seconds())
-
-
 def _latest(quote_runs, book, before=None):
     out = {}
     for q in quote_runs:
@@ -413,31 +407,43 @@ def _latest(quote_runs, book, before=None):
 
 
 def fd_ev_flags(slate, quote_runs, now):
-    """FanDuel prices that beat Pinnacle's no-vig price right now: same line, before tip, both quotes fresh."""
-    fanduel, pinnacle = _latest(quote_runs, "FanDuel"), _latest(quote_runs, "Pinnacle")
-    flags = []
+    """Every moment in the saved quotes when FanDuel beat Pinnacle's no-vig price before tip.
+
+    A quote run is one price holding from `first` to `last`.  A FanDuel run and a Pinnacle run on the
+    same line that were live at the same time form a flag, dated at the moment both were first live.
+    Returns the earliest flag for each game, market and side."""
+    runs = {}
+    for q in quote_runs:
+        if q["book"] in ("FanDuel", "Pinnacle") and q.get("src") == "PropLine" and q.get("p1") is not None and q.get("p2") is not None:
+            runs.setdefault((q["gid"], q["mkt"], q["book"]), []).append(q)
+    earliest = {}
     for g in slate:
-        if not g.get("tip_utc") or g["tip_utc"] <= now:
+        tip = g.get("tip_utc")
+        if not tip:
             continue
         for market in ("spread", "total", "moneyline"):
-            f, p = fanduel.get((g["gid"], market)), pinnacle.get((g["gid"], market))
-            if not f or not p or (market != "moneyline" and f["pt"] != p["pt"]):
-                continue
-            if max(_seconds(f["last"], p["last"]), _seconds(f["last"], now), _seconds(p["last"], now)) > EV_FRESH_SECONDS:
-                continue
-            fair = no_vig(p["p1"], p["p2"])
             names = ("Over", "Under") if market == "total" else (g["home"], g["away"])
-            for i, chance in enumerate((fair, 1 - fair)):
-                ev = chance * _decimal(f["p1" if i == 0 else "p2"]) - 1
-                if ev >= EV_MIN:
-                    # the stored line is the backed side's own number: a spread for that team, or the total
-                    line = "" if market == "moneyline" else f["pt"] if market == "total" or i == 0 else -f["pt"]
-                    flags.append({"gid": g["gid"], "date": g["date"], "away": g["away"], "home": g["home"],
-                                  "tip_utc": g["tip_utc"], "logged_utc": now, "market": market, "side": names[i],
-                                  "line": line, "fd_price": f["p1" if i == 0 else "p2"],
-                                  "pin_price": p["p1" if i == 0 else "p2"], "pin_other_price": p["p2" if i == 0 else "p1"],
-                                  "fair_prob": round(chance, 4), "ev": round(ev, 4)})
-    return flags
+            for f in runs.get((g["gid"], market, "FanDuel"), []):
+                for p in runs.get((g["gid"], market, "Pinnacle"), []):
+                    if market != "moneyline" and f["pt"] != p["pt"]:
+                        continue
+                    seen = max(f["first"], p["first"])
+                    if seen > min(f["last"], p["last"]) or seen >= tip or seen > now:
+                        continue                              # never live together, or not before tip
+                    fair = no_vig(p["p1"], p["p2"])
+                    for i, chance in enumerate((fair, 1 - fair)):
+                        ev = chance * _decimal(f["p1" if i == 0 else "p2"]) - 1
+                        key = (g["gid"], market, names[i])
+                        if ev < EV_MIN or (key in earliest and earliest[key]["logged_utc"] <= seen):
+                            continue
+                        # the stored line is the backed side's own number: a spread for that team, or the total
+                        line = "" if market == "moneyline" else f["pt"] if market == "total" or i == 0 else -f["pt"]
+                        earliest[key] = {"gid": g["gid"], "date": g["date"], "away": g["away"], "home": g["home"],
+                                         "tip_utc": tip, "logged_utc": seen, "market": market, "side": names[i],
+                                         "line": line, "fd_price": f["p1" if i == 0 else "p2"],
+                                         "pin_price": p["p1" if i == 0 else "p2"], "pin_other_price": p["p2" if i == 0 else "p1"],
+                                         "fair_prob": round(chance, 4), "ev": round(ev, 4)}
+    return sorted(earliest.values(), key=lambda r: (r["logged_utc"], r["gid"], r["market"]))
 
 
 def log_ev_flags(path, flags):

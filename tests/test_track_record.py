@@ -122,19 +122,22 @@ def test_spread_leans_grade_the_backed_side_at_fanduel_prices():
     assert record["summary"]["fd_last"]["wins"] == 1 and record["pending"] == 0
 
 
-def test_ev_flags_need_the_same_line_fresh_quotes_and_a_real_edge():
+def test_ev_flags_scan_every_saved_quote_before_tip():
     from track_record import ev_record, fd_ev_flags, log_ev_flags, no_vig
     assert abs(no_vig(-110, -110) - 0.5) < 1e-9
     assert no_vig(1000, -2000) < (1 / 11) / (1 / 11 + 20 / 21)          # long shots are not overstated
     now = "2026-12-09T22:00:00Z"
     slate = [{"gid": g, "date": "2026-12-09", "away": "A", "home": "B", "tip_utc": "2026-12-10T00:00:00Z"} for g in ("g1", "g2", "g3")]
-    q = lambda gid, book, mkt, pt, p1, p2, last="2026-12-09T21:58:00Z": {
-        "gid": gid, "book": book, "mkt": mkt, "pt": pt, "p1": p1, "p2": p2, "first": "2026-12-09T20:00:00Z", "last": last, "src": "PropLine"}
-    quotes = [q("g1", "FanDuel", "total", 140.5, -110, -110), q("g1", "Pinnacle", "total", 140.5, -125, 105),     # Over is +EV
+    def q(gid, book, mkt, pt, p1, p2, first="2026-12-09T20:00:00Z", last="2026-12-09T21:58:00Z"):
+        return {"gid": gid, "book": book, "mkt": mkt, "pt": pt, "p1": p1, "p2": p2, "first": first, "last": last, "src": "PropLine"}
+    quotes = [q("g1", "FanDuel", "total", 140.5, -110, -110), q("g1", "Pinnacle", "total", 140.5, -125, 105, first="2026-12-09T20:30:00Z"),
+              q("g1", "Pinnacle", "total", 140.5, -130, 110, first="2026-12-09T21:00:00Z"),                       # later, bigger edge: not the first
               q("g2", "FanDuel", "total", 140.5, -110, -110), q("g2", "Pinnacle", "total", 141.5, -125, 105),     # different line
-              q("g3", "FanDuel", "spread", -3.5, -110, -110), q("g3", "Pinnacle", "spread", -3.5, 105, -125, "2026-12-09T21:00:00Z")]  # stale
+              q("g3", "FanDuel", "spread", -3.5, -110, -110),
+              q("g3", "Pinnacle", "spread", -3.5, 105, -125, first="2026-12-09T18:00:00Z", last="2026-12-09T19:00:00Z"),   # never live together
+              q("g3", "Pinnacle", "spread", -3.5, 105, -125, first="2026-12-10T00:10:00Z", last="2026-12-10T00:20:00Z")]   # after tip
     flags = fd_ev_flags(slate, quotes, now)
-    assert [(f["gid"], f["side"]) for f in flags] == [("g1", "Over")] and flags[0]["ev"] > 0.015
+    assert [(f["gid"], f["side"], f["logged_utc"]) for f in flags] == [("g1", "Over", "2026-12-09T20:30:00Z")] and flags[0]["ev"] > 0.015
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "flags.csv"
         assert log_ev_flags(path, flags) == 1 and log_ev_flags(path, flags) == 0      # logged once

@@ -474,7 +474,7 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
         finals = {r["gid"]: r["away_pts"] + r["home_pts"] for r in res}
         ev_log = os.path.join(ROOT, "data", "raw", "leans", "fd_ev_flags.csv")
         flags = fd_ev_flags(slate, qruns, now)
-        print(f"FanDuel +EV flags: {len(flags)} live, {log_ev_flags(ev_log, flags)} newly logged")
+        print(f"FanDuel +EV flags: {len(flags)} found in saved quotes for slate games, {log_ev_flags(ev_log, flags)} newly logged")
         every = pd.read_csv(f"{FWD}/predictions.csv", dtype=str).to_dict("records")
         bundle["track_record"] = {"built_utc": now,
                                   "v1": v1_leans(every, post.to_dict("index"), finals, qruns),
