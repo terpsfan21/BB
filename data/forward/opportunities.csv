@@ -854,3 +854,7 @@ obs_ts_utc,muid,espn_id,game_date,team1_away,team2_home,tip_utc,signal,direction
 2026-12-13T21:23:36Z,Central ConnecticutLoyola MD12-13,401921270,2026-12-13,Central Connecticut,Loyola MD,2026-12-13T22:00:00Z,1.845,OVER,2026-12-13T10:23:52Z,DraftKings,espn,131.5,-106.0,2,132.5,133.5
 2026-12-13T21:23:36Z,Abilene ChristianUtah12-13,401917972,2026-12-13,Abilene Christian,Utah,2026-12-13T20:00:00Z,-1.52,UNDER,2026-12-13T10:23:52Z,Kalshi,kalshi,161.5,-104.0,1,161.5,161.5
 2026-12-13T21:23:36Z,Northwestern St.Tennessee Martin12-14,401926737,2026-12-14,Northwestern St.,Tennessee Martin,2026-12-15T00:00:00Z,-1.784,UNDER,2026-12-13T10:23:52Z,DraftKings,espn,129.5,-107.0,1,129.5,129.5
+2026-12-13T21:48:12Z,LipscombEastern Kentucky12-13,401920712,2026-12-13,Lipscomb,Eastern Kentucky,2026-12-13T21:00:00Z,2.078,OVER,2026-12-13T10:23:52Z,Kalshi,kalshi,172.5,-127.0,1,172.5,172.5
+2026-12-13T21:48:12Z,PepperdineSacramento St.12-13,401920352,2026-12-13,Pepperdine,Sacramento St.,2026-12-13T22:00:00Z,-2.886,UNDER,2026-12-13T10:23:52Z,DraftKings,espn,155.5,-116.0,2,155.0,154.5
+2026-12-13T21:48:12Z,Le MoyneFairfield12-13,401919789,2026-12-13,Le Moyne,Fairfield,2026-12-13T22:00:00Z,1.926,OVER,2026-12-13T10:23:52Z,Kalshi,kalshi,141.5,-104.0,2,141.5,141.5
+2026-12-13T21:48:12Z,Abilene ChristianUtah12-13,401917972,2026-12-13,Abilene Christian,Utah,2026-12-13T20:00:00Z,-1.52,UNDER,2026-12-13T10:23:52Z,Kalshi,kalshi,157.5,-138.0,1,157.5,157.5
