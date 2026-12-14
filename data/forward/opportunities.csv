@@ -872,3 +872,4 @@ obs_ts_utc,muid,espn_id,game_date,team1_away,team2_home,tip_utc,signal,direction
 2026-12-14T04:48:24Z,DenverUtah Tech12-14,401925945,2026-12-14,Denver,Utah Tech,2026-12-15T02:00:00Z,1.662,OVER,2026-12-10T10:23:42Z,Kalshi,kalshi,146.5,-104.0,2,146.5,146.5
 2026-12-14T10:23:46Z,DenverUtah Tech12-14,401925945,2026-12-14,Denver,Utah Tech,2026-12-15T02:00:00Z,1.662,OVER,2026-12-10T10:23:42Z,Kalshi,kalshi,146.5,104.0,2,146.5,146.5
 2026-12-14T10:23:46Z,Northwestern St.Tennessee Martin12-14,401926737,2026-12-14,Northwestern St.,Tennessee Martin,2026-12-15T00:00:00Z,-1.784,UNDER,2026-12-14T10:23:37Z,DraftKings,espn,130.5,-110.0,1,130.5,130.5
+2026-12-14T16:48:32Z,Northwestern St.Tennessee Martin12-14,401926737,2026-12-14,Northwestern St.,Tennessee Martin,2026-12-15T00:00:00Z,-1.784,UNDER,2026-12-14T10:23:37Z,DraftKings,espn,132.5,-116.0,1,132.5,132.5
