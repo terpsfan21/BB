@@ -150,7 +150,7 @@ function tint(rank, n){ if (rank == null || !n) return ""; const p = (rank - 1) 
 
 /* ---------------------------------------------------------------- state */
 const S = { live: null, bundle: null, mode: "live", Q: {}, now: Date.now(),
-  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", v1Only: false, fdOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread" },
+  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", v1Only: false, fdOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread", srec: "gameday" },
   alerts: null, ratings: {}, open: new Set(), storeNote: "" };
 const SRC_CHANGE_ONLY = new Set(["ESPN odds log", "Kalshi API"]);   // these logs record a line only when it changes
 const STALE_MIN = 30;
@@ -296,6 +296,14 @@ const gameKey = g => g.espn_id ? "game-" + g.espn_id : "game-i" + S.bundle.slate
 const teamCell = (name, rk, extra) => `<div class="tm"><span class="rk">${rk || ""}</span><b>${esc(name)}</b>${extra || ""}</div>`;
 function spreadTxt(g, hs){ if (hs == null) return null; if (hs == 0) return "Pick"; return esc(hs < 0 ? g.home : g.away) + " −" + Math.abs(hs).toFixed(1); }
 function qTotal(q){ return q ? `${num(q.pt)}<div class="pr">${price(q.p1) || "·"} / ${price(q.p2) || "·"}</div>` : MISS; }
+function spreadCell(g){ const s = g.spread1; if (!s) return MISS;
+  // old exports carried one number; show it as it was
+  if (s.signal !== undefined) return `${sgn(s.signal, 2)}${s.team ? ` <span class="chip n">${esc(s.team)}</span>` : ""}`;
+  const one = (r, label) => r ? `${sgn(r.signal, 2)}${r.qualifies && r.team ? ` <span class="chip n" title="Frozen spread v1 leans to this team against the spread">${esc(r.team)}</span>` : ""}<div class="pr">${label} · ${tET(r.logged_utc)} ET</div>` : "";
+  const now = s.gameday || s.preview, nowLabel = s.gameday ? (s.state == "locked" ? "game day, locked" : "game day, updating") : "preview";
+  const moved = s.entered ? "became a lean" : s.left ? "no longer a lean" : s.side_switched ? "switched sides" : "";
+  const first = s.original && (!now || s.original.logged_utc != now.logged_utc) ? `<div class="pr">original ${sgn(s.original.signal, 2)}${s.original.qualifies && s.original.team ? " " + esc(s.original.team) : ""}${moved ? ` · <b>${moved}</b>` : ""}</div>` : "";
+  return now ? one(now, nowLabel) + first : one(s.original, "original; no game-day prediction yet"); }
 function qSpread(g, q){ return q ? `${spreadTxt(g, q.pt)}<div class="pr">${esc(g.home)} ${price(q.p1) || "·"} · ${esc(g.away)} ${price(q.p2) || "·"}</div>` : MISS; }
 function srcLine(q){ if (!q) return ""; return `${esc(q.src)}${q.opener ? " · opener" : ""} · ${tET(q.seen)} ET · ${age(S.now - Date.parse(q.seen))} old`; }
 function fdFor(g, mkt){ return S.prefs.basis == "first" ? firstQuote(g.gid, "FanDuel", mkt) : latestQuote(g, "FanDuel", mkt); }
@@ -355,14 +363,14 @@ function viewSlate(){
       <td class="x gl">${g.mine ? `${num(g.mine.away, 0)}–${num(g.mine.home, 0)}` : MISS}</td>
       <td class="x">${g.mine ? or_(spreadTxt(g, g.mine.spread)) : MISS}</td><td>${g.mine ? num(g.mine.total) : MISS}</td>
       <td class="gl">${sig == null ? MISS : `${sgn(sig, 2)} ${flag ? `<span class="chip ${sig > 0 ? "over" : "under"}">${sig > 0 ? "Over" : "Under"}</span>` : ""}${g.v1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}`}</td>
-      <td>${g.spread1 ? `${sgn(g.spread1.signal, 2)}${g.spread1.team ? ` <span class="chip n" title="Frozen spread v1 leans to this team against the spread">${esc(g.spread1.team)}</span>` : ""}${g.spread1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}` : MISS}</td>
+      <td>${spreadCell(g)}</td>
       <td class="x gl">${qSpread(g, fdS)}</td><td class="gl">${qTotal(fdT)}</td>
       <td class="gl">${qSpread(g, latestQuote(g, "Pinnacle", "spread"))}</td><td>${qTotal(latestQuote(g, "Pinnacle", "total"))}</td>
       <td class="x gl">${qTotal(dk)}</td><td class="x">${qTotal(mg)}</td><td class="x l gl sub">${fdT ? srcLine(fdT) : "No FanDuel quote logged"}</td></tr>`;
     if (S.open.has(k)) h += `<tr class="detail"><td colspan="14"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
   }
   h += `</tbody></table></div>
-  <p class="note">Tap a game for every book and a link to its matchup. Pinnacle is the sharp book, shown as its latest spread and total from PropLine. Torvik's score, spread and total are on each game's detail and matchup page. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
+  <p class="note">Tap a game for every book and a link to its matchup. Pinnacle is the sharp book, shown as its latest spread and total from PropLine. Torvik's score, spread and total are on each game's detail and matchup page. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. On the day of a game it shows that day’s latest prediction, which stops updating at tip; before then it shows a preview. The earliest prediction is listed underneath as the original whenever the two differ, and the two are scored separately on the Results tab. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
   ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)", "Frozen spread v1 signal (last run)"])}</section>`;
   $("#view").innerHTML = `<div id="daily-parlay">${viewDailyParlay()}</div>` + h; $("#f-sort").value = P.sort == "gap" ? "tip" : P.sort;
 }
@@ -464,15 +472,22 @@ function viewResults(){
     ${pl.picks.map(p => `<tr><td class="l">${esc(p.date)}<div class="sub">picked ${tET(p.logged_utc)} ET</div></td><td class="l">${esc(p.book)}</td><td>${price(p.american)}</td><td>${num(p.probability * 100)}%</td>
       <td class="l">${p.legs.map(l => `${esc(l.team)} ${price(l.american)} ${l.result == "W" ? "✓" : l.result == "L" ? "✗" : "·"}`).join("<br>")}</td><td>${chip(p.result)}</td><td>${u(p.units)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">No parlay has been logged yet.</p>`}
     <p class="note">${esc(pl.official_rule)} counts as that day’s pick, so the choice cannot depend on results. Odds are estimated from straight prices and the sportsbook’s actual parlay price may differ. ✓ won, ✗ lost, · not final.</p></section>
-  ${(() => { const sp = t.spread; if (!sp) return ""; const SL = [["fd_first", "FanDuel, first spread after the lean"], ["fd_last", "FanDuel, last spread before tip"]];
-    const sc = b => b ? `<td>${sgn(b.line)}<div class="sub">${b.price == null ? "−110 assumed" : price(b.price)}</div></td><td>${b.result ? chip(b.result) : chip(null)}</td>` : `<td>${MISS}</td><td>${MISS}</td>`;
-    return `<section><h2>Frozen spread v1 leans against FanDuel</h2>
-    <p class="note">Leans logged before the game with a spread signal of ${num(sp.threshold)} point or more, backing the named team against the spread. One unit per lean at FanDuel’s actual price. The model was frozen on December 9, 2026 and is never tuned on these results; only games logged before tip count.</p>
-    <div class="scroll"><table><thead><tr><th class="l">Graded against</th><th>Leans</th><th>Record</th><th>Win rate</th><th>Units</th><th>Return</th></tr></thead><tbody>
-    ${SL.map(([k, l]) => { const x = sp.summary[k]; return `<tr><td class="l">${l}</td><td>${x.bets}</td><td>${x.bets ? `${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}` : "—"}</td><td>${pct(x.win_pct)}</td><td>${x.bets ? u(x.units) : "—"}</td><td>${x.roi_pct == null ? "—" : sgn(x.roi_pct) + "%"}</td></tr>`; }).join("")}</tbody></table></div>
-    <p class="note">Break-even at −110 is 52.4%. ${sp.pending} lean${sp.pending == 1 ? " is" : "s are"} waiting on a final score. Leans with no FanDuel spread saved before tip are left out.</p>
-    ${sp.bets.length ? `<div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Final</th><th>First spread</th><th></th><th>Last spread</th><th></th></tr></thead><tbody>
-    ${sp.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip n">${esc(b.team)}</span> ${sgn(b.signal, 2)}</td><td>${b.final || "—"}</td>${sc(b.fd_first)}${sc(b.fd_last)}</tr>`).join("")}</tbody></table></div>` : `<p class="note">No spread lean has a FanDuel spread yet.</p>`}</section>`; })()}
+  ${(() => { const sp = t.spread; if (!sp || !sp.cards) return "";
+    const REC = {original: ["Original", "The earliest prediction logged before tip. It is never replaced, so a lean that later faded still counts here."],
+                 gameday: ["Game day", "The latest prediction logged on the day of the game, locked at tip. A game with no game-day prediction is not in this record."],
+                 first_gameday: ["First game-day", "The first prediction logged on the day of the game from the previous day’s saved ratings. This is the closest match to how the backtest scored games."]};
+    const rec = REC[S.prefs.srec] ? S.prefs.srec : "gameday", cards = sp.cards[rec], bets = sp.bets[rec] || [];
+    const LN = [["first", "FanDuel, first spread seen after the prediction"], ["last", "FanDuel, last spread seen before tip"]];
+    const sc = b => b ? `<td>${sgn(b.line)}<div class="sub">${b.price == null ? "no price saved" : price(b.price)}${b.flags.includes("stale_close") ? " · seen 30+ min before tip" : ""}</div></td><td>${b.price == null ? `<span class="chip flag">Not graded</span>` : chip(b.result)}</td>` : `<td>${MISS}</td><td>${MISS}</td>`;
+    const ci = x => x.win_pct_ci && x.win_pct_ci[0] != null ? `${num(x.win_pct_ci[0])}–${num(x.win_pct_ci[1])}%` : "—";
+    return `<section><h2>Frozen spread v1 against FanDuel</h2>
+    <div class="bar"><div class="seg" role="group" aria-label="Which prediction counts">${Object.entries(REC).map(([k, v]) => `<button id="sr-${k}" data-srec="${k}" aria-pressed="${k == rec}">${v[0]}</button>`).join("")}</div></div>
+    <p class="note">${REC[rec][1]} The two main records are kept apart and never added together. A lean is a signal of ${num(sp.threshold)} point or more on the selected prediction, exactly as logged. One unit per lean at FanDuel’s actual price; a lean with no saved price is counted but not graded. The model was frozen on December 9, 2026 and is never tuned on these results.</p>
+    <div class="scroll"><table><thead><tr><th class="l">Graded against</th><th>Predictions</th><th>Leans</th><th>With a line</th><th>No line</th><th>No price</th><th>Settled</th><th>Pending</th><th>Record</th><th>Win rate</th><th>95% range</th><th>Units</th><th>Return</th></tr></thead><tbody>
+    ${LN.map(([k, l]) => { const x = cards[k]; return `<tr><td class="l">${l}</td><td>${x.predictions}</td><td>${x.qualifying}</td><td>${x.lines_available}</td><td>${x.lines_missing}</td><td>${x.prices_missing}</td><td>${x.settled}</td><td>${x.pending}</td><td>${x.settled ? `${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}` : "—"}</td><td>${pct(x.win_pct)}</td><td>${ci(x)}</td><td>${x.settled ? u(x.units) : "—"}</td><td>${x.roi_pct == null ? "—" : sgn(x.roi_pct) + "%"}</td></tr>`; }).join("")}</tbody></table></div>
+    <p class="note">${cards.first.clv_n ? `Against the closing number, the first line was better on ${num(cards.first.beat_close_pct)}% of leans, the same on ${num(cards.first.matched_close_pct)}% and worse on ${num(cards.first.lost_to_close_pct)}% (average ${sgn(cards.first.clv_mean, 2)} points over ${cards.first.clv_n}). ` : ""}Since the original prediction, ${sp.changed.entered} game${sp.changed.entered == 1 ? " has" : "s have"} become a lean by game day and ${sp.changed.left} ${sp.changed.left == 1 ? "has" : "have"} stopped being one. ${sp.quarantined} logged row${sp.quarantined == 1 ? " was" : "s were"} set aside because a time could not be verified. Break-even at −110 is 52.4%. Results are kept in a permanent ledger and do not change when older quotes leave the page.</p>
+    ${bets.length ? `<div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th class="l">Logged</th><th>Final</th><th>First spread</th><th></th><th>Last spread</th><th></th></tr></thead><tbody>
+    ${bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip n">${esc(b.team)}</span> ${sgn(b.signal, 2)}</td><td class="l sub">${tET(b.logged_utc)} ET</td><td>${b.final || "—"}</td>${sc(b.first)}${sc(b.last)}</tr>`).join("")}</tbody></table></div>` : `<p class="note">No lean in this record yet.</p>`}</section>`; })()}
 
   <section><h2>Frozen v1 leans against the market</h2>
     <p class="note">Leans logged before the game with a signal of ${num(v.threshold)} points or more: Over when positive, Under when negative. One unit per lean at the actual price. This is the frozen rule and is never tuned on these results.</p>
@@ -724,7 +739,7 @@ window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); }
 document.addEventListener("click", e => {
   const t = e.target.closest("button,tr.game,th[data-sort]"); if (!t) return; const P = S.prefs, d = t.dataset;
   if (t.matches("tr.game")){ if (e.target.closest("a")) return; S.open.has(d.g) ? S.open.delete(d.g) : S.open.add(d.g); return render(); }
-  if (d.day){ P.day = d.day; } else if (d.basis){ P.basis = d.basis; } else if (d.tog){ P[d.tog] = !P[d.tog]; } else if (d.rtab){ P.rtab = d.rtab; } else if (d.csort){ P.csort = d.csort; }
+  if (d.day){ P.day = d.day; } else if (d.basis){ P.basis = d.basis; } else if (d.tog){ P[d.tog] = !P[d.tog]; } else if (d.rtab){ P.rtab = d.rtab; } else if (d.srec){ P.srec = d.srec; } else if (d.csort){ P.csort = d.csort; }
   else if (d.sort){ if (P.rsort == d.sort) P.rdir *= -1; else { P.rsort = d.sort; P.rdir = (RCOLS.find(c => c[0] == d.sort)[3] || -1) < 0 ? -1 : 1; } }
   else if (d.mode){ if (d.mode == "demo") setBundle(demoBundle(), "demo"); else if (S.live) setBundle(S.live, "live"); return render(); }
   else if (d.sample){ return getSample(d.sample); }
