@@ -929,3 +929,6 @@ obs_ts_utc,muid,espn_id,game_date,team1_away,team2_home,tip_utc,signal,direction
 2026-12-16T00:48:25Z,Charleston SouthernNorth Florida12-16,401911385,2026-12-16,Charleston Southern,North Florida,2026-12-17T00:00:00Z,3.229,OVER,2026-12-15T10:23:43Z,Kalshi,kalshi,163.5,104.0,2,163.5,163.5
 2026-12-16T00:48:25Z,Coastal CarolinaGeorgia Southern12-16,401911945,2026-12-16,Coastal Carolina,Georgia Southern,2026-12-17T00:00:00Z,2.534,OVER,2026-12-15T10:23:43Z,Kalshi,kalshi,153.5,-108.0,2,153.5,153.5
 2026-12-16T00:48:25Z,Alcorn St.Miami FL12-16,401921725,2026-12-16,Alcorn St.,Miami FL,2026-12-17T00:00:00Z,1.849,OVER,2026-12-15T10:23:43Z,DraftKings,espn,162.5,-105.0,1,162.5,162.5
+2026-12-16T01:48:21Z,Louisiana MonroeLouisiana12-16,401911949,2026-12-16,Louisiana Monroe,Louisiana,2026-12-17T01:00:00Z,-1.68,UNDER,2026-12-12T10:24:03Z,DraftKings,espn,134.5,-105.0,1,134.5,134.5
+2026-12-16T01:48:21Z,DrakeEvansville12-15,401922511,2026-12-15,Drake,Evansville,2026-12-16T01:00:00Z,-1.524,UNDER,2026-12-15T10:23:43Z,Kalshi,kalshi,141.5,-113.0,1,141.5,141.5
+2026-12-16T01:48:21Z,LipscombWestern Kentucky12-16,401920713,2026-12-16,Lipscomb,Western Kentucky,2026-12-17T00:30:00Z,1.78,OVER,2026-12-15T10:23:43Z,DraftKings,espn,160.5,-113.0,2,160.5,160.5
