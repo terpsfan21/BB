@@ -352,19 +352,17 @@ function viewSlate(){
   const confs = [...new Set(b.slate.flatMap(g => [g.away_conf, g.home_conf]).filter(Boolean))].sort();
   const pinned = g => P.pins.some(p => normTeam(p) == normTeam(g.away) || normTeam(p) == normTeam(g.home));
   let rows = b.slate.filter(g => g.date == P.day && (!P.conf || g.away_conf == P.conf || g.home_conf == P.conf));
-  if (P.gapOnly) rows = rows.filter(g => gapLean(gapOf(g)));
   if (P.v1Only) rows = rows.filter(g => g.v1 && Math.abs(g.v1.signal) >= 1.5);
   if (P.fdOnly) rows = rows.filter(g => fdFor(g, "total"));
   if (P.evOnly) rows = rows.filter(anyEV);
-  const key = {tip: g => g.tip_utc || "9", gap: g => -Math.abs(gapOf(g) ?? -1), v1: g => -Math.abs(g.v1 ? g.v1.signal : -1)}[P.sort];
+  const key = {tip: g => g.tip_utc || "9", gap: g => -Math.abs(gapOf(g) ?? -1), v1: g => -Math.abs(g.v1 ? g.v1.signal : -1)}[P.sort == "gap" ? "tip" : P.sort];
   rows.sort((a, c) => (pinned(c) - pinned(a)) || (key(a) < key(c) ? -1 : key(a) > key(c) ? 1 : 0));
   const basisLbl = P.basis == "first" ? "first seen" : "latest";
   let h = `<section><div class="bar">
     <div class="seg" role="group" aria-label="Day">${days.map(d => `<button id="day-${d}" data-day="${d}" aria-pressed="${d == P.day}">${esc(dayName(d).replace(/^(\w{3})\w*/, "$1"))}</button>`).join("")}</div>
     <label>Conference <select id="f-conf"><option value="">All</option>${confs.map(c => `<option ${c == P.conf ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
-    <label>Sort <select id="f-sort"><option value="tip">Tip time</option><option value="gap">Torvik gap</option><option value="v1">v1 signal</option></select></label>
+    <label>Sort <select id="f-sort"><option value="tip">Tip time</option><option value="v1">v1 signal</option></select></label>
     <span class="seg" role="group" aria-label="FanDuel line to compare"><button id="b-first" data-basis="first" aria-pressed="${P.basis == "first"}">FanDuel first seen</button><button id="b-latest" data-basis="latest" aria-pressed="${P.basis == "latest"}">FanDuel latest</button></span>
-    <button id="t-gap" data-tog="gapOnly" aria-pressed="${P.gapOnly}">Torvik gap 1.5+</button>
     <button id="t-v1" data-tog="v1Only" aria-pressed="${P.v1Only}">v1 signal 1.5+</button>
     <button id="t-fd" data-tog="fdOnly" aria-pressed="${P.fdOnly}">Has FanDuel total</button>
     <button id="t-ev" data-tog="evOnly" aria-pressed="${P.evOnly}">FanDuel +EV</button>
@@ -374,10 +372,10 @@ function viewSlate(){
     <th class="l">Tip ET</th><th class="l">Matchup</th>
     <th class="x gl">My score</th><th class="x">My spread</th><th>My total</th>
     <th class="gl">v1 signal</th><th>Spread signal</th>
-    <th class="x gl">FD spread</th><th class="gl">FD total<div class="sub">${basisLbl}</div></th><th>Gap<div class="sub">Torvik − FD</div></th>
+    <th class="x gl">FD spread</th><th class="gl">FD total<div class="sub">${basisLbl}</div></th>
     <th class="gl" title="Pinnacle is the sharp book: its line is the best single read of the market">Pinn spread<div class="sub">sharp</div></th><th>Pinn total<div class="sub">sharp</div></th>
     <th class="x gl">DK total</th><th class="x">MGM total</th><th class="x l gl">FD source · age</th></tr></thead><tbody>`;
-  if (!rows.length) h += `<tr><td colspan="15" class="l note">No games match these filters.</td></tr>`;
+  if (!rows.length) h += `<tr><td colspan="14" class="l note">No games match these filters.</td></tr>`;
   for (const g of rows){
     const fdT = fdFor(g, "total"), fdS = fdFor(g, "spread"), gap = gapOf(g), dk = latestQuote(g, "DraftKings", "total"), mg = latestQuote(g, "BetMGM", "total"), k = gameKey(g);
     const evS = fdEV(g, "spread"), evT = fdEV(g, "total"), evM = fdEV(g, "moneyline");
@@ -390,15 +388,14 @@ function viewSlate(){
       <td class="gl">${sig == null ? MISS : `${sgn(sig, 2)} ${flag ? `<span class="chip ${sig > 0 ? "over" : "under"}">${sig > 0 ? "Over" : "Under"}</span>` : ""}${g.v1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}`}</td>
       <td>${g.spread1 ? `${sgn(g.spread1.signal, 2)}${g.spread1.team ? ` <span class="chip n" title="Frozen spread v1 leans to this team against the spread">${esc(g.spread1.team)}</span>` : ""}${g.spread1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}` : MISS}</td>
       <td class="x gl${evS || evM ? " ev" : ""}">${qSpread(g, fdS)}${evTag(evS)}${evTag(evM, "ML ")}</td><td class="gl${evT ? " ev" : ""}">${qTotal(fdT)}${evTag(evT)}</td>
-      <td class="${gapLean(gap) ? (gap > 0 ? "hot-over" : "hot-under") : ""}">${gap == null ? MISS : sgn(gap)}</td>
       <td class="gl">${qSpread(g, latestQuote(g, "Pinnacle", "spread"))}</td><td>${qTotal(latestQuote(g, "Pinnacle", "total"))}</td>
       <td class="x gl">${qTotal(dk)}</td><td class="x">${qTotal(mg)}</td><td class="x l gl sub">${fdT ? srcLine(fdT) : "No FanDuel quote logged"}</td></tr>`;
-    if (S.open.has(k)) h += `<tr class="detail"><td colspan="15"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
+    if (S.open.has(k)) h += `<tr class="detail"><td colspan="14"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
   }
   h += `</tbody></table></div>
-  <p class="note">Tap a game for every book and a link to its matchup. Pinnacle is the sharp book, shown as its latest spread and total from PropLine. A FanDuel cell turns red when FanDuel’s price beats Pinnacle’s price with the vig removed (power method) by 1% or more, on the same line, before tip, with both quotes seen within 15 minutes of each other; ML marks a moneyline. The number is expected profit per unit if Pinnacle’s price is fair. Prices here are as of the last hub refresh, so check the live FanDuel price before acting. Every flag is logged and graded on the Results tab. Torvik's score, spread and total are on each game's detail and matchup page. Gap is Torvik's projected total minus FanDuel's ${basisLbl} total; gaps of 1.5 or more are shaded, blue when Torvik is higher and brown when lower. That gap is a comparison, not a tested edge. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
+  <p class="note">Tap a game for every book and a link to its matchup. Pinnacle is the sharp book, shown as its latest spread and total from PropLine. A FanDuel cell turns red when FanDuel’s price beats Pinnacle’s price with the vig removed (power method) by 1% or more, on the same line, before tip, with both quotes seen within 15 minutes of each other; ML marks a moneyline. The number is expected profit per unit if Pinnacle’s price is fair. Prices here are as of the last hub refresh, so check the live FanDuel price before acting. Every flag is logged and graded on the Results tab. Torvik's score, spread and total are on each game's detail and matchup page. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
   ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)", "Frozen spread v1 signal (last run)"])}</section>`;
-  $("#view").innerHTML = `<div id="daily-parlay">${viewDailyParlay()}</div>` + h; $("#f-sort").value = P.sort;
+  $("#view").innerHTML = `<div id="daily-parlay">${viewDailyParlay()}</div>` + h; $("#f-sort").value = P.sort == "gap" ? "tip" : P.sort;
 }
 function slateDetail(g){
   const books = ["FanDuel", "DraftKings", "BetMGM", "Pinnacle", "Bovada", "Kalshi"];
@@ -523,7 +520,7 @@ function viewResults(){
     <div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Final</th><th>DK open</th><th></th><th>DK close</th><th></th><th>FanDuel</th><th></th><th title="Points the DraftKings line moved toward the lean between open and close">Line move</th></tr></thead><tbody>
     ${v.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip ${b.side == "Over" ? "over" : "under"}">${b.side}</span> ${sgn(b.signal, 2)}</td><td>${b.final_total}</td>${cell(b.dk_open)}${cell(b.dk_close)}${cell(b.fanduel)}<td>${b.clv == null ? "—" : sgn(b.clv)}</td></tr>`).join("")}</tbody></table></div></section>`;
   const gp = t.gap;
-  if (gp){ const x = gp.summary;
+  if (false && gp){ const x = gp.summary;
     h += `<section><h2>Torvik total against FanDuel</h2>
     <p class="note">Each game is logged once, the first time the hub has both a Torvik total and a fresh FanDuel total before tip. A lean is Over when Torvik is at least ${num((S.bundle.gap_rule || {}).over_cut ?? gp.threshold)} points above FanDuel, Under when at least ${num((S.bundle.gap_rule || {}).under_cut ?? gp.threshold)} below. ${S.bundle.gap_rule && S.bundle.gap_rule.torvik_bias ? `Games this season have finished ${sgn(S.bundle.gap_rule.torvik_bias)} points against Torvik’s total on average, so the cut on that side is raised by that much; it is recalculated each day from earlier games only and fixed for a game when it is logged.` : ""} Graded at the FanDuel line and price that were logged. These are the gaps shaded on the Slate.</p>
     <p><b>${x.bets ? `${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}` : "No settled leans yet"}</b>${x.bets ? ` · win rate ${pct(x.win_pct)} · ${u(x.units)} · return ${sgn(x.roi_pct)}%` : ""} · ${gp.pending} pending · ${gp.games_logged} games logged${gp.clv.n ? ` · FanDuel line moved ${sgn(gp.clv.mean, 2)} points toward the lean on average (${gp.clv.toward_pct}% of the time)` : ""}</p>
