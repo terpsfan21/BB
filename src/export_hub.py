@@ -47,7 +47,7 @@ from ingest_4codds import norm, pair       # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
 from player_availability import attach_team_reports, read_snapshot  # noqa: E402
-from track_record import gap_cuts, gap_record, log_gap_leans, log_my_projections, torvik_bias, log_parlay, parlay_record, spread_leans, v1_leans, ev_record, fd_ev_flags, log_ev_flags  # noqa: E402
+from track_record import log_my_projections, log_parlay, parlay_record, spread_leans, v1_leans, ev_record, fd_ev_flags, log_ev_flags  # noqa: E402
 from player_impact import build_player_impact, load_player_data, log_scenarios  # noqa: E402
 from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot, project_game  # noqa: E402
 

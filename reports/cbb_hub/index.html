@@ -52,9 +52,6 @@ tr.day td{background:var(--fg);color:var(--bg);font-family:var(--display);font-w
 .sub{color:var(--muted);font-size:11px;white-space:normal}
 .chip{display:inline-block;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding:0 6px;border-radius:3px;border:1px solid currentColor}
 .chip.over{color:var(--over)}.chip.under{color:var(--under)}.chip.flag{color:var(--warn)}.chip.demo{color:var(--accent)}.chip.ok{color:var(--good)}.chip.bad{color:var(--bad)}.chip.n{color:var(--muted)}
-td.hot-over{background:color-mix(in oklab,var(--over) 20%,transparent);font-weight:600}
-td.ev{background:color-mix(in oklab,var(--bad) 24%,transparent)}
-.evtag{color:var(--bad);font-weight:700;font-size:11px;white-space:nowrap}
 td.hot-under{background:color-mix(in oklab,var(--under) 22%,transparent);font-weight:600}
 .pr{color:var(--muted);font-size:11px}
 .miss{color:var(--muted)}
@@ -153,7 +150,7 @@ function tint(rank, n){ if (rank == null || !n) return ""; const p = (rank - 1) 
 
 /* ---------------------------------------------------------------- state */
 const S = { live: null, bundle: null, mode: "live", Q: {}, now: Date.now(),
-  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", gapOnly: false, v1Only: false, fdOnly: false, evOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread" },
+  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", v1Only: false, fdOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread" },
   alerts: null, ratings: {}, open: new Set(), storeNote: "" };
 const SRC_CHANGE_ONLY = new Set(["ESPN odds log", "Kalshi API"]);   // these logs record a line only when it changes
 const STALE_MIN = 30;
@@ -188,28 +185,6 @@ function firstQuote(gid, book, mkt){
 }
 const capNow = g => { const n = new Date(S.now).toISOString().slice(0, 19) + "Z"; return g.tip_utc && g.tip_utc < n ? g.tip_utc : n; };
 const latestQuote = (g, book, mkt) => quoteAt(g.gid, book, mkt, capNow(g));
-/* +EV on FanDuel: FanDuel's price against Pinnacle's no-vig price on the same line, before tip, with both
-   quotes seen within 15 minutes of each other. EV is per unit staked; flagged at 1% or more. */
-const dec = a => a == null ? null : a > 0 ? 1 + a / 100 : 1 + 100 / -a;
-const EV_MIN = 0.01, EV_GAP_MS = 15 * 60e3;
-function fdEV(g, mkt){
-  const f = latestQuote(g, "FanDuel", mkt), p = latestQuote(g, "Pinnacle", mkt);
-  if (!f || !p || f.p1 == null || f.p2 == null || p.p1 == null || p.p2 == null) return null;
-  if (mkt != "moneyline" && f.pt !== p.pt) return null;
-  if (g.tip_utc && Date.parse(g.tip_utc) <= S.now) return null;
-  if (Math.abs(Date.parse(f.seen) - Date.parse(p.seen)) > EV_GAP_MS) return null;
-  const a = 1 / dec(p.p1), b = 1 / dec(p.p2);
-  /* power method: raise both implied chances to the power that makes them total 1. Unlike a straight
-     rescale it does not overstate long shots, which would otherwise flag big underdogs by mistake. */
-  let lo = 1, hi = 3; for (let i = 0; i < 40; i++){ const k = (lo + hi) / 2; (a ** k + b ** k > 1) ? lo = k : hi = k; }
-  const fair = a ** lo;
-  const e1 = fair * dec(f.p1) - 1, e2 = (1 - fair) * dec(f.p2) - 1;
-  const names = mkt == "total" ? ["Over", "Under"] : [g.home, g.away];
-  const best = e1 >= e2 ? {ev: e1, side: names[0], price: f.p1, fair} : {ev: e2, side: names[1], price: f.p2, fair: 1 - fair};
-  return best.ev >= EV_MIN ? best : null;
-}
-const evTag = (e, pre = "") => e ? `<div class="evtag" title="FanDuel price against Pinnacle's no-vig price (${(e.fair * 100).toFixed(1)}% fair chance)">${pre}+EV ${(e.ev * 100).toFixed(1)}% · ${esc(e.side)} ${price(e.price)}</div>` : "";
-const anyEV = g => fdEV(g, "spread") || fdEV(g, "total") || fdEV(g, "moneyline");
 
 /* ---------------------------------------------------------------- storage (personal, private to you) */
 const store = { db: null, uid: null, ready: null };
@@ -324,9 +299,6 @@ function qTotal(q){ return q ? `${num(q.pt)}<div class="pr">${price(q.p1) || "·
 function qSpread(g, q){ return q ? `${spreadTxt(g, q.pt)}<div class="pr">${esc(g.home)} ${price(q.p1) || "·"} · ${esc(g.away)} ${price(q.p2) || "·"}</div>` : MISS; }
 function srcLine(q){ if (!q) return ""; return `${esc(q.src)}${q.opener ? " · opener" : ""} · ${tET(q.seen)} ET · ${age(S.now - Date.parse(q.seen))} old`; }
 function fdFor(g, mkt){ return S.prefs.basis == "first" ? firstQuote(g.gid, "FanDuel", mkt) : latestQuote(g, "FanDuel", mkt); }
-const gapOf = g => { const q = fdFor(g, "total"); return q && g.t_total != null ? g.t_total - q.pt : null; };
-/* a gap is a lean when it clears the cut for its side; the Under cut is raised while Torvik's totals run low (and the reverse) */
-const gapLean = gap => { const r = S.bundle.gap_rule || {over_cut: 1.5, under_cut: 1.5}; return gap == null ? 0 : gap >= r.over_cut ? 1 : gap <= -r.under_cut ? -1 : 0; };
 
 function viewDailyParlay(){
   if (S.bundle.meta.demo) return "";
@@ -354,7 +326,7 @@ function viewSlate(){
   let rows = b.slate.filter(g => g.date == P.day && (!P.conf || g.away_conf == P.conf || g.home_conf == P.conf));
   if (P.v1Only) rows = rows.filter(g => g.v1 && Math.abs(g.v1.signal) >= 1.5);
   if (P.fdOnly) rows = rows.filter(g => fdFor(g, "total"));
-  const key = {tip: g => g.tip_utc || "9", gap: g => -Math.abs(gapOf(g) ?? -1), v1: g => -Math.abs(g.v1 ? g.v1.signal : -1)}[P.sort == "gap" ? "tip" : P.sort];
+  const key = {tip: g => g.tip_utc || "9", v1: g => -Math.abs(g.v1 ? g.v1.signal : -1)}[P.sort == "gap" ? "tip" : P.sort];
   rows.sort((a, c) => (pinned(c) - pinned(a)) || (key(a) < key(c) ? -1 : key(a) > key(c) ? 1 : 0));
   const basisLbl = P.basis == "first" ? "first seen" : "latest";
   let h = `<section><div class="bar">
@@ -375,17 +347,16 @@ function viewSlate(){
     <th class="x gl">DK total</th><th class="x">MGM total</th><th class="x l gl">FD source · age</th></tr></thead><tbody>`;
   if (!rows.length) h += `<tr><td colspan="14" class="l note">No games match these filters.</td></tr>`;
   for (const g of rows){
-    const fdT = fdFor(g, "total"), fdS = fdFor(g, "spread"), gap = gapOf(g), dk = latestQuote(g, "DraftKings", "total"), mg = latestQuote(g, "BetMGM", "total"), k = gameKey(g);
-    const evS = null, evT = null, evM = null;   /* +EV flags are hidden on the hub */
+    const fdT = fdFor(g, "total"), fdS = fdFor(g, "spread"), dk = latestQuote(g, "DraftKings", "total"), mg = latestQuote(g, "BetMGM", "total"), k = gameKey(g);
     const sig = g.v1 ? g.v1.signal : null, flag = sig != null && Math.abs(sig) >= 1.5;
     h += `<tr class="game${pinned(g) ? " pin" : ""}" data-g="${esc(k)}" tabindex="0" aria-expanded="${S.open.has(k)}">
       <td class="l">${g.tip_utc ? tET(g.tip_utc) : '<span class="miss">TBD</span>'}</td>
-      <td class="l">${teamCell(g.away, g.away_rk)}${teamCell(g.home, g.home_rk, g.neutral ? ' <span class="chip n" title="Neutral site: the second team is not at home">N</span>' : "")}${evS || evT || evM ? '<span class="chip bad" title="FanDuel has a price better than Pinnacle’s no-vig price">FD +EV</span>' : ""}<div class="sub">${esc(g.venue || "Venue not in feed")}${g.city ? " · " + esc(g.city) : ""}</div></td>
+      <td class="l">${teamCell(g.away, g.away_rk)}${teamCell(g.home, g.home_rk, g.neutral ? ' <span class="chip n" title="Neutral site: the second team is not at home">N</span>' : "")}<div class="sub">${esc(g.venue || "Venue not in feed")}${g.city ? " · " + esc(g.city) : ""}</div></td>
       <td class="x gl">${g.mine ? `${num(g.mine.away, 0)}–${num(g.mine.home, 0)}` : MISS}</td>
       <td class="x">${g.mine ? or_(spreadTxt(g, g.mine.spread)) : MISS}</td><td>${g.mine ? num(g.mine.total) : MISS}</td>
       <td class="gl">${sig == null ? MISS : `${sgn(sig, 2)} ${flag ? `<span class="chip ${sig > 0 ? "over" : "under"}">${sig > 0 ? "Over" : "Under"}</span>` : ""}${g.v1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}`}</td>
       <td>${g.spread1 ? `${sgn(g.spread1.signal, 2)}${g.spread1.team ? ` <span class="chip n" title="Frozen spread v1 leans to this team against the spread">${esc(g.spread1.team)}</span>` : ""}${g.spread1.kind != "prospective" ? '<div class="pr">reconstructed</div>' : ""}` : MISS}</td>
-      <td class="x gl${evS || evM ? " ev" : ""}">${qSpread(g, fdS)}${evTag(evS)}${evTag(evM, "ML ")}</td><td class="gl${evT ? " ev" : ""}">${qTotal(fdT)}${evTag(evT)}</td>
+      <td class="x gl">${qSpread(g, fdS)}</td><td class="gl">${qTotal(fdT)}</td>
       <td class="gl">${qSpread(g, latestQuote(g, "Pinnacle", "spread"))}</td><td>${qTotal(latestQuote(g, "Pinnacle", "total"))}</td>
       <td class="x gl">${qTotal(dk)}</td><td class="x">${qTotal(mg)}</td><td class="x l gl sub">${fdT ? srcLine(fdT) : "No FanDuel quote logged"}</td></tr>`;
     if (S.open.has(k)) h += `<tr class="detail"><td colspan="14"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
@@ -502,14 +473,7 @@ function viewResults(){
     <p class="note">Break-even at −110 is 52.4%. ${sp.pending} lean${sp.pending == 1 ? " is" : "s are"} waiting on a final score. Leans with no FanDuel spread saved before tip are left out.</p>
     ${sp.bets.length ? `<div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Final</th><th>First spread</th><th></th><th>Last spread</th><th></th></tr></thead><tbody>
     ${sp.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip n">${esc(b.team)}</span> ${sgn(b.signal, 2)}</td><td>${b.final || "—"}</td>${sc(b.fd_first)}${sc(b.fd_last)}</tr>`).join("")}</tbody></table></div>` : `<p class="note">No spread lean has a FanDuel spread yet.</p>`}</section>`; })()}
-  ${(() => { const e = null; if (!e) return ""; const x = e.summary, c = e.close;
-    const what = b => b.market == "total" ? `${esc(b.side)} ${num(b.line)}` : b.market == "spread" ? `${esc(b.side)} ${sgn(b.line)}` : `${esc(b.side)} moneyline`;
-    return `<section><h2>FanDuel +EV flags</h2>
-    <p class="note">Every time FanDuel’s price beat Pinnacle’s no-vig price by ${num(e.min_ev_pct)}% or more in the saved quotes (collected every 2 minutes), on the same line and before tip. Each game, market and side is logged once, at the first price flagged, with the time both prices were first live together. One unit per flag at that FanDuel price.</p>
-    <p><b>${x.bets ? `${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}` : "0–0"}</b> · ${u(x.units)}${x.roi_pct != null ? ` · return ${sgn(x.roi_pct)}%` : ""}${x.bets ? ` · expected ${sgn(e.expected_units, 2)}u if Pinnacle’s prices were exactly fair` : ""}${e.pending ? ` · ${e.pending} pending` : ""}</p>
-    <p class="note">${c.n ? `Against Pinnacle’s last price before tip on the same line, the flagged FanDuel price was still worth ${sgn(c.mean_ev_pct, 2)}% on average, and still positive ${c.still_positive_pct}% of the time (${c.n} flags). That closing figure is the better early test: results are noisy, and edges this small take hundreds of flags to show up in wins and losses.` : "Closing value appears once flagged games have been played."} A flag can be gone within minutes, so this measures what was on offer, not what could always be bet.</p>
-    ${e.bets.length ? `<div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Flag</th><th>FanDuel price</th><th>EV when flagged</th><th title="Value of the same FanDuel price against Pinnacle's last no-vig price before tip">EV at close</th><th>Final</th><th>Result</th><th>Units</th></tr></thead><tbody>
-    ${e.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}<div class="sub">${tET(b.logged_utc)} ET</div></td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l">${what(b)}</td><td>${price(b.price)}</td><td>${sgn(b.ev_pct)}%</td><td>${b.close_ev_pct != null ? sgn(b.close_ev_pct) + "%" : b.close_line != null ? `line moved to ${b.market == "total" ? num(b.close_line) : sgn(b.close_line)}` : "—"}</td><td>${b.final || "—"}</td><td>${chip(b.fanduel ? b.fanduel.result : null)}</td><td>${b.fanduel ? u(b.fanduel.units) : "—"}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">No flag has been logged yet.</p>`}</section>`; })()}
+
   <section><h2>Frozen v1 leans against the market</h2>
     <p class="note">Leans logged before the game with a signal of ${num(v.threshold)} points or more: Over when positive, Under when negative. One unit per lean at the actual price. This is the frozen rule and is never tuned on these results.</p>
     <div class="scroll"><table><thead><tr><th class="l">Graded against</th><th>Leans</th><th>Record</th><th>Win rate</th><th>Units</th><th>Return</th></tr></thead><tbody>
@@ -517,13 +481,6 @@ function viewResults(){
     <p class="note">Break-even at −110 is 52.4%. ${v.clv.n ? `Closing-line value from the DraftKings open: ${sgn(v.clv.mean, 2)} points on average; the line moved toward the lean ${v.clv.toward_pct}% of the time.` : ""} FanDuel grading starts on the first day FanDuel quotes were saved, so it has fewer leans.</p>
     <div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Final</th><th>DK open</th><th></th><th>DK close</th><th></th><th>FanDuel</th><th></th><th title="Points the DraftKings line moved toward the lean between open and close">Line move</th></tr></thead><tbody>
     ${v.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip ${b.side == "Over" ? "over" : "under"}">${b.side}</span> ${sgn(b.signal, 2)}</td><td>${b.final_total}</td>${cell(b.dk_open)}${cell(b.dk_close)}${cell(b.fanduel)}<td>${b.clv == null ? "—" : sgn(b.clv)}</td></tr>`).join("")}</tbody></table></div></section>`;
-  const gp = t.gap;
-  if (false && gp){ const x = gp.summary;
-    h += `<section><h2>Torvik total against FanDuel</h2>
-    <p class="note">Each game is logged once, the first time the hub has both a Torvik total and a fresh FanDuel total before tip. A lean is Over when Torvik is at least ${num((S.bundle.gap_rule || {}).over_cut ?? gp.threshold)} points above FanDuel, Under when at least ${num((S.bundle.gap_rule || {}).under_cut ?? gp.threshold)} below. ${S.bundle.gap_rule && S.bundle.gap_rule.torvik_bias ? `Games this season have finished ${sgn(S.bundle.gap_rule.torvik_bias)} points against Torvik’s total on average, so the cut on that side is raised by that much; it is recalculated each day from earlier games only and fixed for a game when it is logged.` : ""} Graded at the FanDuel line and price that were logged. These are the gaps shaded on the Slate.</p>
-    <p><b>${x.bets ? `${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}` : "No settled leans yet"}</b>${x.bets ? ` · win rate ${pct(x.win_pct)} · ${u(x.units)} · return ${sgn(x.roi_pct)}%` : ""} · ${gp.pending} pending · ${gp.games_logged} games logged${gp.clv.n ? ` · FanDuel line moved ${sgn(gp.clv.mean, 2)} points toward the lean on average (${gp.clv.toward_pct}% of the time)` : ""}</p>
-    ${gp.bets.length ? `<div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Torvik</th><th>FanDuel</th><th></th><th>Final</th><th title="Last FanDuel total seen before tip">FanDuel pre-tip</th><th title="Points the FanDuel line moved toward the lean after it was logged">Line move</th></tr></thead><tbody>
-    ${gp.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip ${b.side == "Over" ? "over" : "under"}">${b.side}</span> ${sgn(b.gap)}</td><td>${num(b.torvik_total)}</td>${cell(b.fanduel)}<td>${b.final_total}</td><td>${b.close_line == null ? "—" : num(b.close_line)}</td><td>${b.clv == null ? "—" : sgn(b.clv)}</td></tr>`).join("")}</tbody></table></div>` : ""}</section>`; }
   $("#view").innerHTML = h + `<p class="note">Track record built ${dtET(t.built_utc)}.</p>`;
 }
 
