@@ -1,6 +1,6 @@
 # Frozen v1 forward test, season 2026-27
 
-Generated 2026-12-16 10:24 UTC. Log rows: 6112; prospective 5338, reconstruction 774.
+Generated 2026-12-16 21:24 UTC. Log rows: 6112; prospective 5338, reconstruction 774.
 
 ## Prospective predictions
 
