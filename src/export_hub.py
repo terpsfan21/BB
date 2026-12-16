@@ -462,14 +462,8 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
     try:
         parlay_log = Path(ROOT) / "data/raw/parlay/daily_parlay_log.csv"
         log_parlay(parlay_log, bundle["daily_parlay"], now)
-        gap_log = Path(ROOT) / "data/raw/leans/torvik_fanduel_gap.csv"
-        played = sk[(sk.played == 1) & (sk.gtype != 99)]
-        bias = torvik_bias(zip(played.date, pd.to_numeric(played.away_proj, errors="coerce") + pd.to_numeric(played.home_proj, errors="coerce"),
-                               pd.to_numeric(played.away_pts, errors="coerce") + pd.to_numeric(played.home_pts, errors="coerce")), d0)
-        over_cut, under_cut = gap_cuts(bias)
-        bundle["gap_rule"] = {"torvik_bias": bias, "over_cut": over_cut, "under_cut": under_cut, "games_before": d0}
-        print(f"gap leans: Torvik bias {bias:+.1f}, cuts over {over_cut} / under {under_cut}; "
-              f"{log_gap_leans(gap_log, slate, qruns, now, bias)} games newly logged")
+        # Torvik-FanDuel gap leans were retired on 2026-12-16 (no sign of an edge): nothing new is logged or graded.
+        # The existing log, data/raw/leans/torvik_fanduel_gap.csv, is kept as it is.
         scores = {r["gid"]: (r["away"], r["home"], r["away_pts"], r["home_pts"]) for r in res}
         finals = {r["gid"]: r["away_pts"] + r["home_pts"] for r in res}
         ev_log = os.path.join(ROOT, "data", "raw", "leans", "fd_ev_flags.csv")
@@ -478,7 +472,6 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
         every = pd.read_csv(f"{FWD}/predictions.csv", dtype=str).to_dict("records")
         bundle["track_record"] = {"built_utc": now,
                                   "v1": v1_leans(every, post.to_dict("index"), finals, qruns),
-                                  "gap": gap_record(gap_log, finals, qruns),
                                   "ev": ev_record(ev_log, {r["gid"]: (r["away_pts"], r["home_pts"]) for r in res}, qruns),
                                   "spread": spread_leans(sp_all.to_dict("records"),
                                                          {r["gid"]: (r["away_pts"], r["home_pts"]) for r in res}, qruns),
