@@ -92,9 +92,12 @@ def main():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     sent = set(json.loads(STATE.read_text()) if STATE.exists() else [])
     lines, keys = [], []
-    for found, marks in (ev_alerts(_rows(EV_LOG), sent, now), parlay_alerts(_rows(PARLAY_LOG), sent, now)):
-        lines += found
-        keys += marks
+    # FanDuel +EV alerts were switched off on 2026-12-16 at the owner's request.  Flags are still marked as seen,
+    # so turning the alerts back on later will not send a backlog.
+    keys += ev_alerts(_rows(EV_LOG), sent, now)[1]
+    found, marks = parlay_alerts(_rows(PARLAY_LOG), sent, now)
+    lines += found
+    keys += marks
     for line in lines:
         print("ALERT: " + line)
     if not lines:
