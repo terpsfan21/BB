@@ -47,7 +47,8 @@ from ingest_4codds import norm, pair       # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
 from player_availability import attach_team_reports, read_snapshot  # noqa: E402
-from track_record import log_my_projections, log_parlay, parlay_record, spread_leans, v1_leans, ev_record, fd_ev_flags, log_ev_flags  # noqa: E402
+from track_record import log_my_projections, log_parlay, parlay_record, v1_leans, ev_record, fd_ev_flags, log_ev_flags  # noqa: E402
+import spread_forward  # noqa: E402
 from player_impact import build_player_impact, load_player_data, log_scenarios  # noqa: E402
 from team_ratings import GAME_COLUMNS, HISTORY, make_snapshot, project_game  # noqa: E402
 
@@ -248,7 +249,8 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
     inputs = load_prediction_inputs()
     sp_path = f"{FWD}/spread_predictions.csv"
     sp_all = pd.read_csv(sp_path, dtype=str) if os.path.exists(sp_path) else pd.DataFrame(columns=["muid", "run_ts_utc"])
-    sp_last = sp_all.sort_values("run_ts_utc").drop_duplicates("muid", keep="last").set_index("muid")
+    # one shared rule decides which logged spread prediction counts, for the slate and for the record
+    sp_games, sp_quarantined = spread_forward.select(sp_all.to_dict("records"), now, saved)
 
     # ---- slate: Torvik's schedule for today and the next few days, with the logged v1 signal
     d0, d1 = str(today), str(today + dt.timedelta(days=days))
@@ -285,11 +287,8 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
             key = (pr.model, pr.season, r.muid, pr.run_ts_utc, pr.kind)
             if key in inputs:
                 g["v1"]["standardized_inputs"] = inputs[key]
-        if r.muid in sp_last.index:
-            sr = sp_last.loc[r.muid]
-            side = sr.side if isinstance(sr.side, str) else ""
-            g["spread1"] = {"signal": nn(float(sr.signal), 2), "kind": sr.kind, "logged_utc": sr.run_ts_utc,
-                            "team": r.home if side == "team2" else r.away if side == "team1" else None}
+        if r.muid in sp_games:
+            g["spread1"] = spread_forward.slate_view(sp_games[r.muid], r.away, r.home)
         slate.append(g)
 
     # ---- next game for each team
@@ -470,11 +469,18 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
         flags = fd_ev_flags(slate, qruns, now)
         print(f"FanDuel +EV flags: {len(flags)} found in saved quotes for slate games, {log_ev_flags(ev_log, flags)} newly logged")
         every = pd.read_csv(f"{FWD}/predictions.csv", dtype=str).to_dict("records")
+        # frozen spread v1: a permanent private ledger, fed from the whole quote archive (not the page's rolling window)
+        spread_ledger = os.path.join(ROOT, "data", "raw", "leans", "spread_v1_ledger.csv")
+        fd_spreads = spread_forward.fanduel_polls(PL_DIR, [(x.muid, x.date, x.away, x.home) for x in sk[sk.date >= "2026-12-01"].itertuples()])
+        ledger, ledger_notes = spread_forward.update_ledger(spread_ledger, sp_games, fd_spreads,
+                                                            {x["gid"]: (x["away_pts"], x["home_pts"]) for x in res}, now)
+        spread_record = spread_forward.hub_view(ledger, sp_games, sp_quarantined)
+        print(f"spread v1 ledger: {len(ledger)} rows, {sum(1 for x in ledger.values() if x.get('settled_utc'))} settled, "
+              f"{len(sp_quarantined)} quarantined prediction rows" + "".join("\n  " + n for n in ledger_notes))
         bundle["track_record"] = {"built_utc": now,
                                   "v1": v1_leans(every, post.to_dict("index"), finals, qruns),
                                   "ev": ev_record(ev_log, {r["gid"]: (r["away_pts"], r["home_pts"]) for r in res}, qruns),
-                                  "spread": spread_leans(sp_all.to_dict("records"),
-                                                         {r["gid"]: (r["away_pts"], r["home_pts"]) for r in res}, qruns),
+                                  "spread": spread_record,
                                   "parlay": parlay_record(parlay_log, scores)}
     except Exception as error:
         print(f"track record skipped ({type(error).__name__}: {str(error)[:100]})")
