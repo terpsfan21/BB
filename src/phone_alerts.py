@@ -95,9 +95,8 @@ def main():
     # FanDuel +EV alerts were switched off on 2026-12-16 at the owner's request.  Flags are still marked as seen,
     # so turning the alerts back on later will not send a backlog.
     keys += ev_alerts(_rows(EV_LOG), sent, now)[1]
-    found, marks = parlay_alerts(_rows(PARLAY_LOG), sent, now)
-    lines += found
-    keys += marks
+    # Daily parlay alerts were switched off the same day, also at the owner's request, and are marked as seen too.
+    keys += parlay_alerts(_rows(PARLAY_LOG), sent, now)[1]
     for line in lines:
         print("ALERT: " + line)
     if not lines:
