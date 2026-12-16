@@ -354,7 +354,6 @@ function viewSlate(){
   let rows = b.slate.filter(g => g.date == P.day && (!P.conf || g.away_conf == P.conf || g.home_conf == P.conf));
   if (P.v1Only) rows = rows.filter(g => g.v1 && Math.abs(g.v1.signal) >= 1.5);
   if (P.fdOnly) rows = rows.filter(g => fdFor(g, "total"));
-  if (P.evOnly) rows = rows.filter(anyEV);
   const key = {tip: g => g.tip_utc || "9", gap: g => -Math.abs(gapOf(g) ?? -1), v1: g => -Math.abs(g.v1 ? g.v1.signal : -1)}[P.sort == "gap" ? "tip" : P.sort];
   rows.sort((a, c) => (pinned(c) - pinned(a)) || (key(a) < key(c) ? -1 : key(a) > key(c) ? 1 : 0));
   const basisLbl = P.basis == "first" ? "first seen" : "latest";
@@ -365,7 +364,6 @@ function viewSlate(){
     <span class="seg" role="group" aria-label="FanDuel line to compare"><button id="b-first" data-basis="first" aria-pressed="${P.basis == "first"}">FanDuel first seen</button><button id="b-latest" data-basis="latest" aria-pressed="${P.basis == "latest"}">FanDuel latest</button></span>
     <button id="t-v1" data-tog="v1Only" aria-pressed="${P.v1Only}">v1 signal 1.5+</button>
     <button id="t-fd" data-tog="fdOnly" aria-pressed="${P.fdOnly}">Has FanDuel total</button>
-    <button id="t-ev" data-tog="evOnly" aria-pressed="${P.evOnly}">FanDuel +EV</button>
     <label>Pinned <input type="text" id="f-pins" size="14" value="${esc(P.pins.join(", "))}" title="Teams kept at the top, separated by commas"></label>
   </div>
   <div class="scroll"><table><thead><tr>
@@ -378,7 +376,7 @@ function viewSlate(){
   if (!rows.length) h += `<tr><td colspan="14" class="l note">No games match these filters.</td></tr>`;
   for (const g of rows){
     const fdT = fdFor(g, "total"), fdS = fdFor(g, "spread"), gap = gapOf(g), dk = latestQuote(g, "DraftKings", "total"), mg = latestQuote(g, "BetMGM", "total"), k = gameKey(g);
-    const evS = fdEV(g, "spread"), evT = fdEV(g, "total"), evM = fdEV(g, "moneyline");
+    const evS = null, evT = null, evM = null;   /* +EV flags are hidden on the hub */
     const sig = g.v1 ? g.v1.signal : null, flag = sig != null && Math.abs(sig) >= 1.5;
     h += `<tr class="game${pinned(g) ? " pin" : ""}" data-g="${esc(k)}" tabindex="0" aria-expanded="${S.open.has(k)}">
       <td class="l">${g.tip_utc ? tET(g.tip_utc) : '<span class="miss">TBD</span>'}</td>
@@ -393,7 +391,7 @@ function viewSlate(){
     if (S.open.has(k)) h += `<tr class="detail"><td colspan="14"><div class="dwrap">${slateDetail(g)}</div></td></tr>`;
   }
   h += `</tbody></table></div>
-  <p class="note">Tap a game for every book and a link to its matchup. Pinnacle is the sharp book, shown as its latest spread and total from PropLine. A FanDuel cell turns red when FanDuel’s price beats Pinnacle’s price with the vig removed (power method) by 1% or more, on the same line, before tip, with both quotes seen within 15 minutes of each other; ML marks a moneyline. The number is expected profit per unit if Pinnacle’s price is fair. Prices here are as of the last hub refresh, so check the live FanDuel price before acting. Every flag is logged and graded on the Results tab. Torvik's score, spread and total are on each game's detail and matchup page. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
+  <p class="note">Tap a game for every book and a link to its matchup. Pinnacle is the sharp book, shown as its latest spread and total from PropLine. Torvik's score, spread and total are on each game's detail and matchup page. My score, spread and total come from my independent team ratings, which use only completed game results; they are a second opinion for reference, have been less accurate than Torvik and the closing line, and drive no lean. The v1 signal is the frozen market-error signal for totals and is the only tested number here; it flags Over at +1.5 and Under at −1.5. The spread signal is the frozen spread model (spread v1, frozen December 9, 2026): positive leans to the home team against the spread, negative to the visitor, and it names a team at 1 point or more. It beat the closing spread in backtests but has no before-tip record yet, so treat it as tracked, not proven.</p>
   ${sourcesLine(["Torvik schedule and projections", "PropLine odds (last pull)", "ESPN odds log (DraftKings, last pull)", "Frozen v1 signal (last run)", "Frozen spread v1 signal (last run)"])}</section>`;
   $("#view").innerHTML = `<div id="daily-parlay">${viewDailyParlay()}</div>` + h; $("#f-sort").value = P.sort == "gap" ? "tip" : P.sort;
 }
@@ -504,7 +502,7 @@ function viewResults(){
     <p class="note">Break-even at −110 is 52.4%. ${sp.pending} lean${sp.pending == 1 ? " is" : "s are"} waiting on a final score. Leans with no FanDuel spread saved before tip are left out.</p>
     ${sp.bets.length ? `<div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Final</th><th>First spread</th><th></th><th>Last spread</th><th></th></tr></thead><tbody>
     ${sp.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip n">${esc(b.team)}</span> ${sgn(b.signal, 2)}</td><td>${b.final || "—"}</td>${sc(b.fd_first)}${sc(b.fd_last)}</tr>`).join("")}</tbody></table></div>` : `<p class="note">No spread lean has a FanDuel spread yet.</p>`}</section>`; })()}
-  ${(() => { const e = t.ev; if (!e) return ""; const x = e.summary, c = e.close;
+  ${(() => { const e = null; if (!e) return ""; const x = e.summary, c = e.close;
     const what = b => b.market == "total" ? `${esc(b.side)} ${num(b.line)}` : b.market == "spread" ? `${esc(b.side)} ${sgn(b.line)}` : `${esc(b.side)} moneyline`;
     return `<section><h2>FanDuel +EV flags</h2>
     <p class="note">Every time FanDuel’s price beat Pinnacle’s no-vig price by ${num(e.min_ev_pct)}% or more in the saved quotes (collected every 2 minutes), on the same line and before tip. Each game, market and side is logged once, at the first price flagged, with the time both prices were first live together. One unit per flag at that FanDuel price.</p>
