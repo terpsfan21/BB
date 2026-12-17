@@ -377,3 +377,5 @@ obs_ts_utc,source,events_checked,pre_tip_lines,note
 2026-12-17T16:48:48Z,kalshi,16,14,matched_to_games=12
 2026-12-17T17:48:13Z,espn,348,14,
 2026-12-17T17:48:13Z,kalshi,18,14,matched_to_games=12
+2026-12-17T18:48:14Z,espn,348,15,
+2026-12-17T18:48:14Z,kalshi,19,15,matched_to_games=12
