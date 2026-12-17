@@ -1,20 +1,20 @@
 # Frozen v1 forward test, season 2026-27
 
-Generated 2026-12-17 10:25 UTC. Log rows: 6318; prospective 5544, reconstruction 774.
+Generated 2026-12-17 22:49 UTC. Log rows: 6318; prospective 5544, reconstruction 774.
 
 ## Prospective predictions
 
-Settled games: 1156; with a DraftKings close: 1155; flagged bets (|signal| >= 1.5): 217; overtime games: 70.
+Settled games: 1155; with a DraftKings close: 1154; flagged bets (|signal| >= 1.5): 216; overtime games: 70.
 
 | line                                |   threshold |   bets |   win% | 95% CI    |   ROI% at actual price | ROI 95% CI    |
 |:------------------------------------|------------:|-------:|-------:|:----------|-----------------------:|:--------------|
-| DK open                             |         1.5 |    217 |   53.5 | 46.8-60.0 |                    1.9 | -10.8 to 14.6 |
-| DK close                            |         1.5 |    217 |   50.7 | 44.1-57.3 |                   -3.4 | -16.1 to 9.3  |
-| first DK line seen after prediction |         1.5 |    214 |   52.8 | 46.1-59.4 |                    0.9 | -11.9 to 13.7 |
+| DK open                             |         1.5 |    216 |   53.7 | 47.0-60.2 |                    2.4 | -10.4 to 15.1 |
+| DK close                            |         1.5 |    216 |   50.9 | 44.3-57.5 |                   -3   | -15.7 to 9.8  |
+| first DK line seen after prediction |         1.5 |    213 |   53.1 | 46.4-59.6 |                    1.4 | -11.4 to 14.2 |
 
 Closing-line value on flagged bets taken at the DK open: mean +1.15 pts; line moved toward the bet 61%, against 26%, unchanged 13%.
 
-All lined games: MAE of the close 13.05; MAE of close + signal 13.10; corr(signal, actual - close) -0.013; corr(signal, close - open) +0.238; calibration slope of (actual - close) on signal -0.20 (1.0 = signal sized correctly).
+All lined games: MAE of the close 13.06; MAE of close + signal 13.11; corr(signal, actual - close) -0.013; corr(signal, close - open) +0.238; calibration slope of (actual - close) on signal -0.19 (1.0 = signal sized correctly).
 
 ## Reconstruction predictions
 
