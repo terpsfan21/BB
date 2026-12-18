@@ -1,10 +1,10 @@
 # Frozen v1 forward test, season 2026-27
 
-Generated 2026-12-18 10:25 UTC. Log rows: 6585; prospective 5811, reconstruction 774.
+Generated 2026-12-18 21:25 UTC. Log rows: 6585; prospective 5811, reconstruction 774.
 
 ## Prospective predictions
 
-Settled games: 1168; with a DraftKings close: 1167; flagged bets (|signal| >= 1.5): 220; overtime games: 72.
+Settled games: 1170; with a DraftKings close: 1169; flagged bets (|signal| >= 1.5): 220; overtime games: 72.
 
 | line                                |   threshold |   bets |   win% | 95% CI    |   ROI% at actual price | ROI 95% CI    |
 |:------------------------------------|------------:|-------:|-------:|:----------|-----------------------:|:--------------|
@@ -14,7 +14,7 @@ Settled games: 1168; with a DraftKings close: 1167; flagged bets (|signal| >= 1.
 
 Closing-line value on flagged bets taken at the DK open: mean +1.14 pts; line moved toward the bet 60%, against 26%, unchanged 13%.
 
-All lined games: MAE of the close 13.04; MAE of close + signal 13.09; corr(signal, actual - close) -0.014; corr(signal, close - open) +0.236; calibration slope of (actual - close) on signal -0.21 (1.0 = signal sized correctly).
+All lined games: MAE of the close 13.05; MAE of close + signal 13.10; corr(signal, actual - close) -0.014; corr(signal, close - open) +0.236; calibration slope of (actual - close) on signal -0.21 (1.0 = signal sized correctly).
 
 ## Reconstruction predictions
 
