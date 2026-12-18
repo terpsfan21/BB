@@ -1093,3 +1093,6 @@ obs_ts_utc,muid,espn_id,game_date,team1_away,team2_home,tip_utc,signal,direction
 2026-12-18T09:47:31Z,Georgia St.Pittsburgh12-18,401909714,2026-12-18,Georgia St.,Pittsburgh,2026-12-19T00:00:00Z,-1.536,UNDER,2026-12-17T10:24:03Z,Draft Kings,espn,148.5,-111.0,2,148.0,147.5
 2026-12-18T09:47:31Z,Fairleigh DickinsonLoyola MD12-18,401919765,2026-12-18,Fairleigh Dickinson,Loyola MD,2026-12-19T00:00:00Z,2.588,OVER,2026-12-17T10:24:03Z,Draft Kings,espn,138.5,-109.0,1,138.5,138.5
 2026-12-18T09:47:31Z,FloridaGrand Canyon12-18,401911353,2026-12-18,Florida,Grand Canyon,2026-12-18T23:00:00Z,-2.022,UNDER,2026-12-17T10:24:03Z,Kalshi,kalshi,149.5,-100.0,2,149.5,149.5
+2026-12-18T10:24:28Z,Georgia St.Pittsburgh12-18,401909714,2026-12-18,Georgia St.,Pittsburgh,2026-12-19T00:00:00Z,-1.539,UNDER,2026-12-18T10:24:18Z,DraftKings,espn,148.5,-111.0,2,148.0,147.5
+2026-12-18T10:24:28Z,Fairleigh DickinsonLoyola MD12-18,401919765,2026-12-18,Fairleigh Dickinson,Loyola MD,2026-12-19T00:00:00Z,2.597,OVER,2026-12-18T10:24:18Z,DraftKings,espn,138.5,-109.0,1,138.5,138.5
+2026-12-18T10:24:28Z,SIU EdwardsvilleValparaiso12-18,401926150,2026-12-18,SIU Edwardsville,Valparaiso,2026-12-19T00:00:00Z,-1.848,UNDER,2026-12-18T10:24:18Z,Kalshi,kalshi,138.5,-100.0,2,138.5,138.5
