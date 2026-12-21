@@ -1,0 +1,7080 @@
+{
+ "clv": {
+  "live": {
+   "spread_v1": {
+    "gameday": {
+     "BetMGM": {
+      "actual_roi_pct": 8.052647,
+      "bets": 81,
+      "better_pct": 44.444444,
+      "close_no_vig_pct": 50.042787,
+      "coverage_pct": 96.428571,
+      "ev_hi": -1.073773,
+      "ev_lo": -5.329954,
+      "ev_vs_close_pct": -2.852783,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.0,
+      "point_clv": 0.308642,
+      "point_clv_hi": 0.529426,
+      "point_clv_lo": 0.01265,
+      "positive_ev_pct": 35.802469,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 24.691358
+     },
+     "Consensus": {
+      "actual_roi_pct": 8.790614,
+      "bets": 84,
+      "better_pct": 47.619048,
+      "close_no_vig_pct": 49.946607,
+      "coverage_pct": 100.0,
+      "ev_hi": -1.318299,
+      "ev_lo": -5.457518,
+      "ev_vs_close_pct": -3.003506,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.0,
+      "point_clv": 0.303571,
+      "point_clv_hi": 0.52198,
+      "point_clv_lo": -0.025009,
+      "positive_ev_pct": 35.714286,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 23.809524
+     },
+     "DraftKings": {
+      "actual_roi_pct": 8.790614,
+      "bets": 84,
+      "better_pct": 48.809524,
+      "close_no_vig_pct": 49.78971,
+      "coverage_pct": 100.0,
+      "ev_hi": -1.55309,
+      "ev_lo": -5.533149,
+      "ev_vs_close_pct": -3.176605,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.0,
+      "point_clv": 0.309524,
+      "point_clv_hi": 0.527473,
+      "point_clv_lo": -0.030303,
+      "positive_ev_pct": 34.52381,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 27.380952
+     },
+     "FanDuel": {
+      "actual_roi_pct": 8.790614,
+      "bets": 84,
+      "better_pct": 39.285714,
+      "close_no_vig_pct": 49.943436,
+      "coverage_pct": 100.0,
+      "ev_hi": -1.850367,
+      "ev_lo": -5.839577,
+      "ev_vs_close_pct": -3.455729,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.0,
+      "point_clv": 0.238095,
+      "point_clv_hi": 0.47,
+      "point_clv_lo": -0.125,
+      "positive_ev_pct": 27.380952,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 21.428571
+     },
+     "Pinnacle": {
+      "actual_roi_pct": 8.790614,
+      "bets": 84,
+      "better_pct": 46.428571,
+      "close_no_vig_pct": 50.698596,
+      "coverage_pct": 100.0,
+      "ev_hi": -0.945468,
+      "ev_lo": -5.241156,
+      "ev_vs_close_pct": -2.715292,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.0,
+      "point_clv": 0.119048,
+      "point_clv_hi": 0.432927,
+      "point_clv_lo": -0.21297,
+      "positive_ev_pct": 38.095238,
+      "stale_close_30min_pct": 1.190476,
+      "worse_pct": 32.142857
+     }
+    },
+    "original": {
+     "BetMGM": {
+      "actual_roi_pct": 12.137642,
+      "bets": 102,
+      "better_pct": 47.058824,
+      "close_no_vig_pct": 50.155182,
+      "coverage_pct": 97.142857,
+      "ev_hi": 1.634411,
+      "ev_lo": -3.188801,
+      "ev_vs_close_pct": -0.680297,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.0,
+      "point_clv": 0.588235,
+      "point_clv_hi": 0.931634,
+      "point_clv_lo": 0.222199,
+      "positive_ev_pct": 41.176471,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 24.509804
+     },
+     "Consensus": {
+      "actual_roi_pct": 12.705885,
+      "bets": 105,
+      "better_pct": 52.380952,
+      "close_no_vig_pct": 50.040282,
+      "coverage_pct": 100.0,
+      "ev_hi": 1.54231,
+      "ev_lo": -3.208555,
+      "ev_vs_close_pct": -0.71306,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.25,
+      "point_clv": 0.597619,
+      "point_clv_hi": 0.958696,
+      "point_clv_lo": 0.201601,
+      "positive_ev_pct": 41.904762,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 23.809524
+     },
+     "DraftKings": {
+      "actual_roi_pct": 12.705885,
+      "bets": 105,
+      "better_pct": 46.666667,
+      "close_no_vig_pct": 49.887601,
+      "coverage_pct": 100.0,
+      "ev_hi": 1.273262,
+      "ev_lo": -3.430641,
+      "ev_vs_close_pct": -0.951169,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.0,
+      "point_clv": 0.6,
+      "point_clv_hi": 0.950495,
+      "point_clv_lo": 0.211111,
+      "positive_ev_pct": 39.047619,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 23.809524
+     },
+     "FanDuel": {
+      "actual_roi_pct": 12.705885,
+      "bets": 105,
+      "better_pct": 46.666667,
+      "close_no_vig_pct": 50.097591,
+      "coverage_pct": 100.0,
+      "ev_hi": 1.127437,
+      "ev_lo": -3.581067,
+      "ev_vs_close_pct": -1.079379,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.0,
+      "point_clv": 0.533333,
+      "point_clv_hi": 0.940303,
+      "point_clv_lo": 0.082349,
+      "positive_ev_pct": 38.095238,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 24.761905
+     },
+     "Pinnacle": {
+      "actual_roi_pct": 12.705885,
+      "bets": 105,
+      "better_pct": 58.095238,
+      "close_no_vig_pct": 50.324732,
+      "coverage_pct": 100.0,
+      "ev_hi": 1.719011,
+      "ev_lo": -3.083582,
+      "ev_vs_close_pct": -0.556764,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.5,
+      "point_clv": 0.52381,
+      "point_clv_hi": 0.866667,
+      "point_clv_lo": 0.169781,
+      "positive_ev_pct": 41.904762,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 29.52381
+     }
+    }
+   },
+   "totals_v1": {
+    "gameday": {
+     "BetMGM": {
+      "actual_roi_pct": 3.326163,
+      "bets": 48,
+      "better_pct": 52.083333,
+      "close_no_vig_pct": 50.152518,
+      "coverage_pct": 22.325581,
+      "ev_hi": -0.437039,
+      "ev_lo": -3.509734,
+      "ev_vs_close_pct": -1.77376,
+      "median_minutes_before_tip": 1.991667,
+      "median_point_clv": 1.0,
+      "point_clv": 0.5625,
+      "point_clv_hi": 0.911765,
+      "point_clv_lo": 0.285714,
+      "positive_ev_pct": 43.75,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 25.0
+     },
+     "Consensus": {
+      "actual_roi_pct": -4.634335,
+      "bets": 54,
+      "better_pct": 61.111111,
+      "close_no_vig_pct": 49.982958,
+      "coverage_pct": 25.116279,
+      "ev_hi": -0.258449,
+      "ev_lo": -1.954247,
+      "ev_vs_close_pct": -1.091954,
+      "median_minutes_before_tip": 1.983333,
+      "median_point_clv": 1.0,
+      "point_clv": 0.777778,
+      "point_clv_hi": 1.060815,
+      "point_clv_lo": 0.569439,
+      "positive_ev_pct": 46.296296,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 22.222222
+     },
+     "DraftKings": {
+      "actual_roi_pct": -4.634335,
+      "bets": 54,
+      "better_pct": 62.962963,
+      "close_no_vig_pct": 49.885217,
+      "coverage_pct": 25.116279,
+      "ev_hi": -0.116505,
+      "ev_lo": -1.603112,
+      "ev_vs_close_pct": -0.807161,
+      "median_minutes_before_tip": 1.983333,
+      "median_point_clv": 1.0,
+      "point_clv": 0.888889,
+      "point_clv_hi": 1.135135,
+      "point_clv_lo": 0.714286,
+      "positive_ev_pct": 48.148148,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 16.666667
+     },
+     "DraftKings close (ESPN record)": {
+      "actual_roi_pct": -3.089173,
+      "bets": 205,
+      "better_pct": 44.878049,
+      "close_no_vig_pct": 49.978459,
+      "coverage_pct": 95.348837,
+      "ev_hi": -0.862571,
+      "ev_lo": -2.850934,
+      "ev_vs_close_pct": -1.950544,
+      "median_minutes_before_tip": null,
+      "median_point_clv": 0.0,
+      "point_clv": 0.565854,
+      "point_clv_hi": 0.833333,
+      "point_clv_lo": 0.345176,
+      "positive_ev_pct": 31.707317,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 20.0
+     },
+     "FanDuel": {
+      "actual_roi_pct": -4.634335,
+      "bets": 54,
+      "better_pct": 53.703704,
+      "close_no_vig_pct": 49.924135,
+      "coverage_pct": 25.116279,
+      "ev_hi": -0.833252,
+      "ev_lo": -2.591879,
+      "ev_vs_close_pct": -1.664187,
+      "median_minutes_before_tip": 1.983333,
+      "median_point_clv": 1.0,
+      "point_clv": 0.685185,
+      "point_clv_hi": 0.935501,
+      "point_clv_lo": 0.491803,
+      "positive_ev_pct": 38.888889,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 22.222222
+     },
+     "Pinnacle": {
+      "actual_roi_pct": -6.421589,
+      "bets": 53,
+      "better_pct": 60.377358,
+      "close_no_vig_pct": 50.159164,
+      "coverage_pct": 24.651163,
+      "ev_hi": 0.217991,
+      "ev_lo": -1.91394,
+      "ev_vs_close_pct": -0.810002,
+      "median_minutes_before_tip": 1.983333,
+      "median_point_clv": 0.5,
+      "point_clv": 0.764151,
+      "point_clv_hi": 1.127914,
+      "point_clv_lo": 0.482759,
+      "positive_ev_pct": 49.056604,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 24.528302
+     }
+    },
+    "original": {
+     "BetMGM": {
+      "actual_roi_pct": 4.37842,
+      "bets": 64,
+      "better_pct": 50.0,
+      "close_no_vig_pct": 50.188828,
+      "coverage_pct": 26.556017,
+      "ev_hi": -1.216441,
+      "ev_lo": -3.926879,
+      "ev_vs_close_pct": -2.418412,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.5,
+      "point_clv": 0.390625,
+      "point_clv_hi": 0.688525,
+      "point_clv_lo": 0.0,
+      "positive_ev_pct": 39.0625,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 29.6875
+     },
+     "Consensus": {
+      "actual_roi_pct": -1.808381,
+      "bets": 72,
+      "better_pct": 51.388889,
+      "close_no_vig_pct": 50.060983,
+      "coverage_pct": 29.875519,
+      "ev_hi": -0.241651,
+      "ev_lo": -3.762679,
+      "ev_vs_close_pct": -1.977688,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.625,
+      "point_clv": 0.541667,
+      "point_clv_hi": 0.958959,
+      "point_clv_lo": 0.119304,
+      "positive_ev_pct": 41.666667,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 30.555556
+     },
+     "DraftKings": {
+      "actual_roi_pct": -1.808381,
+      "bets": 72,
+      "better_pct": 52.777778,
+      "close_no_vig_pct": 49.981741,
+      "coverage_pct": 29.875519,
+      "ev_hi": 0.093323,
+      "ev_lo": -3.511231,
+      "ev_vs_close_pct": -1.669065,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 1.0,
+      "point_clv": 0.638889,
+      "point_clv_hi": 1.072732,
+      "point_clv_lo": 0.188235,
+      "positive_ev_pct": 43.055556,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 30.555556
+     },
+     "DraftKings close (ESPN record)": {
+      "actual_roi_pct": -0.854741,
+      "bets": 239,
+      "better_pct": 52.719665,
+      "close_no_vig_pct": 49.98831,
+      "coverage_pct": 99.170124,
+      "ev_hi": 0.267562,
+      "ev_lo": -2.402368,
+      "ev_vs_close_pct": -1.061699,
+      "median_minutes_before_tip": null,
+      "median_point_clv": 1.0,
+      "point_clv": 0.778243,
+      "point_clv_hi": 1.101859,
+      "point_clv_lo": 0.461856,
+      "positive_ev_pct": 43.514644,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 26.359833
+     },
+     "FanDuel": {
+      "actual_roi_pct": -1.808381,
+      "bets": 72,
+      "better_pct": 52.777778,
+      "close_no_vig_pct": 49.952129,
+      "coverage_pct": 29.875519,
+      "ev_hi": -0.619891,
+      "ev_lo": -3.762086,
+      "ev_vs_close_pct": -2.20891,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 1.0,
+      "point_clv": 0.541667,
+      "point_clv_hi": 0.932436,
+      "point_clv_lo": 0.181791,
+      "positive_ev_pct": 41.666667,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 29.166667
+     },
+     "Pinnacle": {
+      "actual_roi_pct": -3.162577,
+      "bets": 71,
+      "better_pct": 53.521127,
+      "close_no_vig_pct": 50.216108,
+      "coverage_pct": 29.460581,
+      "ev_hi": -0.109957,
+      "ev_lo": -3.774937,
+      "ev_vs_close_pct": -1.846074,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.5,
+      "point_clv": 0.507042,
+      "point_clv_hi": 0.886374,
+      "point_clv_lo": 0.096752,
+      "positive_ev_pct": 43.661972,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 33.802817
+     }
+    }
+   },
+   "totals_v1_fanduel": {
+    "gameday": {
+     "BetMGM": {
+      "actual_roi_pct": 3.448304,
+      "bets": 48,
+      "better_pct": 50.0,
+      "close_no_vig_pct": 50.152518,
+      "coverage_pct": 22.325581,
+      "ev_hi": -0.051219,
+      "ev_lo": -4.251611,
+      "ev_vs_close_pct": -1.579699,
+      "median_minutes_before_tip": 1.991667,
+      "median_point_clv": 0.5,
+      "point_clv": 0.583333,
+      "point_clv_hi": 0.846186,
+      "point_clv_lo": 0.15,
+      "positive_ev_pct": 37.5,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 29.166667
+     },
+     "Consensus": {
+      "actual_roi_pct": -4.430431,
+      "bets": 54,
+      "better_pct": 53.703704,
+      "close_no_vig_pct": 49.982958,
+      "coverage_pct": 25.116279,
+      "ev_hi": -0.292283,
+      "ev_lo": -1.968415,
+      "ev_vs_close_pct": -0.939817,
+      "median_minutes_before_tip": 1.983333,
+      "median_point_clv": 1.0,
+      "point_clv": 0.814815,
+      "point_clv_hi": 0.95614,
+      "point_clv_lo": 0.63587,
+      "positive_ev_pct": 42.592593,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 25.925926
+     },
+     "DraftKings": {
+      "actual_roi_pct": -4.430431,
+      "bets": 54,
+      "better_pct": 55.555556,
+      "close_no_vig_pct": 49.885217,
+      "coverage_pct": 25.116279,
+      "ev_hi": 0.041567,
+      "ev_lo": -1.66493,
+      "ev_vs_close_pct": -0.632783,
+      "median_minutes_before_tip": 1.983333,
+      "median_point_clv": 1.0,
+      "point_clv": 0.925926,
+      "point_clv_hi": 1.075758,
+      "point_clv_lo": 0.725,
+      "positive_ev_pct": 44.444444,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 22.222222
+     },
+     "FanDuel": {
+      "actual_roi_pct": -4.430431,
+      "bets": 54,
+      "better_pct": 48.148148,
+      "close_no_vig_pct": 49.924135,
+      "coverage_pct": 25.116279,
+      "ev_hi": -0.827083,
+      "ev_lo": -2.65355,
+      "ev_vs_close_pct": -1.495148,
+      "median_minutes_before_tip": 1.983333,
+      "median_point_clv": 0.0,
+      "point_clv": 0.722222,
+      "point_clv_hi": 0.888889,
+      "point_clv_lo": 0.5,
+      "positive_ev_pct": 38.888889,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 24.074074
+     },
+     "Pinnacle": {
+      "actual_roi_pct": -6.31097,
+      "bets": 53,
+      "better_pct": 60.377358,
+      "close_no_vig_pct": 50.159164,
+      "coverage_pct": 24.651163,
+      "ev_hi": 0.191931,
+      "ev_lo": -2.182711,
+      "ev_vs_close_pct": -0.715898,
+      "median_minutes_before_tip": 1.983333,
+      "median_point_clv": 0.5,
+      "point_clv": 0.801887,
+      "point_clv_hi": 1.025983,
+      "point_clv_lo": 0.522199,
+      "positive_ev_pct": 41.509434,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 26.415094
+     }
+    },
+    "original": {
+     "BetMGM": {
+      "actual_roi_pct": 7.624578,
+      "bets": 64,
+      "better_pct": 51.5625,
+      "close_no_vig_pct": 50.188828,
+      "coverage_pct": 26.556017,
+      "ev_hi": 1.58836,
+      "ev_lo": -3.303009,
+      "ev_vs_close_pct": -0.734399,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 1.0,
+      "point_clv": 0.75,
+      "point_clv_hi": 1.313433,
+      "point_clv_lo": 0.150685,
+      "positive_ev_pct": 45.3125,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 28.125
+     },
+     "Consensus": {
+      "actual_roi_pct": 1.029447,
+      "bets": 72,
+      "better_pct": 52.777778,
+      "close_no_vig_pct": 50.060983,
+      "coverage_pct": 29.875519,
+      "ev_hi": 2.05666,
+      "ev_lo": -2.82362,
+      "ev_vs_close_pct": -0.431407,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.875,
+      "point_clv": 0.875,
+      "point_clv_hi": 1.460788,
+      "point_clv_lo": 0.307684,
+      "positive_ev_pct": 45.833333,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 29.166667
+     },
+     "DraftKings": {
+      "actual_roi_pct": 1.029447,
+      "bets": 72,
+      "better_pct": 54.166667,
+      "close_no_vig_pct": 49.981741,
+      "coverage_pct": 29.875519,
+      "ev_hi": 2.356814,
+      "ev_lo": -2.543706,
+      "ev_vs_close_pct": -0.131537,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 1.0,
+      "point_clv": 0.972222,
+      "point_clv_hi": 1.551293,
+      "point_clv_lo": 0.396819,
+      "positive_ev_pct": 48.611111,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 26.388889
+     },
+     "FanDuel": {
+      "actual_roi_pct": 1.029447,
+      "bets": 72,
+      "better_pct": 54.166667,
+      "close_no_vig_pct": 49.952129,
+      "coverage_pct": 29.875519,
+      "ev_hi": 1.631223,
+      "ev_lo": -2.834652,
+      "ev_vs_close_pct": -0.653343,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 1.0,
+      "point_clv": 0.875,
+      "point_clv_hi": 1.438607,
+      "point_clv_lo": 0.352106,
+      "positive_ev_pct": 47.222222,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 27.777778
+     },
+     "Pinnacle": {
+      "actual_roi_pct": -0.297435,
+      "bets": 71,
+      "better_pct": 54.929577,
+      "close_no_vig_pct": 50.216108,
+      "coverage_pct": 29.460581,
+      "ev_hi": 2.363809,
+      "ev_lo": -2.856851,
+      "ev_vs_close_pct": -0.291135,
+      "median_minutes_before_tip": 2.0,
+      "median_point_clv": 0.5,
+      "point_clv": 0.84507,
+      "point_clv_hi": 1.423077,
+      "point_clv_lo": 0.292206,
+      "positive_ev_pct": 45.070423,
+      "stale_close_30min_pct": 0.0,
+      "worse_pct": 29.577465
+     }
+    }
+   }
+  },
+  "point_value": {
+   "spread": {
+    "max_abs_error": 2.377881,
+    "mean_abs_error_pct_points": 0.57726,
+    "table": [
+     {
+      "games": 12320,
+      "kind": "favorite",
+      "plus_half": 1.681293,
+      "plus_one": 3.261214,
+      "plus_two": 5.194387,
+      "size": "0-3"
+     },
+     {
+      "games": 7320,
+      "kind": "favorite",
+      "plus_half": 2.001435,
+      "plus_one": 3.919295,
+      "plus_two": 7.731915,
+      "size": "10.5-15"
+     },
+     {
+      "games": 5973,
+      "kind": "favorite",
+      "plus_half": 1.592472,
+      "plus_one": 3.153104,
+      "plus_two": 6.538348,
+      "size": "15.5+"
+     },
+     {
+      "games": 15166,
+      "kind": "favorite",
+      "plus_half": 2.164777,
+      "plus_one": 4.185641,
+      "plus_two": 8.149457,
+      "size": "3.5-6.5"
+     },
+     {
+      "games": 9319,
+      "kind": "favorite",
+      "plus_half": 2.040186,
+      "plus_one": 4.041641,
+      "plus_two": 8.018765,
+      "size": "7-10"
+     },
+     {
+      "games": 11444,
+      "kind": "underdog",
+      "plus_half": 1.951127,
+      "plus_one": 3.996882,
+      "plus_two": 8.266305,
+      "size": "0-3"
+     },
+     {
+      "games": 7320,
+      "kind": "underdog",
+      "plus_half": 2.093539,
+      "plus_one": 4.140852,
+      "plus_two": 7.672387,
+      "size": "10.5-15"
+     },
+     {
+      "games": 5973,
+      "kind": "underdog",
+      "plus_half": 1.4643,
+      "plus_one": 2.909543,
+      "plus_two": 6.15628,
+      "size": "15.5+"
+     },
+     {
+      "games": 15166,
+      "kind": "underdog",
+      "plus_half": 2.08933,
+      "plus_one": 4.145674,
+      "plus_two": 7.932961,
+      "size": "3.5-6.5"
+     },
+     {
+      "games": 9319,
+      "kind": "underdog",
+      "plus_half": 2.024917,
+      "plus_one": 3.937925,
+      "plus_two": 8.292441,
+      "size": "7-10"
+     }
+    ]
+   },
+   "total": {
+    "max_abs_error": 0.900291,
+    "mean_abs_error_pct_points": 0.210893,
+    "table": [
+     {
+      "games": 18990,
+      "kind": "over",
+      "plus_half": 1.164093,
+      "plus_one": 2.295702,
+      "plus_two": 4.760533,
+      "size": "135-145"
+     },
+     {
+      "games": 14734,
+      "kind": "over",
+      "plus_half": 1.131506,
+      "plus_one": 2.262121,
+      "plus_two": 4.785287,
+      "size": "145-155"
+     },
+     {
+      "games": 5658,
+      "kind": "over",
+      "plus_half": 1.224895,
+      "plus_one": 2.419068,
+      "plus_two": 4.615332,
+      "size": "155+"
+     },
+     {
+      "games": 10252,
+      "kind": "over",
+      "plus_half": 1.284962,
+      "plus_one": 2.50858,
+      "plus_two": 4.925791,
+      "size": "under 135"
+     },
+     {
+      "games": 18990,
+      "kind": "under",
+      "plus_half": 1.196135,
+      "plus_one": 2.384213,
+      "plus_two": 4.724028,
+      "size": "135-145"
+     },
+     {
+      "games": 14734,
+      "kind": "under",
+      "plus_half": 1.095392,
+      "plus_one": 2.150655,
+      "plus_two": 4.570909,
+      "size": "145-155"
+     },
+     {
+      "games": 5658,
+      "kind": "under",
+      "plus_half": 1.13942,
+      "plus_one": 2.231178,
+      "plus_two": 4.411242,
+      "size": "155+"
+     },
+     {
+      "games": 10252,
+      "kind": "under",
+      "plus_half": 1.27703,
+      "plus_one": 2.389098,
+      "plus_two": 4.809369,
+      "size": "under 135"
+     }
+    ]
+   }
+  }
+ },
+ "controls": {
+  "market_movement_benchmark": {
+   "spread FanDuel": {
+    "bets": 151,
+    "ev_vs_close_pct": -3.657085,
+    "losses": 74,
+    "point_clv": 0.072848,
+    "roi_hi": 14.019546,
+    "roi_lo": -20.686238,
+    "roi_pct": -2.056799,
+    "wins": 77
+   },
+   "total FanDuel": {
+    "bets": 173,
+    "ev_vs_close_pct": -3.194031,
+    "losses": 88,
+    "point_clv": 0.294798,
+    "roi_hi": 11.376721,
+    "roi_lo": -26.864841,
+    "roi_pct": -6.463423,
+    "wins": 85
+   }
+  },
+  "spread_historical": {
+   "bets": 5548,
+   "by_season": {
+    "2019": {
+     "controls": -4.124732,
+     "model": 5.211691
+    },
+    "2020": {
+     "controls": -6.788859,
+     "model": -1.442086
+    },
+    "2021": {
+     "controls": -4.550562,
+     "model": 1.142191
+    },
+    "2022": {
+     "controls": -6.963726,
+     "model": 7.93995
+    },
+    "2023": {
+     "controls": -5.442158,
+     "model": 3.781314
+    },
+    "2024": {
+     "controls": -5.620111,
+     "model": 7.306712
+    },
+    "2025": {
+     "controls": -4.979439,
+     "model": 5.336898
+    },
+    "2026": {
+     "controls": -6.400311,
+     "model": -5.230386
+    }
+   },
+   "difference": 8.501626,
+   "matched_control_roi_pct": -5.611149,
+   "model_roi_pct": 2.890477,
+   "se": 1.35143,
+   "z": 6.290838
+  },
+  "spread_information": {
+   "games": 435,
+   "result_vs_close_on_signal": {
+    "hi": 2.809423,
+    "lo": -0.326971,
+    "p": 0.11025,
+    "se": 0.719748,
+    "slope": 1.241226
+   },
+   "result_vs_entry_on_move_given_signal": {
+    "hi": 1.559564,
+    "lo": 0.108587,
+    "p": 0.027664,
+    "se": 0.332974,
+    "slope": 0.834076
+   },
+   "result_vs_entry_on_signal": {
+    "hi": 3.110484,
+    "lo": -0.04678,
+    "p": 0.056106,
+    "se": 0.724538,
+    "slope": 1.531852
+   },
+   "result_vs_entry_on_signal_given_move": {
+    "hi": 2.924981,
+    "lo": -0.346085,
+    "p": 0.11151,
+    "se": 0.750653,
+    "slope": 1.289448
+   },
+   "signal_predicts_closing_move": {
+    "hi": 0.537721,
+    "lo": 0.04353,
+    "p": 0.02488,
+    "se": 0.113408,
+    "slope": 0.290625
+   }
+  },
+  "spread_live": {
+   "bets": 105,
+   "control_sides": 660,
+   "ev_vs_close_pct": {
+    "controls_hi": -4.283618,
+    "controls_lo": -7.600278,
+    "controls_mean": -5.931997,
+    "model": -1.079379,
+    "p_controls_as_good": 0.0
+   },
+   "exact_cells": 103,
+   "matched": 105,
+   "point_clv": {
+    "controls_hi": 0.057143,
+    "controls_lo": -0.457143,
+    "controls_mean": -0.198108,
+    "model": 0.533333,
+    "p_controls_as_good": 0.0
+   },
+   "roi_pct": {
+    "controls_hi": 12.547528,
+    "controls_lo": -22.346804,
+    "controls_mean": -5.035418,
+    "model": 12.705885,
+    "p_controls_as_good": 0.0233
+   }
+  },
+  "spread_selection_mix": {
+   "favorites_in_control_pool": 330,
+   "favorites_in_control_pool_roi_pct": -3.624061,
+   "favorites_pct": 80.0,
+   "model_favorites_clv": 0.369048,
+   "model_favorites_roi_pct": 13.082145,
+   "pool_favorites_clv": -0.227273
+  },
+  "totals_information": {
+   "games": 1313,
+   "result_vs_close_on_signal": {
+    "hi": 0.67658,
+    "lo": -0.987577,
+    "p": 0.70597,
+    "se": 0.408496,
+    "slope": -0.155498
+   },
+   "result_vs_entry_on_move_given_signal": {
+    "hi": 1.462735,
+    "lo": 0.558058,
+    "p": 7.3e-05,
+    "se": 0.222068,
+    "slope": 1.010396
+   },
+   "result_vs_entry_on_signal": {
+    "hi": 0.973822,
+    "lo": -0.725047,
+    "p": 0.767419,
+    "se": 0.417016,
+    "slope": 0.124387
+   },
+   "result_vs_entry_on_signal_given_move": {
+    "hi": 0.681333,
+    "lo": -0.998149,
+    "p": 0.703338,
+    "se": 0.412257,
+    "slope": -0.158408
+   },
+   "signal_predicts_closing_move": {
+    "hi": 0.419778,
+    "lo": 0.139993,
+    "p": 0.000283,
+    "se": 0.068678,
+    "slope": 0.279885
+   }
+  },
+  "totals_live": {
+   "bets": 239,
+   "control_sides": 2148,
+   "ev_vs_close_pct": {
+    "controls_hi": -3.107883,
+    "controls_lo": -5.118052,
+    "controls_mean": -4.113043,
+    "model": -2.078952,
+    "p_controls_as_good": 0.0
+   },
+   "exact_cells": 237,
+   "matched": 239,
+   "point_clv": {
+    "controls_hi": 0.334728,
+    "controls_lo": -0.125523,
+    "controls_mean": 0.104068,
+    "model": 0.589958,
+    "p_controls_as_good": 0.0
+   },
+   "roi_pct": {
+    "controls_hi": 7.015026,
+    "controls_lo": -16.887541,
+    "controls_mean": -4.860697,
+    "model": -0.854741,
+    "p_controls_as_good": 0.2463
+   }
+  }
+ },
+ "diagnosis_2025_26": {
+  "calibration": {
+   "2019": {
+    "close_mae": 8.771309,
+    "close_plus_signal_mae": 8.758494,
+    "correlation": 0.060362,
+    "games": 5514,
+    "qualifying_share_pct": 15.342764,
+    "residual_sd": 11.152542,
+    "signal_sd": 0.694863,
+    "slope": 0.968889,
+    "slope Jan-Mar": 1.040569,
+    "slope Nov-Dec": 0.809577,
+    "slope_se": 0.215808,
+    "slope_se Jan-Mar": 0.265573,
+    "slope_se Nov-Dec": 0.371009
+   },
+   "2020": {
+    "close_mae": 8.737374,
+    "close_plus_signal_mae": 8.753895,
+    "correlation": 0.0234,
+    "games": 5049,
+    "qualifying_share_pct": 15.607051,
+    "residual_sd": 11.152588,
+    "signal_sd": 0.713507,
+    "slope": 0.365792,
+    "slope Jan-Mar": 0.382496,
+    "slope Nov-Dec": 0.308716,
+    "slope_se": 0.219981,
+    "slope_se Jan-Mar": 0.280419,
+    "slope_se Nov-Dec": 0.355128
+   },
+   "2021": {
+    "close_mae": 9.046328,
+    "close_plus_signal_mae": 9.035248,
+    "correlation": 0.037232,
+    "games": 3853,
+    "qualifying_share_pct": 10.121983,
+    "residual_sd": 11.498047,
+    "signal_sd": 0.619545,
+    "slope": 0.691075,
+    "slope Jan-Mar": 0.536562,
+    "slope Nov-Dec": 1.171037,
+    "slope_se": 0.298896,
+    "slope_se Jan-Mar": 0.344204,
+    "slope_se Nov-Dec": 0.60461
+   },
+   "2022": {
+    "close_mae": 8.680774,
+    "close_plus_signal_mae": 8.671513,
+    "correlation": 0.049877,
+    "games": 5204,
+    "qualifying_share_pct": 10.472713,
+    "residual_sd": 11.048655,
+    "signal_sd": 0.615431,
+    "slope": 0.895516,
+    "slope Jan-Mar": 0.715676,
+    "slope Nov-Dec": 1.139037,
+    "slope_se": 0.248625,
+    "slope_se Jan-Mar": 0.294653,
+    "slope_se Nov-Dec": 0.456852
+   },
+   "2023": {
+    "close_mae": 8.851486,
+    "close_plus_signal_mae": 8.832597,
+    "correlation": 0.062296,
+    "games": 5550,
+    "qualifying_share_pct": 10.396396,
+    "residual_sd": 11.1562,
+    "signal_sd": 0.609854,
+    "slope": 1.139692,
+    "slope Jan-Mar": 0.816908,
+    "slope Nov-Dec": 1.662446,
+    "slope_se": 0.245142,
+    "slope_se Jan-Mar": 0.306157,
+    "slope_se Nov-Dec": 0.407766
+   },
+   "2024": {
+    "close_mae": 8.860637,
+    "close_plus_signal_mae": 8.831588,
+    "correlation": 0.068562,
+    "games": 5274,
+    "qualifying_share_pct": 14.201744,
+    "residual_sd": 11.171765,
+    "signal_sd": 0.679918,
+    "slope": 1.126654,
+    "slope Jan-Mar": 1.130164,
+    "slope Nov-Dec": 1.075502,
+    "slope_se": 0.225785,
+    "slope_se Jan-Mar": 0.269142,
+    "slope_se Nov-Dec": 0.411397
+   },
+   "2025": {
+    "close_mae": 8.759245,
+    "close_plus_signal_mae": 8.745621,
+    "correlation": 0.057645,
+    "games": 5381,
+    "qualifying_share_pct": 15.79632,
+    "residual_sd": 11.13383,
+    "signal_sd": 0.717817,
+    "slope": 0.894202,
+    "slope Jan-Mar": 1.038161,
+    "slope Nov-Dec": 0.668398,
+    "slope_se": 0.211153,
+    "slope_se Jan-Mar": 0.26368,
+    "slope_se Nov-Dec": 0.352592
+   },
+   "2026": {
+    "close_mae": 8.957624,
+    "close_plus_signal_mae": 8.973809,
+    "correlation": 0.021123,
+    "games": 5699,
+    "qualifying_share_pct": 14.090191,
+    "residual_sd": 11.301576,
+    "signal_sd": 0.673818,
+    "slope": 0.354312,
+    "slope Jan-Mar": 0.109812,
+    "slope Nov-Dec": 0.702931,
+    "slope_se": 0.222185,
+    "slope_se Jan-Mar": 0.27843,
+    "slope_se Nov-Dec": 0.369308
+   }
+  },
+  "cells": [
+   {
+    "change_points": -9.089354,
+    "cut": "phase",
+    "group": "Jan-Mar",
+    "z": -3.66113
+   },
+   {
+    "change_points": -8.893346,
+    "cut": "game_kind",
+    "group": "conference",
+    "z": -3.467627
+   },
+   {
+    "change_points": -6.091009,
+    "cut": "backs",
+    "group": "favorite",
+    "z": -2.686182
+   },
+   {
+    "change_points": -18.64925,
+    "cut": "overtime",
+    "group": "overtime",
+    "z": -2.652511
+   },
+   {
+    "change_points": -10.251018,
+    "cut": "strength",
+    "group": "1.5+",
+    "z": -2.549601
+   },
+   {
+    "change_points": -9.809492,
+    "cut": "returning",
+    "group": "35-50%",
+    "z": -2.526447
+   },
+   {
+    "change_points": -11.383685,
+    "cut": "site",
+    "group": "neutral",
+    "z": -2.218726
+   },
+   {
+    "change_points": -7.455735,
+    "cut": "schedule",
+    "group": "below avg",
+    "z": -2.18167
+   },
+   {
+    "change_points": -4.285125,
+    "cut": "overtime",
+    "group": "regulation",
+    "z": -2.180948
+   },
+   {
+    "change_points": -9.263448,
+    "cut": "returning",
+    "group": "under 20%",
+    "z": -2.127032
+   },
+   {
+    "change_points": -6.695415,
+    "cut": "spread_size",
+    "group": "3.5-6.5",
+    "z": -1.814786
+   },
+   {
+    "change_points": -3.532885,
+    "cut": "strength",
+    "group": "1.0-1.5",
+    "z": -1.625121
+   },
+   {
+    "change_points": -5.573578,
+    "cut": "returning",
+    "group": "20-35%",
+    "z": -1.515387
+   },
+   {
+    "change_points": -4.402812,
+    "cut": "site",
+    "group": "road team",
+    "z": -1.503559
+   },
+   {
+    "change_points": -6.407856,
+    "cut": "schedule",
+    "group": "strongest",
+    "z": -1.453537
+   },
+   {
+    "change_points": -3.617336,
+    "cut": "site",
+    "group": "home team",
+    "z": -1.246553
+   },
+   {
+    "change_points": -5.164277,
+    "cut": "spread_size",
+    "group": "15.5+",
+    "z": -1.196667
+   },
+   {
+    "change_points": -3.92972,
+    "cut": "spread_size",
+    "group": "0-3",
+    "z": -0.981185
+   },
+   {
+    "change_points": -5.047106,
+    "cut": "spread_size",
+    "group": "10.5-15",
+    "z": -0.972842
+   },
+   {
+    "change_points": -3.02519,
+    "cut": "schedule",
+    "group": "weakest",
+    "z": -0.883008
+   },
+   {
+    "change_points": -5.736208,
+    "cut": "game_kind",
+    "group": "tournaments",
+    "z": -0.861083
+   },
+   {
+    "change_points": -3.243976,
+    "cut": "spread_size",
+    "group": "7-10",
+    "z": -0.696637
+   },
+   {
+    "change_points": -2.242969,
+    "cut": "backs",
+    "group": "underdog",
+    "z": -0.624626
+   },
+   {
+    "change_points": -1.943639,
+    "cut": "schedule",
+    "group": "above avg",
+    "z": -0.438277
+   },
+   {
+    "change_points": 0.617314,
+    "cut": "phase",
+    "group": "Nov-Dec",
+    "z": 0.206833
+   },
+   {
+    "change_points": 1.012069,
+    "cut": "game_kind",
+    "group": "non-conference",
+    "z": 0.32019
+   },
+   {
+    "change_points": 6.391902,
+    "cut": "returning",
+    "group": "50%+",
+    "z": 0.995106
+   }
+  ],
+  "cells_note": {
+   "cells": 27,
+   "largest_departure_from_overall_drop_points": 13.638956,
+   "overall_drop_points": -5.010294
+  },
+  "concentration": {
+   "best_five_teams_units": 23.090909,
+   "conferences": {
+    "A-10": [
+     -5.181818,
+     30
+    ],
+    "ACC": [
+     5.545455,
+     67
+    ],
+    "ASUN": [
+     -3.0,
+     46
+    ],
+    "Am. East": [
+     -6.545455,
+     18
+    ],
+    "American": [
+     7.545455,
+     23
+    ],
+    "Big 12": [
+     1.909091,
+     63
+    ],
+    "Big East": [
+     3.454545,
+     29
+    ],
+    "Big Sky": [
+     5.727273,
+     21
+    ],
+    "Big South": [
+     -3.090909,
+     26
+    ],
+    "Big Ten": [
+     -6.0,
+     27
+    ],
+    "Big West": [
+     1.727273,
+     4
+    ],
+    "CAA": [
+     -0.545455,
+     12
+    ],
+    "CUSA": [
+     1.090909,
+     18
+    ],
+    "Horizon": [
+     -7.363636,
+     36
+    ],
+    "Ivy": [
+     -6.454545,
+     16
+    ],
+    "MAC": [
+     -3.727273,
+     19
+    ],
+    "MEAC": [
+     0.909091,
+     1
+    ],
+    "MVC": [
+     -1.545455,
+     13
+    ],
+    "Metro": [
+     -0.545455,
+     34
+    ],
+    "Mountain West": [
+     -0.545455,
+     12
+    ],
+    "NEC": [
+     0.181818,
+     18
+    ],
+    "OVC": [
+     -2.818182,
+     20
+    ],
+    "Patriot": [
+     -1.454545,
+     11
+    ],
+    "SEC": [
+     -10.727273,
+     47
+    ],
+    "SWAC": [
+     -3.090909,
+     6
+    ],
+    "SoCon": [
+     3.363636,
+     32
+    ],
+    "Southland": [
+     -2.363636,
+     31
+    ],
+    "Summit": [
+     7.090909,
+     33
+    ],
+    "Sun Belt": [
+     -8.454545,
+     39
+    ],
+    "UAC": [
+     -5.818182,
+     23
+    ],
+    "WCC": [
+     -1.272727,
+     28
+    ]
+   },
+   "conferences_losing": [
+    20,
+    31
+   ],
+   "most_bets_on_one_team": 23,
+   "teams_backed": 201,
+   "units": -42.0,
+   "units_without_worst_five_teams": -17.0,
+   "units_without_worst_three_conferences": -15.454545,
+   "worst_five_teams_units": -25.0,
+   "worst_teams": {
+    "Abilene Christian": [
+     -4.363636,
+     12
+    ],
+    "Fairleigh Dickinson": [
+     -4.272727,
+     11
+    ],
+    "Texas A&M": [
+     -5.090909,
+     7
+    ],
+    "Troy": [
+     -5.090909,
+     7
+    ],
+    "Vermont": [
+     -6.181818,
+     10
+    ]
+   }
+  },
+  "cuts": {
+   "backs": {
+    "favorite": {
+     "earlier": {
+      "bets": 3295,
+      "losses": 1479,
+      "roi_pct": 4.361981,
+      "win_pct": 54.6875,
+      "wins": 1785
+     },
+     "last": {
+      "bets": 574,
+      "losses": 293,
+      "roi_pct": -7.174533,
+      "win_pct": 48.596491,
+      "wins": 277
+     }
+    },
+    "pick'em": {
+     "earlier": {
+      "bets": 38,
+      "losses": 23,
+      "roi_pct": -24.641148,
+      "win_pct": 39.473684,
+      "wins": 15
+     },
+     "last": {
+      "bets": 4,
+      "losses": 3,
+      "roi_pct": -52.272727,
+      "win_pct": 25.0,
+      "wins": 1
+     }
+    },
+    "underdog": {
+     "earlier": {
+      "bets": 1412,
+      "losses": 632,
+      "roi_pct": 4.815864,
+      "win_pct": 54.921541,
+      "wins": 770
+     },
+     "last": {
+      "bets": 225,
+      "losses": 106,
+      "roi_pct": 0.565657,
+      "win_pct": 52.678571,
+      "wins": 118
+     }
+    }
+   },
+   "game_kind": {
+    "conference": {
+     "earlier": {
+      "bets": 2881,
+      "losses": 1288,
+      "roi_pct": 4.707961,
+      "win_pct": 54.870357,
+      "wins": 1566
+     },
+     "last": {
+      "bets": 440,
+      "losses": 235,
+      "roi_pct": -12.086777,
+      "win_pct": 45.977011,
+      "wins": 200
+     }
+    },
+    "non-conference": {
+     "earlier": {
+      "bets": 1541,
+      "losses": 694,
+      "roi_pct": 4.164946,
+      "win_pct": 54.581152,
+      "wins": 834
+     },
+     "last": {
+      "bets": 295,
+      "losses": 131,
+      "roi_pct": 6.132512,
+      "win_pct": 55.59322,
+      "wins": 164
+     }
+    },
+    "tournaments": {
+     "earlier": {
+      "bets": 323,
+      "losses": 152,
+      "roi_pct": 0.788066,
+      "win_pct": 52.795031,
+      "wins": 170
+     },
+     "last": {
+      "bets": 68,
+      "losses": 36,
+      "roi_pct": -10.160428,
+      "win_pct": 47.058824,
+      "wins": 32
+     }
+    }
+   },
+   "overtime": {
+    "overtime": {
+     "earlier": {
+      "bets": 259,
+      "losses": 154,
+      "roi_pct": -23.306423,
+      "win_pct": 40.077821,
+      "wins": 103
+     },
+     "last": {
+      "bets": 42,
+      "losses": 33,
+      "roi_pct": -59.090909,
+      "win_pct": 21.428571,
+      "wins": 9
+     }
+    },
+    "regulation": {
+     "earlier": {
+      "bets": 4486,
+      "losses": 1980,
+      "roi_pct": 5.856604,
+      "win_pct": 55.475602,
+      "wins": 2467
+     },
+     "last": {
+      "bets": 761,
+      "losses": 369,
+      "roi_pct": -2.257795,
+      "win_pct": 51.190476,
+      "wins": 387
+     }
+    }
+   },
+   "phase": {
+    "Apr": {
+     "earlier": {
+      "bets": 9,
+      "losses": 2,
+      "roi_pct": 48.484848,
+      "win_pct": 77.777778,
+      "wins": 7
+     },
+     "last": {
+      "bets": 1,
+      "losses": 0,
+      "roi_pct": 90.909091,
+      "win_pct": 100.0,
+      "wins": 1
+     }
+    },
+    "Jan-Mar": {
+     "earlier": {
+      "bets": 3051,
+      "losses": 1374,
+      "roi_pct": 4.129794,
+      "win_pct": 54.563492,
+      "wins": 1650
+     },
+     "last": {
+      "bets": 469,
+      "losses": 253,
+      "roi_pct": -13.045164,
+      "win_pct": 45.474138,
+      "wins": 211
+     }
+    },
+    "Nov-Dec": {
+     "earlier": {
+      "bets": 1685,
+      "losses": 758,
+      "roi_pct": 4.272997,
+      "win_pct": 54.637941,
+      "wins": 913
+     },
+     "last": {
+      "bets": 333,
+      "losses": 149,
+      "roi_pct": 5.487305,
+      "win_pct": 55.255255,
+      "wins": 184
+     }
+    }
+   },
+   "returning": {
+    "20-35%": {
+     "earlier": {
+      "bets": 560,
+      "losses": 246,
+      "roi_pct": 6.396104,
+      "win_pct": 55.755396,
+      "wins": 310
+     },
+     "last": {
+      "bets": 275,
+      "losses": 137,
+      "roi_pct": -4.198347,
+      "win_pct": 50.181818,
+      "wins": 138
+     }
+    },
+    "35-50%": {
+     "earlier": {
+      "bets": 1289,
+      "losses": 600,
+      "roi_pct": 1.410537,
+      "win_pct": 53.125,
+      "wins": 680
+     },
+     "last": {
+      "bets": 188,
+      "losses": 106,
+      "roi_pct": -17.2147,
+      "win_pct": 43.315508,
+      "wins": 81
+     }
+    },
+    "50%+": {
+     "earlier": {
+      "bets": 2654,
+      "losses": 1192,
+      "roi_pct": 4.240597,
+      "win_pct": 54.625048,
+      "wins": 1435
+     },
+     "last": {
+      "bets": 59,
+      "losses": 23,
+      "roi_pct": 16.486903,
+      "win_pct": 61.016949,
+      "wins": 36
+     }
+    },
+    "under 20%": {
+     "earlier": {
+      "bets": 242,
+      "losses": 96,
+      "roi_pct": 14.800902,
+      "win_pct": 60.165975,
+      "wins": 145
+     },
+     "last": {
+      "bets": 281,
+      "losses": 136,
+      "roi_pct": -2.782271,
+      "win_pct": 50.902527,
+      "wins": 141
+     }
+    }
+   },
+   "schedule": {
+    "above avg": {
+     "earlier": {
+      "bets": 1041,
+      "losses": 461,
+      "roi_pct": 5.754956,
+      "win_pct": 55.415861,
+      "wins": 573
+     },
+     "last": {
+      "bets": 144,
+      "losses": 67,
+      "roi_pct": 2.083333,
+      "win_pct": 53.472222,
+      "wins": 77
+     }
+    },
+    "below avg": {
+     "earlier": {
+      "bets": 1550,
+      "losses": 665,
+      "roi_pct": 8.064516,
+      "win_pct": 56.649283,
+      "wins": 869
+     },
+     "last": {
+      "bets": 248,
+      "losses": 126,
+      "roi_pct": -6.085044,
+      "win_pct": 49.193548,
+      "wins": 122
+     }
+    },
+    "strongest": {
+     "earlier": {
+      "bets": 805,
+      "losses": 360,
+      "roi_pct": 4.517222,
+      "win_pct": 54.773869,
+      "wins": 436
+     },
+     "last": {
+      "bets": 153,
+      "losses": 79,
+      "roi_pct": -7.664884,
+      "win_pct": 48.366013,
+      "wins": 74
+     }
+    },
+    "weakest": {
+     "earlier": {
+      "bets": 1349,
+      "losses": 648,
+      "roi_pct": -1.401712,
+      "win_pct": 51.641791,
+      "wins": 692
+     },
+     "last": {
+      "bets": 258,
+      "losses": 130,
+      "roi_pct": -7.047216,
+      "win_pct": 48.616601,
+      "wins": 123
+     }
+    }
+   },
+   "site": {
+    "home team": {
+     "earlier": {
+      "bets": 2126,
+      "losses": 955,
+      "roi_pct": 4.254682,
+      "win_pct": 54.631829,
+      "wins": 1150
+     },
+     "last": {
+      "bets": 349,
+      "losses": 169,
+      "roi_pct": -2.578797,
+      "win_pct": 51.014493,
+      "wins": 176
+     }
+    },
+    "neutral": {
+     "earlier": {
+      "bets": 533,
+      "losses": 233,
+      "roi_pct": 7.1124,
+      "win_pct": 56.120527,
+      "wins": 298
+     },
+     "last": {
+      "bets": 114,
+      "losses": 63,
+      "roi_pct": -14.593301,
+      "win_pct": 44.736842,
+      "wins": 51
+     }
+    },
+    "road team": {
+     "earlier": {
+      "bets": 2086,
+      "losses": 946,
+      "roi_pct": 3.547459,
+      "win_pct": 54.255319,
+      "wins": 1122
+     },
+     "last": {
+      "bets": 340,
+      "losses": 170,
+      "roi_pct": -4.812834,
+      "win_pct": 49.852507,
+      "wins": 169
+     }
+    }
+   },
+   "spread_size": {
+    "0-3": {
+     "earlier": {
+      "bets": 1051,
+      "losses": 490,
+      "roi_pct": 1.383963,
+      "win_pct": 53.110048,
+      "wins": 555
+     },
+     "last": {
+      "bets": 183,
+      "losses": 93,
+      "roi_pct": -6.110283,
+      "win_pct": 49.180328,
+      "wins": 90
+     }
+    },
+    "10.5-15": {
+     "earlier": {
+      "bets": 748,
+      "losses": 334,
+      "roi_pct": 5.055907,
+      "win_pct": 55.047106,
+      "wins": 409
+     },
+     "last": {
+      "bets": 106,
+      "losses": 53,
+      "roi_pct": -4.545455,
+      "win_pct": 50.0,
+      "wins": 53
+     }
+    },
+    "15.5+": {
+     "earlier": {
+      "bets": 761,
+      "losses": 345,
+      "roi_pct": 3.524071,
+      "win_pct": 54.244032,
+      "wins": 409
+     },
+     "last": {
+      "bets": 163,
+      "losses": 83,
+      "roi_pct": -6.302287,
+      "win_pct": 49.079755,
+      "wins": 80
+     }
+    },
+    "3.5-6.5": {
+     "earlier": {
+      "bets": 1330,
+      "losses": 584,
+      "roi_pct": 5.919344,
+      "win_pct": 55.521706,
+      "wins": 729
+     },
+     "last": {
+      "bets": 214,
+      "losses": 109,
+      "roi_pct": -6.75446,
+      "win_pct": 48.826291,
+      "wins": 104
+     }
+    },
+    "7-10": {
+     "earlier": {
+      "bets": 855,
+      "losses": 381,
+      "roi_pct": 5.199362,
+      "win_pct": 55.123675,
+      "wins": 468
+     },
+     "last": {
+      "bets": 137,
+      "losses": 64,
+      "roi_pct": -0.928998,
+      "win_pct": 51.879699,
+      "wins": 69
+     }
+    }
+   },
+   "strength": {
+    "1.0-1.5": {
+     "earlier": {
+      "bets": 3750,
+      "losses": 1710,
+      "roi_pct": 3.10303,
+      "win_pct": 54.019898,
+      "wins": 2009
+     },
+     "last": {
+      "bets": 620,
+      "losses": 305,
+      "roi_pct": -3.592375,
+      "win_pct": 50.487013,
+      "wins": 311
+     }
+    },
+    "1.5+": {
+     "earlier": {
+      "bets": 995,
+      "losses": 424,
+      "roi_pct": 8.643216,
+      "win_pct": 56.954315,
+      "wins": 561
+     },
+     "last": {
+      "bets": 183,
+      "losses": 97,
+      "roi_pct": -10.77993,
+      "win_pct": 46.703297,
+      "wins": 85
+     }
+    }
+   }
+  },
+  "drift_last": [
+   {
+    "input": "x_3par",
+    "mean_shift_sd": -0.007778,
+    "psi": 0.047833,
+    "sd_ratio": 1.326305
+   },
+   {
+    "input": "x_tov",
+    "mean_shift_sd": 0.010296,
+    "psi": 0.039886,
+    "sd_ratio": 1.111161
+   },
+   {
+    "input": "x_orb",
+    "mean_shift_sd": 0.038929,
+    "psi": 0.02156,
+    "sd_ratio": 1.142175
+   },
+   {
+    "input": "o_3par_diff",
+    "mean_shift_sd": 0.007618,
+    "psi": 0.014803,
+    "sd_ratio": 1.084739
+   },
+   {
+    "input": "ret_min_diff",
+    "mean_shift_sd": -0.020752,
+    "psi": 0.011169,
+    "sd_ratio": 0.918951
+   },
+   {
+    "input": "d_stl_diff",
+    "mean_shift_sd": -0.002083,
+    "psi": 0.010436,
+    "sd_ratio": 1.061297
+   },
+   {
+    "input": "ret_min_diff_x_early",
+    "mean_shift_sd": -0.025394,
+    "psi": 0.009324,
+    "sd_ratio": 0.883345
+   },
+   {
+    "input": "o_3p_pct_diff",
+    "mean_shift_sd": 0.011184,
+    "psi": 0.009059,
+    "sd_ratio": 0.925143
+   },
+   {
+    "input": "o_ftr_diff",
+    "mean_shift_sd": 0.022443,
+    "psi": 0.008262,
+    "sd_ratio": 1.062338
+   },
+   {
+    "input": "d_orb_diff",
+    "mean_shift_sd": -0.006139,
+    "psi": 0.007008,
+    "sd_ratio": 1.062296
+   },
+   {
+    "input": "o_tov_diff",
+    "mean_shift_sd": -0.029278,
+    "psi": 0.006767,
+    "sd_ratio": 0.932716
+   },
+   {
+    "input": "d_foul_diff",
+    "mean_shift_sd": 0.017298,
+    "psi": 0.006179,
+    "sd_ratio": 0.971196
+   },
+   {
+    "input": "d_3p_pct_diff",
+    "mean_shift_sd": 0.001234,
+    "psi": 0.00509,
+    "sd_ratio": 0.968027
+   },
+   {
+    "input": "d_blk_diff",
+    "mean_shift_sd": -0.020868,
+    "psi": 0.004807,
+    "sd_ratio": 0.964867
+   },
+   {
+    "input": "o_ft_pct_diff",
+    "mean_shift_sd": 0.002966,
+    "psi": 0.003961,
+    "sd_ratio": 0.931898
+   },
+   {
+    "input": "o_orb_diff",
+    "mean_shift_sd": 0.004984,
+    "psi": 0.003339,
+    "sd_ratio": 0.962325
+   },
+   {
+    "input": "d_tov_diff",
+    "mean_shift_sd": 0.004885,
+    "psi": 0.003173,
+    "sd_ratio": 0.982905
+   },
+   {
+    "input": "o_2p_pct_diff",
+    "mean_shift_sd": -0.016537,
+    "psi": 0.003084,
+    "sd_ratio": 1.032952
+   },
+   {
+    "input": "tempo_diff",
+    "mean_shift_sd": 0.009302,
+    "psi": 0.002926,
+    "sd_ratio": 0.944672
+   },
+   {
+    "input": "x_ftr",
+    "mean_shift_sd": 0.018762,
+    "psi": 0.002556,
+    "sd_ratio": 1.048823
+   },
+   {
+    "input": "d_ftr_diff",
+    "mean_shift_sd": 0.018689,
+    "psi": 0.002497,
+    "sd_ratio": 0.998268
+   },
+   {
+    "input": "d_3par_diff",
+    "mean_shift_sd": -0.003848,
+    "psi": 0.001916,
+    "sd_ratio": 1.065524
+   },
+   {
+    "input": "o_ast_diff",
+    "mean_shift_sd": 0.006057,
+    "psi": 0.000692,
+    "sd_ratio": 0.999743
+   },
+   {
+    "input": "new_coach_diff",
+    "mean_shift_sd": 0.017575,
+    "psi": 0.000339,
+    "sd_ratio": 1.04024
+   }
+  ],
+  "drift_max_psi_by_season": {
+   "2019": {
+    "input": "x_ftr",
+    "max_psi": 0.0794,
+    "mean_psi": 0.009418
+   },
+   "2020": {
+    "input": "ret_min_diff_x_early",
+    "max_psi": 0.026736,
+    "mean_psi": 0.005233
+   },
+   "2021": {
+    "input": "ret_min_diff_x_early",
+    "max_psi": 0.277103,
+    "mean_psi": 0.021701
+   },
+   "2022": {
+    "input": "ret_min_diff",
+    "max_psi": 0.02838,
+    "mean_psi": 0.007335
+   },
+   "2023": {
+    "input": "d_stl_diff",
+    "max_psi": 0.009016,
+    "mean_psi": 0.004474
+   },
+   "2024": {
+    "input": "x_tov",
+    "max_psi": 0.031046,
+    "mean_psi": 0.005272
+   },
+   "2025": {
+    "input": "x_ftr",
+    "max_psi": 0.024863,
+    "mean_psi": 0.005698
+   },
+   "2026": {
+    "input": "x_3par",
+    "max_psi": 0.047833,
+    "mean_psi": 0.009444
+   }
+  },
+  "family_slopes": {
+   "2019": {
+    "defense": [
+     2.129599,
+     0.482813
+    ],
+    "matchup": [
+     0.870484,
+     0.65578
+    ],
+    "offense": [
+     0.829199,
+     0.303351
+    ],
+    "tempo": [
+     0.983974,
+     0.947879
+    ]
+   },
+   "2020": {
+    "defense": [
+     0.247129,
+     0.395291
+    ],
+    "matchup": [
+     -0.305917,
+     0.692406
+    ],
+    "offense": [
+     0.552043,
+     0.358704
+    ],
+    "tempo": [
+     2.336817,
+     1.05803
+    ]
+   },
+   "2021": {
+    "defense": [
+     0.244263,
+     0.533127
+    ],
+    "matchup": [
+     0.618878,
+     1.072005
+    ],
+    "offense": [
+     1.154274,
+     0.465634
+    ],
+    "tempo": [
+     0.969604,
+     0.968099
+    ]
+   },
+   "2022": {
+    "defense": [
+     1.592626,
+     0.51713
+    ],
+    "matchup": [
+     1.464246,
+     0.852774
+    ],
+    "offense": [
+     0.816702,
+     0.360658
+    ],
+    "tempo": [
+     0.900514,
+     0.870941
+    ]
+   },
+   "2023": {
+    "defense": [
+     1.840714,
+     0.503786
+    ],
+    "matchup": [
+     0.477568,
+     0.765944
+    ],
+    "offense": [
+     1.238723,
+     0.362093
+    ],
+    "tempo": [
+     0.511782,
+     0.815616
+    ]
+   },
+   "2024": {
+    "defense": [
+     2.138833,
+     0.473585
+    ],
+    "matchup": [
+     0.941702,
+     0.835057
+    ],
+    "offense": [
+     1.389033,
+     0.344152
+    ],
+    "tempo": [
+     0.190728,
+     0.949418
+    ]
+   },
+   "2025": {
+    "defense": [
+     0.765758,
+     0.398522
+    ],
+    "matchup": [
+     0.736415,
+     0.801549
+    ],
+    "offense": [
+     1.230987,
+     0.310877
+    ],
+    "tempo": [
+     1.155103,
+     1.065377
+    ]
+   },
+   "2026": {
+    "defense": [
+     0.452295,
+     0.43082
+    ],
+    "matchup": [
+     -1.973705,
+     0.737931
+    ],
+    "offense": [
+     0.877431,
+     0.328218
+    ],
+    "tempo": [
+     0.524383,
+     1.091311
+    ]
+   }
+  },
+  "market_favorites_cover_pct": {
+   "2019": 50.599251,
+   "2020": 50.163867,
+   "2021": 50.439648,
+   "2022": 48.526212,
+   "2023": 50.492521,
+   "2024": 50.720516,
+   "2025": 49.786285,
+   "2026": 48.082022
+  },
+  "openers": {
+   "2025": {
+    "against_pct": 23.247232,
+    "at_close": "157-114-0",
+    "at_open": "162-109-0",
+    "bets": 271,
+    "mean_line_move_toward_model": 0.302583,
+    "toward_pct": 40.221402
+   },
+   "2026": {
+    "against_pct": 22.125,
+    "at_close": "395-400-5",
+    "at_open": "404-390-6",
+    "bets": 800,
+    "mean_line_move_toward_model": 0.679688,
+    "toward_pct": 65.25
+   }
+  },
+  "phase_by_season": {
+   "2019": {
+    "Jan-Mar": {
+     "bets": 533,
+     "losses": 231,
+     "roi_pct": 6.975951,
+     "win_pct": 56.08365,
+     "wins": 295
+    },
+    "Nov-Dec": {
+     "bets": 310,
+     "losses": 144,
+     "roi_pct": 1.348974,
+     "win_pct": 53.094463,
+     "wins": 163
+    }
+   },
+   "2020": {
+    "Jan-Mar": {
+     "bets": 454,
+     "losses": 222,
+     "roi_pct": -3.844614,
+     "win_pct": 50.33557,
+     "wins": 225
+    },
+    "Nov-Dec": {
+     "bets": 334,
+     "losses": 153,
+     "roi_pct": 1.823625,
+     "win_pct": 53.353659,
+     "wins": 175
+    }
+   },
+   "2021": {
+    "Jan-Mar": {
+     "bets": 285,
+     "losses": 131,
+     "roi_pct": 2.200957,
+     "win_pct": 53.546099,
+     "wins": 151
+    },
+    "Nov-Dec": {
+     "bets": 105,
+     "losses": 50,
+     "roi_pct": -1.731602,
+     "win_pct": 51.456311,
+     "wins": 53
+    }
+   },
+   "2022": {
+    "Jan-Mar": {
+     "bets": 369,
+     "losses": 167,
+     "roi_pct": 3.523035,
+     "win_pct": 54.246575,
+     "wins": 198
+    },
+    "Nov-Dec": {
+     "bets": 175,
+     "losses": 67,
+     "roi_pct": 16.779221,
+     "win_pct": 61.271676,
+     "wins": 106
+    }
+   },
+   "2023": {
+    "Jan-Mar": {
+     "bets": 363,
+     "losses": 164,
+     "roi_pct": 3.155522,
+     "win_pct": 54.061625,
+     "wins": 193
+    },
+    "Nov-Dec": {
+     "bets": 213,
+     "losses": 96,
+     "roi_pct": 4.438754,
+     "win_pct": 54.716981,
+     "wins": 116
+    }
+   },
+   "2024": {
+    "Jan-Mar": {
+     "bets": 532,
+     "losses": 238,
+     "roi_pct": 5.502392,
+     "win_pct": 55.263158,
+     "wins": 294
+    },
+    "Nov-Dec": {
+     "bets": 215,
+     "losses": 90,
+     "roi_pct": 10.993658,
+     "win_pct": 58.139535,
+     "wins": 125
+    }
+   },
+   "2025": {
+    "Jan-Mar": {
+     "bets": 515,
+     "losses": 221,
+     "roi_pct": 8.984996,
+     "win_pct": 57.087379,
+     "wins": 294
+    },
+    "Nov-Dec": {
+     "bets": 333,
+     "losses": 158,
+     "roi_pct": 0.3276,
+     "win_pct": 52.552553,
+     "wins": 175
+    }
+   },
+   "2026": {
+    "Jan-Mar": {
+     "bets": 469,
+     "losses": 253,
+     "roi_pct": -13.045164,
+     "win_pct": 45.474138,
+     "wins": 211
+    },
+    "Nov-Dec": {
+     "bets": 333,
+     "losses": 149,
+     "roi_pct": 5.487305,
+     "win_pct": 55.255255,
+     "wins": 184
+    }
+   }
+  },
+  "phase_gap_points": {
+   "2019": -2.989188,
+   "2020": 3.018088,
+   "2021": -2.089789,
+   "2022": 7.025101,
+   "2023": 0.655356,
+   "2024": 2.876377,
+   "2025": -4.534826,
+   "2026": 9.781117
+  },
+  "phase_test": {
+   "2025-26_gap": 9.781117,
+   "2025-26_p": 0.0038,
+   "earlier_seasons": 7,
+   "earlier_seasons_gap": 0.074449,
+   "earlier_seasons_p": 0.96,
+   "earlier_seasons_with_same_direction": 4
+  },
+  "season_tests": {
+   "all_seasons_equal_p": 0.102687,
+   "by_season": {
+    "2019": {
+     "bets": 846,
+     "losses": 375,
+     "roi_pct": 5.211691,
+     "win_pct": 55.143541,
+     "wins": 461
+    },
+    "2020": {
+     "bets": 788,
+     "losses": 375,
+     "roi_pct": -1.442086,
+     "win_pct": 51.612903,
+     "wins": 400
+    },
+    "2021": {
+     "bets": 390,
+     "losses": 181,
+     "roi_pct": 1.142191,
+     "win_pct": 52.987013,
+     "wins": 204
+    },
+    "2022": {
+     "bets": 545,
+     "losses": 234,
+     "roi_pct": 7.93995,
+     "win_pct": 56.586271,
+     "wins": 305
+    },
+    "2023": {
+     "bets": 577,
+     "losses": 260,
+     "roi_pct": 3.781314,
+     "win_pct": 54.385965,
+     "wins": 310
+    },
+    "2024": {
+     "bets": 749,
+     "losses": 328,
+     "roi_pct": 7.306712,
+     "win_pct": 56.208278,
+     "wins": 421
+    },
+    "2025": {
+     "bets": 850,
+     "losses": 381,
+     "roi_pct": 5.336898,
+     "win_pct": 55.176471,
+     "wins": 469
+    },
+    "2026": {
+     "bets": 803,
+     "losses": 402,
+     "roi_pct": -5.230386,
+     "win_pct": 49.62406,
+     "wins": 396
+    }
+   },
+   "last_vs_prior_fisher_p": 0.009013,
+   "p_this_low_if_true_rate_is_break_even": 0.063832,
+   "p_this_low_if_true_rate_is_prior": 0.00254,
+   "p_worst_of_eight_this_low_at_pooled_rate": 0.12635,
+   "pooled_win_pct": 53.90767,
+   "prior_seven_win_pct": 54.634354
+  },
+  "slope_change": {
+   "heterogeneity_all_eight_p": 0.071506,
+   "last": 0.354312,
+   "last_se": 0.222185,
+   "p": 0.030567,
+   "prior": 0.871397,
+   "prior_se": 0.088322,
+   "z": -2.162667
+  }
+ },
+ "historical": {
+  "cross_check_with_repository_code": {
+   "max_abs_signal_difference": 0.0,
+   "rows_independent": 38308,
+   "rows_repo": 38308
+  },
+  "matching": {
+   "by_season": [
+    {
+     "corrected": 2506,
+     "games": 5499,
+     "original": 2694,
+     "recovered": 0,
+     "removed": 188,
+     "season": 2015
+    },
+    {
+     "corrected": 4018,
+     "games": 5516,
+     "original": 3806,
+     "recovered": 284,
+     "removed": 72,
+     "season": 2016
+    },
+    {
+     "corrected": 4015,
+     "games": 5535,
+     "original": 3781,
+     "recovered": 303,
+     "removed": 69,
+     "season": 2017
+    },
+    {
+     "corrected": 4068,
+     "games": 5540,
+     "original": 3853,
+     "recovered": 287,
+     "removed": 72,
+     "season": 2018
+    },
+    {
+     "corrected": 5590,
+     "games": 5603,
+     "original": 5110,
+     "recovered": 481,
+     "removed": 1,
+     "season": 2019
+    },
+    {
+     "corrected": 5323,
+     "games": 5328,
+     "original": 4894,
+     "recovered": 430,
+     "removed": 1,
+     "season": 2020
+    },
+    {
+     "corrected": 3933,
+     "games": 3944,
+     "original": 3699,
+     "recovered": 235,
+     "removed": 1,
+     "season": 2021
+    },
+    {
+     "corrected": 5450,
+     "games": 5475,
+     "original": 4972,
+     "recovered": 479,
+     "removed": 1,
+     "season": 2022
+    },
+    {
+     "corrected": 5714,
+     "games": 5714,
+     "original": 5284,
+     "recovered": 430,
+     "removed": 0,
+     "season": 2023
+    },
+    {
+     "corrected": 5301,
+     "games": 5726,
+     "original": 4928,
+     "recovered": 404,
+     "removed": 31,
+     "season": 2024
+    },
+    {
+     "corrected": 5434,
+     "games": 5764,
+     "original": 5013,
+     "recovered": 433,
+     "removed": 12,
+     "season": 2025
+    },
+    {
+     "corrected": 5745,
+     "games": 5752,
+     "original": 5337,
+     "recovered": 408,
+     "removed": 0,
+     "season": 2026
+    }
+   ],
+   "cbbd_matched": 54441,
+   "cbbd_names_mapped": 369,
+   "cbbd_original_line_not_confirmed": 266,
+   "cbbd_original_moved_to_other_value": 0,
+   "cbbd_records_with_line": 55042,
+   "cbbd_score_conflicts": 30,
+   "corrected_with_line": 57097,
+   "line_replaced": 7,
+   "line_sign_changed": 5,
+   "omitted_games_recovered": 4174,
+   "original_line_removed": 448,
+   "original_with_line": 53371,
+   "sbr_lines_rejected_as_reused": 410,
+   "sbr_reuse_suspects": 695
+  },
+  "published": {
+   "A": [
+    3621,
+    3068,
+    54
+   ],
+   "B": [
+    2945,
+    2508,
+    47
+   ],
+   "C": [
+    3884,
+    3362,
+    60
+   ]
+  },
+  "runs": {
+   "A": {
+    "all": {
+     "bets": 6743,
+     "losses": 3068,
+     "pushes": 54,
+     "roi_hi": 5.486344,
+     "roi_lo": 1.174458,
+     "roi_pct": 3.319267,
+     "units": 223.818182,
+     "win_hi": 55.32506,
+     "win_lo": 52.937499,
+     "win_pct": 54.133652,
+     "wins": 3621
+    },
+    "eligible": 38308,
+    "half_point": {
+     "bets": 18519,
+     "losses": 8734,
+     "pushes": 169,
+     "roi_hi": 1.447729,
+     "roi_lo": -1.283419,
+     "roi_pct": 0.042217,
+     "units": 7.818182,
+     "win_hi": 53.125291,
+     "win_lo": 51.680242,
+     "win_pct": 52.40327,
+     "wins": 9616
+    },
+    "one_and_half": {
+     "bets": 1827,
+     "losses": 811,
+     "pushes": 10,
+     "roi_hi": 10.006946,
+     "roi_lo": 1.316417,
+     "roi_pct": 5.667513,
+     "units": 103.545455,
+     "win_hi": 57.638014,
+     "win_lo": 53.07132,
+     "win_pct": 55.365988,
+     "wins": 1006
+    },
+    "seasons": [
+     {
+      "bets": 964,
+      "eligible": 5035,
+      "excluded": {
+       "missing_feature": 49,
+       "no_line": 493,
+       "sources_differ_by_3+": 26
+      },
+      "feature_coverage_pct": 99.000535,
+      "games": 5603,
+      "losses": 423,
+      "matched": 5110,
+      "pushes": 10,
+      "roi_hi": 11.504592,
+      "roi_lo": 0.965399,
+      "roi_pct": 6.195775,
+      "season": 2019,
+      "training_games": 11308,
+      "units": 59.727273,
+      "win_hi": 58.783842,
+      "win_lo": 52.49151,
+      "win_pct": 55.660377,
+      "wins": 531
+     },
+     {
+      "bets": 945,
+      "eligible": 4623,
+      "excluded": {
+       "missing_feature": 27,
+       "no_line": 434,
+       "sources_differ_by_3+": 244
+      },
+      "feature_coverage_pct": 99.436937,
+      "games": 5328,
+      "losses": 456,
+      "matched": 4894,
+      "pushes": 12,
+      "roi_hi": 2.929334,
+      "roi_lo": -8.175975,
+      "roi_pct": -2.366522,
+      "season": 2020,
+      "training_games": 16343,
+      "units": -22.363636,
+      "win_hi": 54.321712,
+      "win_lo": 47.919863,
+      "win_pct": 51.125402,
+      "wins": 477
+     },
+     {
+      "bets": 529,
+      "eligible": 3620,
+      "excluded": {
+       "line_on_wrong_team_suspected": 2,
+       "missing_feature": 61,
+       "no_line": 245,
+       "sources_differ_by_3+": 16
+      },
+      "feature_coverage_pct": 98.326572,
+      "games": 3944,
+      "losses": 239,
+      "matched": 3699,
+      "pushes": 7,
+      "roi_hi": 11.867185,
+      "roi_lo": -4.831337,
+      "roi_pct": 3.454202,
+      "season": 2021,
+      "training_games": 20966,
+      "units": 18.272727,
+      "win_hi": 58.442242,
+      "win_lo": 49.925299,
+      "win_pct": 54.214559,
+      "wins": 283
+     },
+     {
+      "bets": 724,
+      "eligible": 4743,
+      "excluded": {
+       "line_on_wrong_team_suspected": 16,
+       "missing_feature": 213,
+       "no_line": 503
+      },
+      "feature_coverage_pct": 95.799087,
+      "games": 5475,
+      "losses": 311,
+      "matched": 4972,
+      "pushes": 11,
+      "roi_hi": 14.229143,
+      "roi_lo": 0.943495,
+      "roi_pct": 7.521346,
+      "season": 2022,
+      "training_games": 24586,
+      "units": 54.454545,
+      "win_hi": 59.977731,
+      "win_lo": 52.716847,
+      "win_pct": 56.381487,
+      "wins": 402
+     },
+     {
+      "bets": 743,
+      "eligible": 5134,
+      "excluded": {
+       "line_on_wrong_team_suspected": 15,
+       "missing_feature": 135,
+       "no_line": 430
+      },
+      "feature_coverage_pct": 97.39237,
+      "games": 5714,
+      "losses": 328,
+      "matched": 5284,
+      "pushes": 9,
+      "roi_hi": 12.034461,
+      "roi_lo": -1.506053,
+      "roi_pct": 5.530405,
+      "season": 2023,
+      "training_games": 29329,
+      "units": 41.090909,
+      "win_hi": 58.873118,
+      "win_lo": 51.698259,
+      "win_pct": 55.313351,
+      "wins": 406
+     },
+     {
+      "bets": 857,
+      "eligible": 4897,
+      "excluded": {
+       "line_on_wrong_team_suspected": 5,
+       "missing_feature": 26,
+       "no_line": 798
+      },
+      "feature_coverage_pct": 99.493538,
+      "games": 5726,
+      "losses": 364,
+      "matched": 4928,
+      "pushes": 0,
+      "roi_hi": 15.972911,
+      "roi_lo": 3.570852,
+      "roi_pct": 9.822849,
+      "season": 2024,
+      "training_games": 34463,
+      "units": 84.181818,
+      "win_hi": 60.794861,
+      "win_lo": 54.190477,
+      "win_pct": 57.526254,
+      "wins": 493
+     },
+     {
+      "bets": 1021,
+      "eligible": 4961,
+      "excluded": {
+       "line_on_wrong_team_suspected": 3,
+       "missing_feature": 49,
+       "no_line": 751
+      },
+      "feature_coverage_pct": 98.993754,
+      "games": 5764,
+      "losses": 463,
+      "matched": 5013,
+      "pushes": 0,
+      "roi_hi": 10.025594,
+      "roi_lo": -1.423653,
+      "roi_pct": 4.336212,
+      "season": 2025,
+      "training_games": 39360,
+      "units": 44.272727,
+      "win_hi": 57.682819,
+      "win_lo": 51.586907,
+      "win_pct": 54.652302,
+      "wins": 558
+     },
+     {
+      "bets": 960,
+      "eligible": 5295,
+      "excluded": {
+       "line_on_wrong_team_suspected": 16,
+       "missing_feature": 26,
+       "no_line": 415
+      },
+      "feature_coverage_pct": 99.513213,
+      "games": 5752,
+      "losses": 484,
+      "matched": 5337,
+      "pushes": 5,
+      "roi_hi": -0.126647,
+      "roi_lo": -11.525728,
+      "roi_pct": -5.814394,
+      "season": 2026,
+      "training_games": 44321,
+      "units": -55.818182,
+      "win_hi": 52.486595,
+      "win_lo": 46.157602,
+      "win_pct": 49.319372,
+      "wins": 471
+     }
+    ]
+   },
+   "B": {
+    "all": {
+     "bets": 5548,
+     "losses": 2536,
+     "pushes": 46,
+     "roi_hi": 5.37283,
+     "roi_lo": 0.454151,
+     "roi_pct": 2.890477,
+     "units": 160.363636,
+     "win_hi": 55.221613,
+     "win_lo": 52.588274,
+     "win_pct": 53.90767,
+     "wins": 2966
+    },
+    "eligible": 41524,
+    "half_point": {
+     "bets": 18163,
+     "losses": 8553,
+     "pushes": 160,
+     "roi_hi": 1.585128,
+     "roi_lo": -1.202218,
+     "roi_pct": 0.208716,
+     "units": 37.909091,
+     "win_hi": 53.22011,
+     "win_lo": 51.76133,
+     "win_pct": 52.491251,
+     "wins": 9450
+    },
+    "one_and_half": {
+     "bets": 1178,
+     "losses": 521,
+     "pushes": 11,
+     "roi_hi": 10.587413,
+     "roi_lo": 0.541118,
+     "roi_pct": 5.625868,
+     "units": 66.272727,
+     "win_hi": 58.185593,
+     "win_lo": 52.49049,
+     "win_pct": 55.355613,
+     "wins": 646
+    },
+    "seasons": [
+     {
+      "bets": 846,
+      "eligible": 5514,
+      "excluded": {
+       "missing_feature": 54,
+       "no_line": 13,
+       "sources_differ_by_3+": 22
+      },
+      "feature_coverage_pct": 99.000535,
+      "games": 5603,
+      "losses": 375,
+      "matched": 5590,
+      "pushes": 10,
+      "roi_hi": 11.621565,
+      "roi_lo": -1.544728,
+      "roi_pct": 5.211691,
+      "season": 2019,
+      "training_games": 12013,
+      "units": 44.090909,
+      "win_hi": 58.483734,
+      "win_lo": 51.756294,
+      "win_pct": 55.143541,
+      "wins": 461
+     },
+     {
+      "bets": 788,
+      "eligible": 5049,
+      "excluded": {
+       "missing_feature": 30,
+       "no_line": 5,
+       "sources_differ_by_3+": 244
+      },
+      "feature_coverage_pct": 99.436937,
+      "games": 5328,
+      "losses": 375,
+      "matched": 5323,
+      "pushes": 13,
+      "roi_hi": 4.706856,
+      "roi_lo": -7.939114,
+      "roi_pct": -1.442086,
+      "season": 2020,
+      "training_games": 17527,
+      "units": -11.363636,
+      "win_hi": 55.114637,
+      "win_lo": 48.095259,
+      "win_pct": 51.612903,
+      "wins": 400
+     },
+     {
+      "bets": 390,
+      "eligible": 3853,
+      "excluded": {
+       "line_on_wrong_team_suspected": 2,
+       "missing_feature": 65,
+       "no_line": 11,
+       "sources_differ_by_3+": 13
+      },
+      "feature_coverage_pct": 98.326572,
+      "games": 3944,
+      "losses": 181,
+      "matched": 3933,
+      "pushes": 5,
+      "roi_hi": 10.108972,
+      "roi_lo": -7.626959,
+      "roi_pct": 1.142191,
+      "season": 2021,
+      "training_games": 22576,
+      "units": 4.454545,
+      "win_hi": 57.918434,
+      "win_lo": 47.996573,
+      "win_pct": 52.987013,
+      "wins": 204
+     },
+     {
+      "bets": 545,
+      "eligible": 5204,
+      "excluded": {
+       "line_on_wrong_team_suspected": 18,
+       "missing_feature": 228,
+       "no_line": 25
+      },
+      "feature_coverage_pct": 95.799087,
+      "games": 5475,
+      "losses": 234,
+      "matched": 5450,
+      "pushes": 6,
+      "roi_hi": 16.452358,
+      "roi_lo": -0.359148,
+      "roi_pct": 7.93995,
+      "season": 2022,
+      "training_games": 26429,
+      "units": 43.272727,
+      "win_hi": 60.709391,
+      "win_lo": 52.369934,
+      "win_pct": 56.586271,
+      "wins": 305
+     },
+     {
+      "bets": 577,
+      "eligible": 5550,
+      "excluded": {
+       "line_on_wrong_team_suspected": 15,
+       "missing_feature": 149
+      },
+      "feature_coverage_pct": 97.39237,
+      "games": 5714,
+      "losses": 260,
+      "matched": 5714,
+      "pushes": 7,
+      "roi_hi": 10.359052,
+      "roi_lo": -2.9627,
+      "roi_pct": 3.781314,
+      "season": 2023,
+      "training_games": 31633,
+      "units": 21.818182,
+      "win_hi": 58.431871,
+      "win_lo": 50.281337,
+      "win_pct": 54.385965,
+      "wins": 310
+     },
+     {
+      "bets": 749,
+      "eligible": 5274,
+      "excluded": {
+       "line_on_wrong_team_suspected": 1,
+       "missing_feature": 26,
+       "no_line": 425
+      },
+      "feature_coverage_pct": 99.493538,
+      "games": 5726,
+      "losses": 328,
+      "matched": 5301,
+      "pushes": 0,
+      "roi_hi": 13.915278,
+      "roi_lo": 0.773385,
+      "roi_pct": 7.306712,
+      "season": 2024,
+      "training_games": 37183,
+      "units": 54.727273,
+      "win_hi": 59.720731,
+      "win_lo": 52.632468,
+      "win_pct": 56.208278,
+      "wins": 421
+     },
+     {
+      "bets": 850,
+      "eligible": 5381,
+      "excluded": {
+       "missing_feature": 53,
+       "no_line": 330
+      },
+      "feature_coverage_pct": 98.993754,
+      "games": 5764,
+      "losses": 381,
+      "matched": 5434,
+      "pushes": 0,
+      "roi_hi": 11.490999,
+      "roi_lo": -1.043156,
+      "roi_pct": 5.336898,
+      "season": 2025,
+      "training_games": 42457,
+      "units": 45.363636,
+      "win_hi": 58.488982,
+      "win_lo": 51.817381,
+      "win_pct": 55.176471,
+      "wins": 469
+     },
+     {
+      "bets": 803,
+      "eligible": 5699,
+      "excluded": {
+       "line_on_wrong_team_suspected": 18,
+       "missing_feature": 28,
+       "no_line": 7
+      },
+      "feature_coverage_pct": 99.513213,
+      "games": 5752,
+      "losses": 402,
+      "matched": 5745,
+      "pushes": 5,
+      "roi_hi": 1.023198,
+      "roi_lo": -11.510661,
+      "roi_pct": -5.230386,
+      "season": 2026,
+      "training_games": 47838,
+      "units": -42.0,
+      "win_hi": 53.086543,
+      "win_lo": 46.16518,
+      "win_pct": 49.62406,
+      "wins": 396
+     }
+    ]
+   },
+   "C": {
+    "all": {
+     "bets": 7313,
+     "losses": 3370,
+     "pushes": 58,
+     "roi_hi": 4.273237,
+     "roi_lo": 0.093864,
+     "roi_pct": 2.212747,
+     "units": 161.818182,
+     "win_hi": 54.694727,
+     "win_lo": 52.400069,
+     "win_pct": 53.549276,
+     "wins": 3885
+    },
+    "eligible": 41524,
+    "half_point": {
+     "bets": 20072,
+     "losses": 9557,
+     "pushes": 181,
+     "roi_hi": 0.535848,
+     "roi_lo": -2.214023,
+     "roi_pct": -0.809359,
+     "units": -162.454545,
+     "win_hi": 52.647018,
+     "win_lo": 51.258517,
+     "win_pct": 51.953145,
+     "wins": 10334
+    },
+    "one_and_half": {
+     "bets": 1982,
+     "losses": 896,
+     "pushes": 11,
+     "roi_hi": 8.066016,
+     "roi_lo": -0.127621,
+     "roi_pct": 4.100541,
+     "units": 81.272727,
+     "win_hi": 56.728135,
+     "win_lo": 52.335884,
+     "win_pct": 54.540842,
+     "wins": 1075
+    },
+    "seasons": [
+     {
+      "bets": 1059,
+      "eligible": 5514,
+      "excluded": {
+       "missing_feature": 54,
+       "no_line": 13,
+       "sources_differ_by_3+": 22
+      },
+      "feature_coverage_pct": 99.000535,
+      "games": 5603,
+      "losses": 463,
+      "matched": 5590,
+      "pushes": 12,
+      "roi_hi": 11.508246,
+      "roi_lo": 1.368206,
+      "roi_pct": 6.412568,
+      "season": 2019,
+      "training_games": 11308,
+      "units": 67.909091,
+      "win_hi": 58.760188,
+      "win_lo": 52.754394,
+      "win_pct": 55.778415,
+      "wins": 584
+     },
+     {
+      "bets": 1032,
+      "eligible": 5049,
+      "excluded": {
+       "missing_feature": 30,
+       "no_line": 5,
+       "sources_differ_by_3+": 244
+      },
+      "feature_coverage_pct": 99.436937,
+      "games": 5328,
+      "losses": 501,
+      "matched": 5323,
+      "pushes": 14,
+      "roi_hi": 2.25775,
+      "roi_lo": -8.631753,
+      "roi_pct": -3.003876,
+      "season": 2020,
+      "training_games": 16343,
+      "units": -31.0,
+      "win_hi": 53.8482,
+      "win_lo": 47.717601,
+      "win_pct": 50.785855,
+      "wins": 517
+     },
+     {
+      "bets": 567,
+      "eligible": 3853,
+      "excluded": {
+       "line_on_wrong_team_suspected": 2,
+       "missing_feature": 65,
+       "no_line": 11,
+       "sources_differ_by_3+": 13
+      },
+      "feature_coverage_pct": 98.326572,
+      "games": 3944,
+      "losses": 259,
+      "matched": 3933,
+      "pushes": 7,
+      "roi_hi": 10.953309,
+      "roi_lo": -5.584627,
+      "roi_pct": 2.581369,
+      "season": 2021,
+      "training_games": 20966,
+      "units": 14.636364,
+      "win_hi": 57.839956,
+      "win_lo": 49.608947,
+      "win_pct": 53.75,
+      "wins": 301
+     },
+     {
+      "bets": 788,
+      "eligible": 5204,
+      "excluded": {
+       "line_on_wrong_team_suspected": 18,
+       "missing_feature": 228,
+       "no_line": 25
+      },
+      "feature_coverage_pct": 95.799087,
+      "games": 5475,
+      "losses": 348,
+      "matched": 5450,
+      "pushes": 11,
+      "roi_hi": 11.857889,
+      "roi_lo": -0.844079,
+      "roi_pct": 5.329949,
+      "season": 2022,
+      "training_games": 24586,
+      "units": 42.0,
+      "win_hi": 58.674706,
+      "win_lo": 51.698719,
+      "win_pct": 55.212355,
+      "wins": 429
+     },
+     {
+      "bets": 785,
+      "eligible": 5550,
+      "excluded": {
+       "line_on_wrong_team_suspected": 15,
+       "missing_feature": 149
+      },
+      "feature_coverage_pct": 97.39237,
+      "games": 5714,
+      "losses": 354,
+      "matched": 5714,
+      "pushes": 9,
+      "roi_hi": 10.41382,
+      "roi_lo": -3.30998,
+      "roi_pct": 3.775333,
+      "season": 2023,
+      "training_games": 29329,
+      "units": 29.636364,
+      "win_hi": 57.855683,
+      "win_lo": 50.864038,
+      "win_pct": 54.381443,
+      "wins": 422
+     },
+     {
+      "bets": 931,
+      "eligible": 5274,
+      "excluded": {
+       "line_on_wrong_team_suspected": 1,
+       "missing_feature": 26,
+       "no_line": 425
+      },
+      "feature_coverage_pct": 99.493538,
+      "games": 5726,
+      "losses": 404,
+      "matched": 5301,
+      "pushes": 0,
+      "roi_hi": 13.879251,
+      "roi_lo": 2.044422,
+      "roi_pct": 8.065619,
+      "season": 2024,
+      "training_games": 34463,
+      "units": 75.090909,
+      "win_hi": 59.755832,
+      "win_lo": 53.40148,
+      "win_pct": 56.6058,
+      "wins": 527
+     },
+     {
+      "bets": 1120,
+      "eligible": 5381,
+      "excluded": {
+       "missing_feature": 53,
+       "no_line": 330
+      },
+      "feature_coverage_pct": 98.993754,
+      "games": 5764,
+      "losses": 516,
+      "matched": 5434,
+      "pushes": 0,
+      "roi_hi": 8.209926,
+      "roi_lo": -2.314102,
+      "roi_pct": 2.954545,
+      "season": 2025,
+      "training_games": 39360,
+      "units": 33.090909,
+      "win_hi": 56.829384,
+      "win_lo": 51.000902,
+      "win_pct": 53.928571,
+      "wins": 604
+     },
+     {
+      "bets": 1031,
+      "eligible": 5699,
+      "excluded": {
+       "line_on_wrong_team_suspected": 18,
+       "missing_feature": 28,
+       "no_line": 7
+      },
+      "feature_coverage_pct": 99.513213,
+      "games": 5752,
+      "losses": 525,
+      "matched": 5745,
+      "pushes": 5,
+      "roi_hi": -1.269868,
+      "roi_lo": -12.367686,
+      "roi_pct": -6.745437,
+      "season": 2026,
+      "training_games": 44321,
+      "units": -69.545455,
+      "win_hi": 51.887686,
+      "win_lo": 45.781859,
+      "win_pct": 48.830409,
+      "wins": 501
+     }
+    ]
+   }
+  }
+ },
+ "leakage": {
+  "missing_by_input": {
+   "new_coach_diff": 646,
+   "ret_min_diff": 646,
+   "ret_min_diff_x_early": 646
+  },
+  "missing_feature_games": 633,
+  "pregame_possessions_from_snapshot": {
+   "2016": {
+    "n": 5292,
+    "r2": 0.955263,
+    "rmse": 0.818014
+   },
+   "2017": {
+    "n": 5535,
+    "r2": 0.931915,
+    "rmse": 1.069204
+   },
+   "2018": {
+    "n": 5540,
+    "r2": 0.921337,
+    "rmse": 1.119786
+   },
+   "2019": {
+    "n": 5603,
+    "r2": 0.957987,
+    "rmse": 0.819342
+   },
+   "2020": {
+    "n": 5328,
+    "r2": 0.943851,
+    "rmse": 0.952403
+   },
+   "2021": {
+    "n": 3944,
+    "r2": 0.927777,
+    "rmse": 1.037809
+   },
+   "2022": {
+    "n": 5475,
+    "r2": 0.935511,
+    "rmse": 0.934814
+   },
+   "2023": {
+    "n": 5714,
+    "r2": 0.932091,
+    "rmse": 0.981962
+   },
+   "2024": {
+    "n": 5726,
+    "r2": 0.935456,
+    "rmse": 0.909981
+   },
+   "2025": {
+    "n": 5764,
+    "r2": 0.926565,
+    "rmse": 0.98675
+   },
+   "2026": {
+    "n": 5752,
+    "r2": 0.90134,
+    "rmse": 1.222683
+   }
+  },
+  "roster_by_season": {
+   "2015": {
+    "newcomer_share": 0.32276,
+    "returner_share_of_current_minutes": 0.646724,
+    "returning_minutes": 0.564368,
+    "transfer_share": 0.030516
+   },
+   "2016": {
+    "newcomer_share": 0.331719,
+    "returner_share_of_current_minutes": 0.640141,
+    "returning_minutes": 0.568213,
+    "transfer_share": 0.02814
+   },
+   "2017": {
+    "newcomer_share": 0.324972,
+    "returner_share_of_current_minutes": 0.649706,
+    "returning_minutes": 0.573002,
+    "transfer_share": 0.025322
+   },
+   "2018": {
+    "newcomer_share": 0.328678,
+    "returner_share_of_current_minutes": 0.634722,
+    "returning_minutes": 0.551149,
+    "transfer_share": 0.0366
+   },
+   "2019": {
+    "newcomer_share": 0.345992,
+    "returner_share_of_current_minutes": 0.615087,
+    "returning_minutes": 0.547948,
+    "transfer_share": 0.038922
+   },
+   "2020": {
+    "newcomer_share": 0.327616,
+    "returner_share_of_current_minutes": 0.612466,
+    "returning_minutes": 0.535629,
+    "transfer_share": 0.059918
+   },
+   "2021": {
+    "newcomer_share": 0.302428,
+    "returner_share_of_current_minutes": 0.591526,
+    "returning_minutes": 0.538527,
+    "transfer_share": 0.106046
+   },
+   "2022": {
+    "newcomer_share": 0.195848,
+    "returner_share_of_current_minutes": 0.58972,
+    "returning_minutes": 0.581814,
+    "transfer_share": 0.214433
+   },
+   "2023": {
+    "newcomer_share": 0.241938,
+    "returner_share_of_current_minutes": 0.542294,
+    "returning_minutes": 0.475279,
+    "transfer_share": 0.215768
+   },
+   "2024": {
+    "newcomer_share": 0.240677,
+    "returner_share_of_current_minutes": 0.526144,
+    "returning_minutes": 0.44973,
+    "transfer_share": 0.233179
+   },
+   "2025": {
+    "newcomer_share": 0.25203,
+    "returner_share_of_current_minutes": 0.443629,
+    "returning_minutes": 0.383243,
+    "transfer_share": 0.304341
+   },
+   "2026": {
+    "newcomer_share": 0.307546,
+    "returner_share_of_current_minutes": 0.345196,
+    "returning_minutes": 0.27135,
+    "transfer_share": 0.347258
+   }
+  },
+  "season_to_date_rebuild": {
+   "first_game_rates_equal_league_mean": true,
+   "games": 65396,
+   "max_difference_where_counts_match": 1.1e-05,
+   "note": "The archive here has Division I games only; the stored rates also count games against other divisions, so stored counts can be higher, never lower.",
+   "same_game_count": 26728,
+   "stored_minus_rebuilt_games": {
+    "0.0": 67286,
+    "1.0": 27790,
+    "2.0": 23280,
+    "3.0": 9555,
+    "4.0": 2844,
+    "5.0": 22
+   },
+   "team_days_with_two_games": 1
+  },
+  "snapshot_lag_days": {
+   "max": 1,
+   "missing": 0,
+   "one_day": 130792,
+   "rows": 130792,
+   "two_plus": 0,
+   "zero_or_negative": 0
+  },
+  "strict_runs": {
+   "box-score inputs only (no returning minutes, coach or tempo snapshot)": {
+    "bets": 4991,
+    "eligible": 41524,
+    "losses": 2277,
+    "pushes": 44,
+    "roi_hi": 5.575749,
+    "roi_lo": 0.267039,
+    "roi_pct": 3.010874,
+    "seasons": {
+     "2019": "437-334-9",
+     "2020": "379-343-8",
+     "2021": "174-159-9",
+     "2022": "253-204-8",
+     "2023": "262-208-7",
+     "2024": "357-261-0",
+     "2025": "439-382-0",
+     "2026": "369-386-3"
+    },
+    "units": 150.272727,
+    "win_hi": 55.357391,
+    "win_lo": 52.580653,
+    "win_pct": 53.972104,
+    "wins": 2670
+   },
+   "rates rebuilt from Division I box scores, all-season constants": {
+    "bets": 5256,
+    "eligible": 41524,
+    "losses": 2429,
+    "pushes": 42,
+    "roi_hi": 4.529425,
+    "roi_lo": -0.572474,
+    "roi_pct": 1.956206,
+    "seasons": {
+     "2019": "431-363-10",
+     "2020": "384-344-13",
+     "2021": "199-177-3",
+     "2022": "272-221-5",
+     "2023": "309-265-9",
+     "2024": "385-312-0",
+     "2025": "437-370-0",
+     "2026": "368-377-2"
+    },
+    "units": 102.818182,
+    "win_hi": 54.764874,
+    "win_lo": 52.057871,
+    "win_pct": 53.413886,
+    "wins": 2785
+   },
+   "reference (stored rates, all-season constants)": {
+    "bets": 5548,
+    "eligible": 41524,
+    "losses": 2536,
+    "pushes": 46,
+    "roi_hi": 5.347835,
+    "roi_lo": 0.476566,
+    "roi_pct": 2.890477,
+    "seasons": {
+     "2019": "461-375-10",
+     "2020": "400-375-13",
+     "2021": "204-181-5",
+     "2022": "305-234-6",
+     "2023": "310-260-7",
+     "2024": "421-328-0",
+     "2025": "469-381-0",
+     "2026": "396-402-5"
+    },
+    "units": 160.363636,
+    "win_hi": 55.221613,
+    "win_lo": 52.588274,
+    "win_pct": 53.90767,
+    "wins": 2966
+   },
+   "strict: rebuilt rates, constants from earlier seasons only": {
+    "bets": 5347,
+    "eligible": 41524,
+    "losses": 2471,
+    "pushes": 41,
+    "roi_hi": 4.464269,
+    "roi_lo": -0.548537,
+    "roi_pct": 1.987521,
+    "seasons": {
+     "2019": "458-384-9",
+     "2020": "392-350-14",
+     "2021": "204-183-3",
+     "2022": "275-226-5",
+     "2023": "311-264-8",
+     "2024": "388-314-0",
+     "2025": "439-372-0",
+     "2026": "368-378-2"
+    },
+    "units": 106.272727,
+    "win_hi": 54.769292,
+    "win_lo": 52.085903,
+    "win_pct": 53.430079,
+    "wins": 2835
+   },
+   "without returning minutes": {
+    "bets": 5522,
+    "eligible": 41524,
+    "losses": 2528,
+    "pushes": 47,
+    "roi_hi": 5.167442,
+    "roi_lo": 0.244291,
+    "roi_pct": 2.736163,
+    "seasons": {
+     "2019": "460-374-10",
+     "2020": "403-376-12",
+     "2021": "200-179-7",
+     "2022": "295-231-6",
+     "2023": "309-257-7",
+     "2024": "409-327-0",
+     "2025": "475-381-0",
+     "2026": "396-403-5"
+    },
+    "units": 151.090909,
+    "win_hi": 55.143878,
+    "win_lo": 52.503725,
+    "win_pct": 53.826484,
+    "wins": 2947
+   },
+   "without returning minutes and new coach": {
+    "bets": 5464,
+    "eligible": 41524,
+    "losses": 2508,
+    "pushes": 46,
+    "roi_hi": 4.987149,
+    "roi_lo": 0.082002,
+    "roi_pct": 2.51564,
+    "seasons": {
+     "2019": "461-372-10",
+     "2020": "395-373-11",
+     "2021": "201-185-7",
+     "2022": "285-232-7",
+     "2023": "305-256-7",
+     "2024": "402-304-0",
+     "2025": "467-383-0",
+     "2026": "394-403-4"
+    },
+    "units": 137.454545,
+    "win_hi": 55.034459,
+    "win_lo": 52.379996,
+    "win_pct": 53.709856,
+    "wins": 2910
+   }
+  }
+ },
+ "live_records": {
+  "spread_v1": {
+   "earliest_qualifying": {
+    "close": {
+     "average_decimal": 1.906532,
+     "bets": 120,
+     "break_even_pct": 52.478614,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 55,
+     "max_drawdown": 8.8888,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 15.061345,
+     "roi_lo": -10.74675,
+     "roi_pct": 3.191763,
+     "units": 3.8301,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 62.813871,
+     "win_lo": 45.260969,
+     "win_pct": 54.166667,
+     "wins": 65
+    },
+    "delay15": {
+     "average_decimal": 1.901171,
+     "bets": 118,
+     "break_even_pct": 52.633511,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 50,
+     "max_drawdown": 5.0909,
+     "no_line": 2,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 22.012162,
+     "roi_lo": -4.741362,
+     "roi_pct": 9.942783,
+     "units": 11.7325,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 66.164152,
+     "win_lo": 48.609144,
+     "win_pct": 57.627119,
+     "wins": 68
+    },
+    "delay30": {
+     "average_decimal": 1.902819,
+     "bets": 102,
+     "break_even_pct": 52.590504,
+     "days": 10,
+     "first": "2026-12-11",
+     "last": "2026-12-20",
+     "losses": 45,
+     "max_drawdown": 5.0909,
+     "no_line": 18,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 18.798959,
+     "roi_lo": -7.653336,
+     "roi_pct": 6.677797,
+     "units": 6.8114,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 65.130667,
+     "win_lo": 46.207045,
+     "win_pct": 55.882353,
+     "wins": 57
+    },
+    "delay5": {
+     "average_decimal": 1.902089,
+     "bets": 119,
+     "break_even_pct": 52.610099,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 50,
+     "max_drawdown": 5.0909,
+     "no_line": 1,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 23.611327,
+     "roi_lo": -4.922457,
+     "roi_pct": 10.731136,
+     "units": 12.7701,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 66.465586,
+     "win_lo": 49.001504,
+     "win_pct": 57.983193,
+     "wins": 69
+    },
+    "delay60": {
+     "average_decimal": 1.903118,
+     "bets": 106,
+     "break_even_pct": 52.583726,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 41,
+     "max_drawdown": 5.0909,
+     "no_line": 14,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 34.47027,
+     "roi_lo": -0.762281,
+     "roi_pct": 17.192503,
+     "units": 18.2241,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 70.041117,
+     "win_lo": 51.808557,
+     "win_pct": 61.320755,
+     "wins": 65
+    },
+    "entry": {
+     "average_decimal": 1.902101,
+     "bets": 120,
+     "break_even_pct": 52.607971,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 50,
+     "max_drawdown": 5.0909,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 24.120065,
+     "roi_lo": -4.464363,
+     "roi_pct": 11.283388,
+     "units": 13.5401,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 66.761648,
+     "win_lo": 49.388033,
+     "win_pct": 58.333333,
+     "wins": 70
+    },
+    "played": 120,
+    "qualified": 155
+   },
+   "gameday": {
+    "close": {
+     "average_decimal": 1.910754,
+     "bets": 84,
+     "break_even_pct": 52.360775,
+     "days": 10,
+     "first": "2026-12-09",
+     "last": "2026-12-18",
+     "losses": 40,
+     "max_drawdown": 9.5718,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 14.17611,
+     "roi_lo": -23.1289,
+     "roi_pct": -0.17199,
+     "units": -0.1445,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 62.721553,
+     "win_lo": 41.832106,
+     "win_pct": 52.380952,
+     "wins": 44
+    },
+    "delay15": {
+     "average_decimal": 1.898791,
+     "bets": 84,
+     "break_even_pct": 52.696776,
+     "days": 10,
+     "first": "2026-12-09",
+     "last": "2026-12-18",
+     "losses": 36,
+     "max_drawdown": 5.457,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 22.447572,
+     "roi_lo": -13.839102,
+     "roi_pct": 8.717242,
+     "units": 7.3225,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 67.184023,
+     "win_lo": 46.476953,
+     "win_pct": 57.142857,
+     "wins": 48
+    },
+    "delay30": {
+     "average_decimal": 1.898297,
+     "bets": 74,
+     "break_even_pct": 52.711928,
+     "days": 9,
+     "first": "2026-12-10",
+     "last": "2026-12-18",
+     "losses": 32,
+     "max_drawdown": 5.457,
+     "no_line": 10,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 23.462043,
+     "roi_lo": -18.340505,
+     "roi_pct": 8.222161,
+     "units": 6.0844,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 67.433881,
+     "win_lo": 45.412743,
+     "win_pct": 56.756757,
+     "wins": 42
+    },
+    "delay5": {
+     "average_decimal": 1.89917,
+     "bets": 84,
+     "break_even_pct": 52.68618,
+     "days": 10,
+     "first": "2026-12-09",
+     "last": "2026-12-18",
+     "losses": 36,
+     "max_drawdown": 5.457,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 22.492205,
+     "roi_lo": -13.819403,
+     "roi_pct": 8.790614,
+     "units": 7.3841,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 67.184023,
+     "win_lo": 46.476953,
+     "win_pct": 57.142857,
+     "wins": 48
+    },
+    "delay60": {
+     "average_decimal": 1.895008,
+     "bets": 75,
+     "break_even_pct": 52.802785,
+     "days": 9,
+     "first": "2026-12-09",
+     "last": "2026-12-17",
+     "losses": 31,
+     "max_drawdown": 5.1525,
+     "no_line": 9,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 24.612396,
+     "roi_lo": -14.059469,
+     "roi_pct": 11.440684,
+     "units": 8.5805,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 69.122271,
+     "win_lo": 47.366516,
+     "win_pct": 58.666667,
+     "wins": 44
+    },
+    "entry": {
+     "average_decimal": 1.89917,
+     "bets": 84,
+     "break_even_pct": 52.68618,
+     "days": 10,
+     "first": "2026-12-09",
+     "last": "2026-12-18",
+     "losses": 36,
+     "max_drawdown": 5.457,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 22.492205,
+     "roi_lo": -13.819403,
+     "roi_pct": 8.790614,
+     "units": 7.3841,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 67.184023,
+     "win_lo": 46.476953,
+     "win_pct": 57.142857,
+     "wins": 48
+    },
+    "played": 84,
+    "qualified": 95
+   },
+   "latest_pretip": {
+    "close": {
+     "average_decimal": 1.906785,
+     "bets": 113,
+     "break_even_pct": 52.472079,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 53,
+     "max_drawdown": 11.5977,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 14.976497,
+     "roi_lo": -15.248725,
+     "roi_pct": 1.143019,
+     "units": 1.2916,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 62.044755,
+     "win_lo": 43.94627,
+     "win_pct": 53.097345,
+     "wins": 60
+    },
+    "delay15": {
+     "average_decimal": 1.899629,
+     "bets": 113,
+     "break_even_pct": 52.67399,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 49,
+     "max_drawdown": 7.228,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 21.896563,
+     "roi_lo": -8.628857,
+     "roi_pct": 7.902943,
+     "units": 8.9303,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 65.407454,
+     "win_lo": 47.430455,
+     "win_pct": 56.637168,
+     "wins": 64
+    },
+    "delay30": {
+     "average_decimal": 1.899062,
+     "bets": 103,
+     "break_even_pct": 52.689044,
+     "days": 11,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 45,
+     "max_drawdown": 7.228,
+     "no_line": 10,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 22.826104,
+     "roi_lo": -10.644061,
+     "roi_pct": 7.468196,
+     "units": 7.6922,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 65.49157,
+     "win_lo": 46.675992,
+     "win_pct": 56.31068,
+     "wins": 58
+    },
+    "delay5": {
+     "average_decimal": 1.899829,
+     "bets": 112,
+     "break_even_pct": 52.668659,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 49,
+     "max_drawdown": 7.228,
+     "no_line": 1,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 20.960048,
+     "roi_lo": -9.082531,
+     "roi_pct": 7.216846,
+     "units": 8.0829,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 65.078834,
+     "win_lo": 47.00665,
+     "win_pct": 56.25,
+     "wins": 63
+    },
+    "delay60": {
+     "average_decimal": 1.89716,
+     "bets": 103,
+     "break_even_pct": 52.741449,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 43,
+     "max_drawdown": 5.97,
+     "no_line": 10,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 26.624625,
+     "roi_lo": -7.856121,
+     "roi_pct": 10.862482,
+     "units": 11.1884,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 67.311264,
+     "win_lo": 48.600163,
+     "win_pct": 58.252427,
+     "wins": 60
+    },
+    "entry": {
+     "average_decimal": 1.900261,
+     "bets": 113,
+     "break_even_pct": 52.656313,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 49,
+     "max_drawdown": 7.228,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 21.965807,
+     "roi_lo": -8.575036,
+     "roi_pct": 7.957486,
+     "units": 8.992,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 65.407454,
+     "win_lo": 47.430455,
+     "win_pct": 56.637168,
+     "wins": 64
+    },
+    "played": 113,
+    "qualified": 147
+   },
+   "original": {
+    "close": {
+     "average_decimal": 1.904801,
+     "bets": 105,
+     "break_even_pct": 52.527599,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 48,
+     "max_drawdown": 8.6594,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 16.232144,
+     "roi_lo": -12.966265,
+     "roi_pct": 3.367192,
+     "units": 3.5356,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 63.494465,
+     "win_lo": 44.774442,
+     "win_pct": 54.285714,
+     "wins": 57
+    },
+    "delay15": {
+     "average_decimal": 1.900623,
+     "bets": 104,
+     "break_even_pct": 52.648687,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 43,
+     "max_drawdown": 4.7782,
+     "no_line": 1,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 25.32683,
+     "roi_lo": -5.132444,
+     "roi_pct": 11.953051,
+     "units": 12.4312,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 67.645088,
+     "win_lo": 49.046081,
+     "win_pct": 58.653846,
+     "wins": 61
+    },
+    "delay30": {
+     "average_decimal": 1.90235,
+     "bets": 89,
+     "break_even_pct": 52.603804,
+     "days": 10,
+     "first": "2026-12-11",
+     "last": "2026-12-20",
+     "losses": 39,
+     "max_drawdown": 4.7258,
+     "no_line": 16,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 19.898791,
+     "roi_lo": -8.982404,
+     "roi_pct": 7.314654,
+     "units": 6.51,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 66.019948,
+     "win_lo": 45.828208,
+     "win_pct": 56.179775,
+     "wins": 50
+    },
+    "delay5": {
+     "average_decimal": 1.901572,
+     "bets": 104,
+     "break_even_pct": 52.624674,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 43,
+     "max_drawdown": 4.6453,
+     "no_line": 1,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 25.788589,
+     "roi_lo": -5.447799,
+     "roi_pct": 12.008028,
+     "units": 12.4883,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 67.645088,
+     "win_lo": 49.046081,
+     "win_pct": 58.653846,
+     "wins": 61
+    },
+    "delay60": {
+     "average_decimal": 1.901866,
+     "bets": 92,
+     "break_even_pct": 52.618337,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 34,
+     "max_drawdown": 4.296,
+     "no_line": 13,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 39.340979,
+     "roi_lo": 0.857692,
+     "roi_pct": 20.490697,
+     "units": 18.8514,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 72.198366,
+     "win_lo": 52.842989,
+     "win_pct": 63.043478,
+     "wins": 58
+    },
+    "entry": {
+     "average_decimal": 1.901848,
+     "bets": 105,
+     "break_even_pct": 52.61532,
+     "days": 12,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 43,
+     "max_drawdown": 4.7923,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 26.229814,
+     "roi_lo": -4.656791,
+     "roi_pct": 12.705885,
+     "units": 13.3412,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 67.972101,
+     "win_lo": 49.484482,
+     "win_pct": 59.047619,
+     "wins": 62
+    },
+    "played": 105,
+    "qualified": 139
+   }
+  },
+  "totals_v1": {
+   "earliest_qualifying": {
+    "close": {
+     "average_decimal": 1.912721,
+     "bets": 276,
+     "break_even_pct": 52.290872,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 138,
+     "max_drawdown": 21.3134,
+     "no_line": 3,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 6.719838,
+     "roi_lo": -15.950276,
+     "roi_pct": -4.409442,
+     "units": -12.1701,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 55.858171,
+     "win_lo": 44.141829,
+     "win_pct": 50.0,
+     "wins": 138
+    },
+    "dk_close": {
+     "average_decimal": 1.910637,
+     "bets": 279,
+     "break_even_pct": 52.347522,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 140,
+     "max_drawdown": 21.5004,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 5.507133,
+     "roi_lo": -15.506596,
+     "roi_pct": -5.011934,
+     "units": -13.9833,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 55.650206,
+     "win_lo": 43.996239,
+     "win_pct": 49.820789,
+     "wins": 139
+    },
+    "dk_open": {
+     "average_decimal": 1.908737,
+     "bets": 279,
+     "break_even_pct": 52.401147,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 133,
+     "max_drawdown": 13.9454,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 10.219374,
+     "roi_lo": -10.448146,
+     "roi_pct": -0.246886,
+     "units": -0.6888,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.118885,
+     "win_lo": 46.477329,
+     "win_pct": 52.329749,
+     "wins": 146
+    },
+    "entry": {
+     "average_decimal": 1.910542,
+     "bets": 276,
+     "break_even_pct": 52.351117,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 134,
+     "max_drawdown": 13.5718,
+     "no_line": 3,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 8.906539,
+     "roi_lo": -12.090772,
+     "roi_pct": -1.668699,
+     "units": -4.6056,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 57.285125,
+     "win_lo": 45.573637,
+     "win_pct": 51.449275,
+     "wins": 142
+    },
+    "played": 279,
+    "qualified": 310
+   },
+   "gameday": {
+    "close": {
+     "average_decimal": 1.912912,
+     "bets": 205,
+     "break_even_pct": 52.285506,
+     "days": 29,
+     "first": "2026-11-19",
+     "last": "2026-12-18",
+     "losses": 102,
+     "max_drawdown": 21.8786,
+     "no_line": 10,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 8.999758,
+     "roi_lo": -17.549163,
+     "roi_pct": -3.887717,
+     "units": -7.9698,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 57.020587,
+     "win_lo": 43.458246,
+     "win_pct": 50.243902,
+     "wins": 103
+    },
+    "dk_close": {
+     "average_decimal": 1.910617,
+     "bets": 215,
+     "break_even_pct": 52.347981,
+     "days": 29,
+     "first": "2026-11-19",
+     "last": "2026-12-18",
+     "losses": 109,
+     "max_drawdown": 21.3188,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 6.274464,
+     "roi_lo": -18.322665,
+     "roi_pct": -6.003252,
+     "units": -12.907,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 55.938442,
+     "win_lo": 42.690703,
+     "win_pct": 49.302326,
+     "wins": 106
+    },
+    "dk_open": {
+     "average_decimal": 1.909147,
+     "bets": 215,
+     "break_even_pct": 52.389696,
+     "days": 29,
+     "first": "2026-11-19",
+     "last": "2026-12-18",
+     "losses": 103,
+     "max_drawdown": 13.683,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 10.116595,
+     "roi_lo": -11.114221,
+     "roi_pct": -0.669547,
+     "units": -1.4395,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.675081,
+     "win_lo": 45.437485,
+     "win_pct": 52.093023,
+     "wins": 112
+    },
+    "entry": {
+     "average_decimal": 1.911548,
+     "bets": 205,
+     "break_even_pct": 52.321965,
+     "days": 29,
+     "first": "2026-11-19",
+     "last": "2026-12-18",
+     "losses": 101,
+     "max_drawdown": 20.1294,
+     "no_line": 10,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 10.094964,
+     "roi_lo": -16.773253,
+     "roi_pct": -3.089173,
+     "units": -6.3328,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 57.498785,
+     "win_lo": 43.937711,
+     "win_pct": 50.731707,
+     "wins": 104
+    },
+    "played": 215,
+    "qualified": 227
+   },
+   "latest_pretip": {
+    "close": {
+     "average_decimal": 1.912438,
+     "bets": 226,
+     "break_even_pct": 52.298479,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 111,
+     "max_drawdown": 23.2233,
+     "no_line": 10,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 9.400772,
+     "roi_lo": -15.20686,
+     "roi_pct": -2.666647,
+     "units": -6.0266,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 57.333208,
+     "win_lo": 44.407122,
+     "win_pct": 50.884956,
+     "wins": 115
+    },
+    "dk_close": {
+     "average_decimal": 1.909682,
+     "bets": 236,
+     "break_even_pct": 52.373834,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 118,
+     "max_drawdown": 22.6217,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 6.063495,
+     "roi_lo": -15.451111,
+     "roi_pct": -4.697381,
+     "units": -11.0858,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 56.327847,
+     "win_lo": 43.672153,
+     "win_pct": 50.0,
+     "wins": 118
+    },
+    "dk_open": {
+     "average_decimal": 1.90879,
+     "bets": 236,
+     "break_even_pct": 52.399468,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 112,
+     "max_drawdown": 15.0195,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 10.260694,
+     "roi_lo": -9.692302,
+     "roi_pct": 0.149309,
+     "units": 0.3524,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.821445,
+     "win_lo": 46.18186,
+     "win_pct": 52.542373,
+     "wins": 124
+    },
+    "entry": {
+     "average_decimal": 1.911194,
+     "bets": 226,
+     "break_even_pct": 52.331629,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 110,
+     "max_drawdown": 21.3829,
+     "no_line": 10,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 10.450675,
+     "roi_lo": -14.520866,
+     "roi_pct": -1.97755,
+     "units": -4.4693,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 57.767045,
+     "win_lo": 44.84345,
+     "win_pct": 51.327434,
+     "wins": 116
+    },
+    "played": 236,
+    "qualified": 265
+   },
+   "original": {
+    "close": {
+     "average_decimal": 1.913607,
+     "bets": 239,
+     "break_even_pct": 52.266394,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 119,
+     "max_drawdown": 16.7824,
+     "no_line": 2,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 8.4091,
+     "roi_lo": -16.193205,
+     "roi_pct": -3.936234,
+     "units": -9.4076,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 56.494481,
+     "win_lo": 43.917311,
+     "win_pct": 50.209205,
+     "wins": 120
+    },
+    "dk_close": {
+     "average_decimal": 1.910078,
+     "bets": 241,
+     "break_even_pct": 52.36274,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 121,
+     "max_drawdown": 17.0664,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 6.810552,
+     "roi_lo": -16.823631,
+     "roi_pct": -5.101946,
+     "units": -12.2957,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 56.058635,
+     "win_lo": 43.532937,
+     "win_pct": 49.792531,
+     "wins": 120
+    },
+    "dk_open": {
+     "average_decimal": 1.907985,
+     "bets": 241,
+     "break_even_pct": 52.421936,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 115,
+     "max_drawdown": 12.1067,
+     "no_line": 0,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 11.862186,
+     "roi_lo": -12.350423,
+     "roi_pct": -0.405284,
+     "units": -0.9767,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.502829,
+     "win_lo": 45.989874,
+     "win_pct": 52.282158,
+     "wins": 126
+    },
+    "entry": {
+     "average_decimal": 1.910459,
+     "bets": 239,
+     "break_even_pct": 52.353623,
+     "days": 31,
+     "first": "2026-11-19",
+     "last": "2026-12-20",
+     "losses": 115,
+     "max_drawdown": 11.8358,
+     "no_line": 2,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 11.405606,
+     "roi_lo": -12.482302,
+     "roi_pct": -0.854741,
+     "units": -2.0428,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.13731,
+     "win_lo": 45.568811,
+     "win_pct": 51.882845,
+     "wins": 124
+    },
+    "played": 241,
+    "qualified": 268
+   }
+  },
+  "totals_v1_fanduel": {
+   "earliest_qualifying": {
+    "close": {
+     "average_decimal": 1.911895,
+     "bets": 82,
+     "break_even_pct": 52.314365,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 42,
+     "max_drawdown": 11.0615,
+     "no_line": 197,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 13.118718,
+     "roi_lo": -27.263648,
+     "roi_pct": -6.88319,
+     "units": -5.6442,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 59.409228,
+     "win_lo": 38.260896,
+     "win_pct": 48.780488,
+     "wins": 40
+    },
+    "delay15": {
+     "average_decimal": 1.917183,
+     "bets": 70,
+     "break_even_pct": 52.169134,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 34,
+     "max_drawdown": 9.4124,
+     "no_line": 209,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 16.26143,
+     "roi_lo": -18.391539,
+     "roi_pct": -1.358391,
+     "units": -0.9509,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 62.754122,
+     "win_lo": 39.954384,
+     "win_pct": 51.428571,
+     "wins": 36
+    },
+    "delay30": {
+     "average_decimal": 1.916253,
+     "bets": 67,
+     "break_even_pct": 52.194319,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 32,
+     "max_drawdown": 7.4124,
+     "no_line": 212,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 18.661658,
+     "roi_lo": -18.377643,
+     "roi_pct": 0.20339,
+     "units": 0.1363,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 63.749613,
+     "win_lo": 40.485195,
+     "win_pct": 52.238806,
+     "wins": 35
+    },
+    "delay5": {
+     "average_decimal": 1.918002,
+     "bets": 68,
+     "break_even_pct": 52.146618,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 33,
+     "max_drawdown": 9.4124,
+     "no_line": 211,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 17.184071,
+     "roi_lo": -18.811139,
+     "roi_pct": -1.264654,
+     "units": -0.86,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 62.949155,
+     "win_lo": 39.834753,
+     "win_pct": 51.470588,
+     "wins": 35
+    },
+    "delay60": {
+     "average_decimal": 1.912198,
+     "bets": 74,
+     "break_even_pct": 52.305694,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 37,
+     "max_drawdown": 10.3171,
+     "no_line": 205,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 15.108062,
+     "roi_lo": -24.079662,
+     "roi_pct": -4.293073,
+     "units": -3.1769,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 61.107405,
+     "win_lo": 38.892595,
+     "win_pct": 50.0,
+     "wins": 37
+    },
+    "entry": {
+     "average_decimal": 1.914598,
+     "bets": 82,
+     "break_even_pct": 52.239988,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 39,
+     "max_drawdown": 9.4557,
+     "no_line": 197,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 16.820579,
+     "roi_lo": -17.016554,
+     "roi_pct": 0.459757,
+     "units": 0.377,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 62.89502,
+     "win_lo": 41.764733,
+     "win_pct": 52.439024,
+     "wins": 43
+    },
+    "played": 279,
+    "qualified": 310
+   },
+   "gameday": {
+    "close": {
+     "average_decimal": 1.912665,
+     "bets": 54,
+     "break_even_pct": 52.293643,
+     "days": 9,
+     "first": "2026-12-09",
+     "last": "2026-12-18",
+     "losses": 28,
+     "max_drawdown": 11.0491,
+     "no_line": 161,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 17.015083,
+     "roi_lo": -36.907805,
+     "roi_pct": -7.999063,
+     "units": -4.3195,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 61.1483,
+     "win_lo": 35.393973,
+     "win_pct": 48.148148,
+     "wins": 26
+    },
+    "delay15": {
+     "average_decimal": 1.910769,
+     "bets": 46,
+     "break_even_pct": 52.345134,
+     "days": 8,
+     "first": "2026-12-10",
+     "last": "2026-12-18",
+     "losses": 25,
+     "max_drawdown": 11.0871,
+     "no_line": 169,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 0.884625,
+     "roi_lo": -36.189359,
+     "roi_pct": -12.719007,
+     "units": -5.8507,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 59.819819,
+     "win_lo": 32.154734,
+     "win_pct": 45.652174,
+     "wins": 21
+    },
+    "delay30": {
+     "average_decimal": 1.911684,
+     "bets": 45,
+     "break_even_pct": 52.319729,
+     "days": 8,
+     "first": "2026-12-10",
+     "last": "2026-12-18",
+     "losses": 25,
+     "max_drawdown": 11.0871,
+     "no_line": 170,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": -0.370013,
+     "roi_lo": -36.335752,
+     "roi_pct": -14.934018,
+     "units": -6.7203,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.823866,
+     "win_lo": 30.93893,
+     "win_pct": 44.444444,
+     "wins": 20
+    },
+    "delay5": {
+     "average_decimal": 1.910769,
+     "bets": 46,
+     "break_even_pct": 52.345134,
+     "days": 8,
+     "first": "2026-12-10",
+     "last": "2026-12-18",
+     "losses": 25,
+     "max_drawdown": 11.0871,
+     "no_line": 169,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 0.884625,
+     "roi_lo": -36.189359,
+     "roi_pct": -12.719007,
+     "units": -5.8507,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 59.819819,
+     "win_lo": 32.154734,
+     "win_pct": 45.652174,
+     "wins": 21
+    },
+    "delay60": {
+     "average_decimal": 1.912237,
+     "bets": 48,
+     "break_even_pct": 52.304292,
+     "days": 8,
+     "first": "2026-12-09",
+     "last": "2026-12-17",
+     "losses": 24,
+     "max_drawdown": 9.9486,
+     "no_line": 167,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 23.292467,
+     "roi_lo": -30.572091,
+     "roi_pct": -4.270081,
+     "units": -2.0496,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 63.61067,
+     "win_lo": 36.38933,
+     "win_pct": 50.0,
+     "wins": 24
+    },
+    "entry": {
+     "average_decimal": 1.909858,
+     "bets": 54,
+     "break_even_pct": 52.369948,
+     "days": 9,
+     "first": "2026-12-09",
+     "last": "2026-12-18",
+     "losses": 27,
+     "max_drawdown": 11.0871,
+     "no_line": 161,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 18.735284,
+     "roi_lo": -29.182329,
+     "roi_pct": -4.430431,
+     "units": -2.3924,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 62.885417,
+     "win_lo": 37.114583,
+     "win_pct": 50.0,
+     "wins": 27
+    },
+    "played": 215,
+    "qualified": 227
+   },
+   "latest_pretip": {
+    "close": {
+     "average_decimal": 1.913006,
+     "bets": 72,
+     "break_even_pct": 52.284246,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 38,
+     "max_drawdown": 13.5512,
+     "no_line": 164,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 9.971013,
+     "roi_lo": -30.594679,
+     "roi_pct": -9.72705,
+     "units": -7.0035,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.59933,
+     "win_lo": 36.12651,
+     "win_pct": 47.222222,
+     "wins": 34
+    },
+    "delay15": {
+     "average_decimal": 1.911091,
+     "bets": 64,
+     "break_even_pct": 52.335373,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 34,
+     "max_drawdown": 12.3561,
+     "no_line": 172,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": -0.68452,
+     "roi_lo": -24.630167,
+     "roi_pct": -10.346672,
+     "units": -6.6219,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.927913,
+     "win_lo": 35.175987,
+     "win_pct": 46.875,
+     "wins": 30
+    },
+    "delay30": {
+     "average_decimal": 1.911122,
+     "bets": 63,
+     "break_even_pct": 52.334649,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 34,
+     "max_drawdown": 12.3561,
+     "no_line": 173,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": -1.503912,
+     "roi_lo": -25.376173,
+     "roi_pct": -11.891167,
+     "units": -7.4914,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.210748,
+     "win_lo": 34.308864,
+     "win_pct": 46.031746,
+     "wins": 29
+    },
+    "delay5": {
+     "average_decimal": 1.911091,
+     "bets": 64,
+     "break_even_pct": 52.335373,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 34,
+     "max_drawdown": 12.3561,
+     "no_line": 172,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": -0.68452,
+     "roi_lo": -24.630167,
+     "roi_pct": -10.346672,
+     "units": -6.6219,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 58.927913,
+     "win_lo": 35.175987,
+     "win_pct": 46.875,
+     "wins": 30
+    },
+    "delay60": {
+     "average_decimal": 1.91155,
+     "bets": 66,
+     "break_even_pct": 52.322744,
+     "days": 10,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 33,
+     "max_drawdown": 11.1781,
+     "no_line": 170,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 15.273931,
+     "roi_lo": -22.63081,
+     "roi_pct": -4.273888,
+     "units": -2.8208,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 61.726312,
+     "win_lo": 38.273688,
+     "win_pct": 50.0,
+     "wins": 33
+    },
+    "entry": {
+     "average_decimal": 1.909823,
+     "bets": 72,
+     "break_even_pct": 52.370448,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 36,
+     "max_drawdown": 12.3561,
+     "no_line": 164,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 13.174593,
+     "roi_lo": -21.7073,
+     "roi_pct": -4.448731,
+     "units": -3.2031,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 61.252908,
+     "win_lo": 38.747092,
+     "win_pct": 50.0,
+     "wins": 36
+    },
+    "played": 236,
+    "qualified": 265
+   },
+   "original": {
+    "close": {
+     "average_decimal": 1.91163,
+     "bets": 72,
+     "break_even_pct": 52.321998,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 37,
+     "max_drawdown": 10.5594,
+     "no_line": 169,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 16.389781,
+     "roi_lo": -32.677935,
+     "roi_pct": -7.152979,
+     "units": -5.1501,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 59.930245,
+     "win_lo": 37.432674,
+     "win_pct": 48.611111,
+     "wins": 35
+    },
+    "delay15": {
+     "average_decimal": 1.915476,
+     "bets": 61,
+     "break_even_pct": 52.214927,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 30,
+     "max_drawdown": 9.2262,
+     "no_line": 180,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 16.952664,
+     "roi_lo": -25.730806,
+     "roi_pct": -2.601103,
+     "units": -1.5867,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 62.939605,
+     "win_lo": 38.602618,
+     "win_pct": 50.819672,
+     "wins": 31
+    },
+    "delay30": {
+     "average_decimal": 1.914225,
+     "bets": 59,
+     "break_even_pct": 52.24867,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 29,
+     "max_drawdown": 8.2771,
+     "no_line": 182,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 17.522446,
+     "roi_lo": -25.809865,
+     "roi_pct": -2.541573,
+     "units": -1.4995,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 63.156163,
+     "win_lo": 38.435143,
+     "win_pct": 50.847458,
+     "wins": 30
+    },
+    "delay5": {
+     "average_decimal": 1.916363,
+     "bets": 59,
+     "break_even_pct": 52.190529,
+     "days": 10,
+     "first": "2026-12-10",
+     "last": "2026-12-20",
+     "losses": 29,
+     "max_drawdown": 9.2262,
+     "no_line": 182,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 18.248725,
+     "roi_lo": -26.727137,
+     "roi_pct": -2.535193,
+     "units": -1.4958,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 63.156163,
+     "win_lo": 38.435143,
+     "win_pct": 50.847458,
+     "wins": 30
+    },
+    "delay60": {
+     "average_decimal": 1.911805,
+     "bets": 66,
+     "break_even_pct": 52.315807,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 32,
+     "max_drawdown": 8.2262,
+     "no_line": 175,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 20.18822,
+     "roi_lo": -23.473397,
+     "roi_pct": -1.375623,
+     "units": -0.9079,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 63.153037,
+     "win_lo": 39.710591,
+     "win_pct": 51.515152,
+     "wins": 34
+    },
+    "entry": {
+     "average_decimal": 1.912906,
+     "bets": 72,
+     "break_even_pct": 52.285684,
+     "days": 11,
+     "first": "2026-12-09",
+     "last": "2026-12-20",
+     "losses": 34,
+     "max_drawdown": 9.2695,
+     "no_line": 169,
+     "no_price": 0,
+     "pushes": 0,
+     "roi_hi": 20.68563,
+     "roi_lo": -22.574484,
+     "roi_pct": 1.029447,
+     "units": 0.7412,
+     "unresolved": 0,
+     "voids": 0,
+     "win_hi": 63.87349,
+     "win_lo": 41.40067,
+     "win_pct": 52.777778,
+     "wins": 38
+    },
+    "played": 241,
+    "qualified": 268
+   }
+  }
+ },
+ "protocol": {
+  "alpha_per_model_one_sided": 0.025,
+  "bets_per_season": {
+   "spread_backtest_median": 768.5
+  },
+  "boundaries": [
+   {
+    "bets": 250,
+    "information": 0.041667,
+    "one_sided_p_needed": 0.0,
+    "roi_needed_pct": 49.554946,
+    "z_needed": 7.941345
+   },
+   {
+    "bets": 500,
+    "information": 0.083333,
+    "one_sided_p_needed": 0.0,
+    "roi_needed_pct": 33.869201,
+    "z_needed": 7.67586
+   },
+   {
+    "bets": 1000,
+    "information": 0.166667,
+    "one_sided_p_needed": 0.0,
+    "roi_needed_pct": 16.743982,
+    "z_needed": 5.366558
+   },
+   {
+    "bets": 2000,
+    "information": 0.333333,
+    "one_sided_p_needed": 0.00011,
+    "roi_needed_pct": 8.15113,
+    "z_needed": 3.694621
+   },
+   {
+    "bets": 6000,
+    "information": 1.0,
+    "one_sided_p_needed": 0.024745,
+    "roi_needed_pct": 2.502099,
+    "z_needed": 1.964342
+   }
+  ],
+  "clv_sample_sizes": {
+   "spread_v1": {
+    "bets_to_detect_1pct": 831,
+    "bets_to_detect_2pct": 208,
+    "sd_pct": 9.928304
+   },
+   "totals_v1": {
+    "bets_to_detect_1pct": 729,
+    "bets_to_detect_2pct": 183,
+    "sd_pct": 9.297737
+   }
+  },
+  "design_effect_used": 1.073425,
+  "design_effects": {
+   "backed team-season": 0.998902,
+   "conference of backed team x season": 1.033128,
+   "date and backed team, two-way": 0.965778,
+   "game date": 0.966876,
+   "opposed team-season": 1.073425
+  },
+  "formal_n": 6000,
+  "live_prices": {
+   "spread_v1": {
+    "average_payout": 0.904614,
+    "break_even_pct": 52.539644
+   },
+   "totals_v1": {
+    "average_payout": 0.911034,
+    "break_even_pct": 52.337862
+   }
+  },
+  "sample_sizes": {
+   "spread_v1": [
+    {
+     "bets_80_power": 85332,
+     "bets_90_power": 114235,
+     "true_roi_pct": 0.944559,
+     "true_win_pct": 53
+    },
+    {
+     "bets_80_power": 17446,
+     "bets_90_power": 23356,
+     "true_roi_pct": 2.087327,
+     "true_win_pct": 53.6
+    },
+    {
+     "bets_80_power": 9353,
+     "bets_90_power": 12520,
+     "true_roi_pct": 2.849173,
+     "true_win_pct": 54
+    },
+    {
+     "bets_80_power": 3348,
+     "bets_90_power": 4482,
+     "true_roi_pct": 4.753787,
+     "true_win_pct": 55
+    },
+    {
+     "bets_80_power": 1699,
+     "bets_90_power": 2274,
+     "true_roi_pct": 6.658401,
+     "true_win_pct": 56
+    },
+    {
+     "bets_80_power": 1022,
+     "bets_90_power": 1368,
+     "true_roi_pct": 8.563016,
+     "true_win_pct": 57
+    }
+   ],
+   "totals_v1": [
+    {
+     "bets_80_power": 46432,
+     "bets_90_power": 62159,
+     "true_roi_pct": 1.28481,
+     "true_win_pct": 53
+    },
+    {
+     "bets_80_power": 12945,
+     "bets_90_power": 17329,
+     "true_roi_pct": 2.43143,
+     "true_win_pct": 53.6
+    },
+    {
+     "bets_80_power": 7484,
+     "bets_90_power": 10019,
+     "true_roi_pct": 3.195844,
+     "true_win_pct": 54
+    },
+    {
+     "bets_80_power": 2920,
+     "bets_90_power": 3910,
+     "true_roi_pct": 5.106878,
+     "true_win_pct": 55
+    },
+    {
+     "bets_80_power": 1540,
+     "bets_90_power": 2061,
+     "true_roi_pct": 7.017912,
+     "true_win_pct": 56
+    },
+    {
+     "bets_80_power": 946,
+     "bets_90_power": 1267,
+     "true_roi_pct": 8.928947,
+     "true_win_pct": 57
+    }
+   ]
+  }
+ },
+ "quotes": {
+  "archive_rows_judged": 1260524,
+  "by_reason": [
+   {
+    "n": 7478,
+    "reasons": "EVENT_NOT_MATCHED",
+    "status": "INVALID"
+   },
+   {
+    "n": 3,
+    "reasons": "SPREAD_SIGN_REVERSED",
+    "status": "INVALID"
+   },
+   {
+    "n": 281,
+    "reasons": "WRONG_MARKET_PERIOD",
+    "status": "INVALID"
+   },
+   {
+    "n": 2,
+    "reasons": "EXTREME_OUTLIER",
+    "status": "QUARANTINED"
+   },
+   {
+    "n": 6348,
+    "reasons": "STALE_MARKET",
+    "status": "QUARANTINED"
+   },
+   {
+    "n": 222,
+    "reasons": "TIP_TIME_CONFLICT",
+    "status": "QUARANTINED"
+   }
+  ],
+  "espn_log": {
+   "after_tip": 3,
+   "price_missing": 15,
+   "price_recovered": 16,
+   "rows": 5337
+  },
+  "events_unmatched": 4,
+  "feed_events": 515,
+  "flags": {
+   "": 1233835,
+   "ABNORMAL_MOVE": 29,
+   "BOOK_UPDATE_OLD": 5876,
+   "MARKET_OUTLIER": 8582,
+   "REVERSAL_CHECK_CLEARED": 4,
+   "SECOND_FEED_EVENT": 12210
+  },
+  "incidents": 417,
+  "rules": "quotes-1",
+  "status": {
+   "INVALID": 7762,
+   "QUARANTINED": 6572,
+   "VALID": 1246190
+  }
+ },
+ "reconciliation": {
+  "by_source": {
+   "BET_MISSING_FROM_ORIGINAL:EVENT_NOT_MATCHED_BY_LIVE_CODE": 4,
+   "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW": 25,
+   "DIFFERENT_QUOTE_SELECTED": 2,
+   "FINAL_SCORE_REVISED": 4,
+   "NO_QUOTE": 2,
+   "PRICE_VERIFIED_FROM_SECOND_ARCHIVE": 2,
+   "SPREAD_SIGN_REVERSED": 1
+  },
+  "changes": [
+   {
+    "away": "Butler",
+    "away_pts": 76.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "SPREAD_SIGN_REVERSED",
+    "event_id": "cbb:401902286",
+    "evidence": "first quote +9.5 seen 2026-12-18T21:12:00Z is INVALID (2026-12-18.csv.gz#97345); entry uses the next verified quote -9.5 seen 2026-12-18T21:18:00Z (2026-12-18.csv.gz#98584)",
+    "game_date": "2026-12-19",
+    "graded_at": "FanDuel first line",
+    "home": "Georgia Tech",
+    "home_pts": 68.0,
+    "independent_grade": "L",
+    "independent_line": -9.5,
+    "model": "spread_v1",
+    "original_grade": "W",
+    "original_line": 9.5,
+    "original_profit": 0.9091,
+    "pick": "Butler",
+    "profit_change": -1.9091,
+    "record": "original"
+   },
+   {
+    "away": "Denver",
+    "away_pts": 78.0,
+    "corrected_profit": 0.952381,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "DIFFERENT_QUOTE_SELECTED",
+    "event_id": "cbb:401925945",
+    "evidence": "original 147.5 at -110.0 seen 2026-12-15T00:00:00Z; verified 146.5 at -105.0 seen 2026-12-14T00:34:00Z (2026-12-14.csv.gz#1609).",
+    "game_date": "2026-12-14",
+    "graded_at": "FanDuel first line",
+    "home": "Utah Tech",
+    "home_pts": 89.0,
+    "independent_grade": "W",
+    "independent_line": 146.5,
+    "model": "totals_v1",
+    "original_grade": "W",
+    "original_line": 147.5,
+    "original_profit": 0.909,
+    "pick": "Over",
+    "profit_change": 0.0434,
+    "record": "original"
+   },
+   {
+    "away": "Southeastern Louisiana",
+    "away_pts": 55.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:EVENT_NOT_MATCHED_BY_LIVE_CODE",
+    "event_id": "cbb:401929007",
+    "evidence": "verified -11.5 at -110 seen 2026-12-12T10:42:01Z (2026-12-12.csv.gz#132192)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Hawaii",
+    "home_pts": 81.0,
+    "independent_grade": "W",
+    "independent_line": -11.5,
+    "model": "spread_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Hawaii",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Southeastern Louisiana",
+    "away_pts": 55.0,
+    "corrected_profit": 0.833333,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:EVENT_NOT_MATCHED_BY_LIVE_CODE",
+    "event_id": "cbb:401929007",
+    "evidence": "verified -11.5 at -120 seen 2026-12-13T04:58:01Z (2026-12-13.csv.gz#26457)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel last line",
+    "home": "Hawaii",
+    "home_pts": 81.0,
+    "independent_grade": "W",
+    "independent_line": -11.5,
+    "model": "spread_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Hawaii",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Southeastern Louisiana",
+    "away_pts": 55.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:EVENT_NOT_MATCHED_BY_LIVE_CODE",
+    "event_id": "cbb:401929007",
+    "evidence": "verified -11.5 at -110 seen 2026-12-12T10:42:01Z (2026-12-12.csv.gz#132192)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Hawaii",
+    "home_pts": 81.0,
+    "independent_grade": "W",
+    "independent_line": -11.5,
+    "model": "spread_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Hawaii",
+    "profit_change": null,
+    "record": "gameday"
+   },
+   {
+    "away": "Southeastern Louisiana",
+    "away_pts": 55.0,
+    "corrected_profit": 0.833333,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:EVENT_NOT_MATCHED_BY_LIVE_CODE",
+    "event_id": "cbb:401929007",
+    "evidence": "verified -11.5 at -120 seen 2026-12-13T04:58:01Z (2026-12-13.csv.gz#26457)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel last line",
+    "home": "Hawaii",
+    "home_pts": 81.0,
+    "independent_grade": "W",
+    "independent_line": -11.5,
+    "model": "spread_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Hawaii",
+    "profit_change": null,
+    "record": "gameday"
+   },
+   {
+    "away": "Vermont",
+    "away_pts": 84.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401920697",
+    "evidence": "verified +126.5 at -110 seen 2026-12-10T02:18:00Z (2026-12-10.csv.gz#14538)",
+    "game_date": "2026-12-10",
+    "graded_at": "FanDuel first line",
+    "home": "Merrimack",
+    "home_pts": 74.0,
+    "independent_grade": "W",
+    "independent_line": 126.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Iowa St.",
+    "away_pts": 73.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401909778",
+    "evidence": "verified +131.5 at -110 seen 2026-12-10T15:28:00Z (2026-12-10.csv.gz#40977)",
+    "game_date": "2026-12-10",
+    "graded_at": "FanDuel first line",
+    "home": "Iowa",
+    "home_pts": 61.0,
+    "independent_grade": "L",
+    "independent_line": 131.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Mercyhurst",
+    "away_pts": 51.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401909722",
+    "evidence": "verified +134.5 at -105 seen 2026-12-12T10:24:08Z (2026-12-12.csv.gz#124376)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Syracuse",
+    "home_pts": 91.0,
+    "independent_grade": "L",
+    "independent_line": 134.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Colgate",
+    "away_pts": 48.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401920778",
+    "evidence": "verified +128.5 at -110 seen 2026-12-11T17:44:00Z (2026-12-11.csv.gz#47673)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Iona",
+    "home_pts": 69.0,
+    "independent_grade": "L",
+    "independent_line": 128.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "UMBC",
+    "away_pts": 51.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401921091",
+    "evidence": "verified +132.5 at -110 seen 2026-12-12T10:24:08Z (2026-12-12.csv.gz#123865)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Wagner",
+    "home_pts": 62.0,
+    "independent_grade": "L",
+    "independent_line": 132.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "UMKC",
+    "away_pts": 66.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401921014",
+    "evidence": "verified +150.5 at -110 seen 2026-12-11T22:20:00Z (2026-12-11.csv.gz#81788)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Southeast Missouri St.",
+    "home_pts": 67.0,
+    "independent_grade": "W",
+    "independent_line": 150.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "St. Bonaventure",
+    "away_pts": 68.0,
+    "corrected_profit": 0.952381,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401925860",
+    "evidence": "verified +143.5 at -105 seen 2026-12-11T21:50:00Z (2026-12-11.csv.gz#76500)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Temple",
+    "home_pts": 72.0,
+    "independent_grade": "W",
+    "independent_line": 143.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Indiana St.",
+    "away_pts": 65.0,
+    "corrected_profit": 0.952381,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401926074",
+    "evidence": "verified +145.5 at -105 seen 2026-12-11T22:16:00Z (2026-12-11.csv.gz#81000)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Oregon",
+    "home_pts": 79.0,
+    "independent_grade": "W",
+    "independent_line": 145.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Miami FL",
+    "away_pts": 80.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401906872",
+    "evidence": "verified +153.5 at -110 seen 2026-12-10T19:48:32Z (2026-12-10.csv.gz#52517)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Texas",
+    "home_pts": 85.0,
+    "independent_grade": "L",
+    "independent_line": 153.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Missouri",
+    "away_pts": 75.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401921690",
+    "evidence": "verified +150.5 at -110 seen 2026-12-11T22:28:00Z (2026-12-11.csv.gz#83546)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Nebraska",
+    "home_pts": 83.0,
+    "independent_grade": "L",
+    "independent_line": 150.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Campbell",
+    "away_pts": 75.0,
+    "corrected_profit": 0.952381,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401911398",
+    "evidence": "verified +146.5 at -105 seen 2026-12-12T10:24:08Z (2026-12-12.csv.gz#123874)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Gardner Webb",
+    "home_pts": 71.0,
+    "independent_grade": "W",
+    "independent_line": 146.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Louisiana",
+    "away_pts": 67.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401929401",
+    "evidence": "verified +134.5 at -110 seen 2026-12-11T22:12:00Z (2026-12-11.csv.gz#80217)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Oral Roberts",
+    "home_pts": 68.0,
+    "independent_grade": "L",
+    "independent_line": 134.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Northern Illinois",
+    "away_pts": 61.0,
+    "corrected_profit": 0.952381,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401920918",
+    "evidence": "verified +143.5 at -105 seen 2026-12-11T21:58:00Z (2026-12-11.csv.gz#77765)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Lindenwood",
+    "home_pts": 67.0,
+    "independent_grade": "W",
+    "independent_line": 143.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Central Michigan",
+    "away_pts": 44.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401911049",
+    "evidence": "verified +144.5 at -110 seen 2026-12-11T22:02:00Z (2026-12-11.csv.gz#78429)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "Eastern Michigan",
+    "home_pts": 67.0,
+    "independent_grade": "W",
+    "independent_line": 144.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Stonehill",
+    "away_pts": 72.0,
+    "corrected_profit": 0.869565,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401919853",
+    "evidence": "verified +136.5 at -115 seen 2026-12-12T18:32:01Z (2026-12-12.csv.gz#222010)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "UMass Lowell",
+    "home_pts": 66.0,
+    "independent_grade": "W",
+    "independent_line": 136.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Alabama",
+    "away_pts": 90.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401906765",
+    "evidence": "verified +172.5 at -110 seen 2026-12-10T19:48:32Z (2026-12-10.csv.gz#52505)",
+    "game_date": "2026-12-12",
+    "graded_at": "FanDuel first line",
+    "home": "St. John's",
+    "home_pts": 83.0,
+    "independent_grade": "W",
+    "independent_line": 172.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Lipscomb",
+    "away_pts": 103.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401920712",
+    "evidence": "verified +156.5 at -110 seen 2026-12-13T04:48:32Z (2026-12-13.csv.gz#25208)",
+    "game_date": "2026-12-13",
+    "graded_at": "FanDuel first line",
+    "home": "Eastern Kentucky",
+    "home_pts": 105.0,
+    "independent_grade": "W",
+    "independent_line": 156.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Abilene Christian",
+    "away_pts": 96.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401917972",
+    "evidence": "verified +140.5 at -110 seen 2026-12-12T23:04:00Z (2026-12-12.csv.gz#284055)",
+    "game_date": "2026-12-13",
+    "graded_at": "FanDuel first line",
+    "home": "Utah",
+    "home_pts": 100.0,
+    "independent_grade": "L",
+    "independent_line": 140.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Alcorn St.",
+    "away_pts": 76.0,
+    "corrected_profit": 0.869565,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401922214",
+    "evidence": "verified +152.5 at -115 seen 2026-12-13T04:48:32Z (2026-12-13.csv.gz#25085)",
+    "game_date": "2026-12-13",
+    "graded_at": "FanDuel first line",
+    "home": "Florida Gulf Coast",
+    "home_pts": 87.0,
+    "independent_grade": "W",
+    "independent_line": 152.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Monmouth",
+    "away_pts": 57.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401926832",
+    "evidence": "verified +137.5 at -115 seen 2026-12-12T22:58:05Z (2026-12-12.csv.gz#283067)",
+    "game_date": "2026-12-13",
+    "graded_at": "FanDuel first line",
+    "home": "Robert Morris",
+    "home_pts": 76.0,
+    "independent_grade": "L",
+    "independent_line": 137.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Central Connecticut",
+    "away_pts": 53.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401921270",
+    "evidence": "verified +131.5 at -110 seen 2026-12-13T04:48:32Z (2026-12-13.csv.gz#25249)",
+    "game_date": "2026-12-13",
+    "graded_at": "FanDuel first line",
+    "home": "Loyola MD",
+    "home_pts": 69.0,
+    "independent_grade": "L",
+    "independent_line": 131.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Pepperdine",
+    "away_pts": 76.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401920352",
+    "evidence": "verified +154.5 at -110 seen 2026-12-12T23:06:00Z (2026-12-12.csv.gz#284417)",
+    "game_date": "2026-12-13",
+    "graded_at": "FanDuel first line",
+    "home": "Sacramento St.",
+    "home_pts": 63.0,
+    "independent_grade": "W",
+    "independent_line": 154.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Le Moyne",
+    "away_pts": 63.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401919789",
+    "evidence": "verified +140.5 at -110 seen 2026-12-13T04:48:32Z (2026-12-13.csv.gz#25270)",
+    "game_date": "2026-12-13",
+    "graded_at": "FanDuel first line",
+    "home": "Fairfield",
+    "home_pts": 75.0,
+    "independent_grade": "L",
+    "independent_line": 140.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Over",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Northwestern St.",
+    "away_pts": 72.0,
+    "corrected_profit": -1.0,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401926737",
+    "evidence": "verified +129.5 at -108 seen 2026-12-13T23:56:00Z (2026-12-13.csv.gz#90456)",
+    "game_date": "2026-12-14",
+    "graded_at": "FanDuel first line",
+    "home": "Tennessee Martin",
+    "home_pts": 65.0,
+    "independent_grade": "L",
+    "independent_line": 129.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   },
+   {
+    "away": "Albany",
+    "away_pts": 60.0,
+    "corrected_profit": 0.909091,
+    "dashboard_needs_correction": true,
+    "discrepancy_source": "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW",
+    "event_id": "cbb:401911267",
+    "evidence": "verified +142.5 at -110 seen 2026-12-15T21:06:00Z (2026-12-15.csv.gz#120347)",
+    "game_date": "2026-12-16",
+    "graded_at": "FanDuel first line",
+    "home": "St. Bonaventure",
+    "home_pts": 77.0,
+    "independent_grade": "W",
+    "independent_line": 142.5,
+    "model": "totals_v1",
+    "original_grade": null,
+    "original_line": null,
+    "original_profit": null,
+    "pick": "Under",
+    "profit_change": null,
+    "record": "original"
+   }
+  ],
+  "grade_or_profit_changed": 31,
+  "missing_bets": 29,
+  "rows": 1173
+ },
+ "selection": {
+  "best_recipe": {
+   "inputs": "no roster",
+   "penalty": 2154.43469,
+   "t": 3.083236,
+   "threshold": 1.5
+  },
+  "critical_t_95_all_recipes": 3.012574,
+  "frozen_recipe": {
+   "bets": 5548,
+   "losses": 2536,
+   "pushes": 46,
+   "roi_hi": 5.347835,
+   "roi_lo": 0.476566,
+   "roi_pct": 2.890477,
+   "units": 160.363636,
+   "win_hi": 55.221613,
+   "win_lo": 52.588274,
+   "win_pct": 53.90767,
+   "wins": 2966
+  },
+  "frozen_recipe_rank_by_t": 35,
+  "frozen_recipe_t": 2.310427,
+  "grid_summary": {
+   "median_roi_pct": 2.28227,
+   "roi_positive_share": 0.9
+  },
+  "nested_all_choices": {
+   "bets": 4532,
+   "losses": 2115,
+   "pushes": 42,
+   "roi_hi": 3.804581,
+   "roi_lo": -1.891926,
+   "roi_pct": 0.97288,
+   "units": 44.090909,
+   "win_hi": 54.352269,
+   "win_lo": 51.433427,
+   "win_pct": 52.895323,
+   "wins": 2375
+  },
+  "nested_penalty_and_threshold_only": {
+   "bets": 5985,
+   "losses": 2742,
+   "pushes": 47,
+   "roi_hi": 5.027665,
+   "roi_lo": 0.33549,
+   "roi_pct": 2.73107,
+   "units": 163.454545,
+   "win_hi": 55.087973,
+   "win_lo": 52.552755,
+   "win_pct": 53.822836,
+   "wins": 3196
+  },
+  "nested_picks": [
+   {
+    "bets": 1051,
+    "inner_t": 3.151187,
+    "inputs": "no roster",
+    "losses": 459,
+    "penalty": 1000.0,
+    "pushes": 12,
+    "roi_hi": 12.273982,
+    "roi_lo": 0.49273,
+    "roi_pct": 6.495978,
+    "season": 2019,
+    "threshold": 1.0,
+    "units": 68.272727,
+    "win_hi": 58.815537,
+    "win_lo": 52.787377,
+    "win_pct": 55.822907,
+    "wins": 580
+   },
+   {
+    "bets": 1075,
+    "inner_t": 3.798014,
+    "inputs": "no roster",
+    "losses": 517,
+    "penalty": 215.4,
+    "pushes": 18,
+    "roi_hi": 3.030693,
+    "roi_lo": -8.402908,
+    "roi_pct": -2.427061,
+    "season": 2020,
+    "threshold": 1.0,
+    "units": -26.090909,
+    "win_hi": 54.092132,
+    "win_lo": 48.075958,
+    "win_pct": 51.087985,
+    "wins": 540
+   },
+   {
+    "bets": 101,
+    "inner_t": 2.986991,
+    "inputs": "no roster",
+    "losses": 43,
+    "penalty": 1000.0,
+    "pushes": 1,
+    "roi_hi": 27.272727,
+    "roi_lo": -9.790404,
+    "roi_pct": 8.730873,
+    "season": 2021,
+    "threshold": 1.5,
+    "units": 8.818182,
+    "win_hi": 66.266702,
+    "win_lo": 47.215389,
+    "win_pct": 57.0,
+    "wins": 57
+   },
+   {
+    "bets": 90,
+    "inner_t": 3.12208,
+    "inputs": "no roster",
+    "losses": 40,
+    "penalty": 1000.0,
+    "pushes": 2,
+    "roi_hi": 25.827638,
+    "roi_lo": -16.729051,
+    "roi_pct": 4.040404,
+    "season": 2022,
+    "threshold": 1.5,
+    "units": 3.636364,
+    "win_hi": 64.540596,
+    "win_lo": 44.170067,
+    "win_pct": 54.545455,
+    "wins": 48
+   },
+   {
+    "bets": 255,
+    "inner_t": 3.234157,
+    "inputs": "no matchup",
+    "losses": 127,
+    "penalty": 215.4,
+    "pushes": 4,
+    "roi_hi": 6.250107,
+    "roi_lo": -17.480519,
+    "roi_pct": -5.597148,
+    "season": 2023,
+    "threshold": 1.25,
+    "units": -14.272727,
+    "win_hi": 55.549761,
+    "win_lo": 43.273037,
+    "win_pct": 49.40239,
+    "wins": 124
+   },
+   {
+    "bets": 149,
+    "inner_t": 3.357582,
+    "inputs": "no roster",
+    "losses": 58,
+    "penalty": 2154.43469,
+    "pushes": 0,
+    "roi_hi": 29.030108,
+    "roi_lo": 4.132231,
+    "roi_pct": 16.595485,
+    "season": 2024,
+    "threshold": 1.5,
+    "units": 24.727273,
+    "win_hi": 68.530446,
+    "win_lo": 53.060555,
+    "win_pct": 61.073826,
+    "wins": 91
+   },
+   {
+    "bets": 924,
+    "inner_t": 3.971879,
+    "inputs": "no tempo",
+    "losses": 428,
+    "penalty": 1000.0,
+    "pushes": 0,
+    "roi_hi": 7.930398,
+    "roi_lo": -3.084658,
+    "roi_pct": 2.479339,
+    "season": 2025,
+    "threshold": 1.0,
+    "units": 22.909091,
+    "win_hi": 56.872955,
+    "win_lo": 50.455884,
+    "win_pct": 53.679654,
+    "wins": 496
+   },
+   {
+    "bets": 887,
+    "inner_t": 4.238981,
+    "inputs": "all 24 (frozen recipe)",
+    "losses": 443,
+    "penalty": 215.4,
+    "pushes": 5,
+    "roi_hi": 1.005678,
+    "roi_lo": -10.729822,
+    "roi_pct": -4.950292,
+    "season": 2026,
+    "threshold": 1.0,
+    "units": -43.909091,
+    "win_hi": 53.066801,
+    "win_lo": 46.481651,
+    "win_pct": 49.773243,
+    "wins": 439
+   }
+  ],
+  "note": "Leaves out the choices that cannot be replayed: the factor list itself, the 4-game shrinkage, the early-season constant, and earlier totals research on the same seasons.",
+  "p_best_recipe_allowing_for_all_recipes": 0.04225,
+  "p_frozen_recipe_allowing_for_all_recipes": 0.249,
+  "recipes": 200,
+  "recipes_with_500_bets": 150,
+  "selection_adjusted_lower_bound_roi_pct": -0.878425,
+  "single_test_p": 0.01125
+ },
+ "timing": {
+  "spread_v1": {
+   "1 h": {
+    "ev_vs_close_pct": -3.647845,
+    "games": 435,
+    "losses": 47,
+    "point_clv": 0.148515,
+    "qualifying": 113,
+    "roi_hi": 13.020231,
+    "roi_lo": -14.475738,
+    "roi_pct": 1.753606,
+    "units": 1.771142,
+    "wins": 54,
+    "with_prediction": 435,
+    "with_quote_in_30_min": 101
+   },
+   "24 h": {
+    "ev_vs_close_pct": -1.280517,
+    "games": 435,
+    "losses": 22,
+    "point_clv": 0.6,
+    "qualifying": 101,
+    "roi_hi": 36.362429,
+    "roi_lo": -32.356312,
+    "roi_pct": 6.52181,
+    "units": 3.260905,
+    "wins": 28,
+    "with_prediction": 399,
+    "with_quote_in_30_min": 50
+   },
+   "48 h": {
+    "ev_vs_close_pct": 28.867782,
+    "games": 435,
+    "losses": 0,
+    "point_clv": 4.0,
+    "qualifying": 100,
+    "roi_hi": 100.0,
+    "roi_lo": 100.0,
+    "roi_pct": 100.0,
+    "units": 1.0,
+    "wins": 1,
+    "with_prediction": 384,
+    "with_quote_in_30_min": 1
+   },
+   "6 h": {
+    "ev_vs_close_pct": -3.505193,
+    "games": 435,
+    "losses": 33,
+    "point_clv": 0.223881,
+    "qualifying": 103,
+    "roi_hi": 22.266427,
+    "roi_lo": -34.189664,
+    "roi_pct": -3.3003,
+    "units": -2.211201,
+    "wins": 34,
+    "with_prediction": 400,
+    "with_quote_in_30_min": 67
+   },
+   "72 h": {
+    "games": 435,
+    "qualifying": 77,
+    "with_prediction": 319,
+    "with_quote_in_30_min": 0
+   },
+   "entry_lead_hours": {
+    "median": 22.966389,
+    "q10": 6.359111,
+    "q90": 30.2
+   },
+   "game-day 11:00 ET": {
+    "games": 434,
+    "qualifying": 103,
+    "with_prediction": 399,
+    "with_quote_in_30_min": 0
+   },
+   "prediction_lead_hours": {
+    "median": 104.604722,
+    "share_72h_plus_pct": 73.333333
+   },
+   "quote_survival": {
+    "15 min": {
+     "entries": 121,
+     "line_got_better_pct": 0.840336,
+     "line_got_worse_pct": 5.042017,
+     "mean_points_lost": 0.05042,
+     "observed": 119,
+     "same_line_and_price_pct": 85.714286,
+     "same_line_pct": 94.117647
+    },
+    "30 min": {
+     "entries": 121,
+     "line_got_better_pct": 1.923077,
+     "line_got_worse_pct": 9.615385,
+     "mean_points_lost": 0.086538,
+     "observed": 104,
+     "same_line_and_price_pct": 74.038462,
+     "same_line_pct": 88.461538
+    },
+    "5 min": {
+     "entries": 121,
+     "line_got_better_pct": 0.840336,
+     "line_got_worse_pct": 3.361345,
+     "mean_points_lost": 0.02521,
+     "observed": 119,
+     "same_line_and_price_pct": 89.915966,
+     "same_line_pct": 95.798319
+    },
+    "60 min": {
+     "entries": 121,
+     "line_got_better_pct": 2.830189,
+     "line_got_worse_pct": 7.54717,
+     "mean_points_lost": 0.056604,
+     "observed": 106,
+     "same_line_and_price_pct": 75.471698,
+     "same_line_pct": 89.622642
+    }
+   }
+  },
+  "totals_v1": {
+   "1 h": {
+    "ev_vs_close_pct": -3.63815,
+    "games": 435,
+    "losses": 35,
+    "point_clv": 0.151515,
+    "qualifying": 72,
+    "roi_hi": 11.903682,
+    "roi_lo": -31.675248,
+    "roi_pct": -9.896527,
+    "units": -6.531708,
+    "wins": 31,
+    "with_prediction": 435,
+    "with_quote_in_30_min": 66
+   },
+   "24 h": {
+    "ev_vs_close_pct": -0.389807,
+    "games": 435,
+    "losses": 20,
+    "point_clv": 0.967742,
+    "qualifying": 72,
+    "roi_hi": -6.569136,
+    "roi_lo": -60.428554,
+    "roi_pct": -32.23741,
+    "units": -9.993597,
+    "wins": 11,
+    "with_prediction": 435,
+    "with_quote_in_30_min": 31
+   },
+   "48 h": {
+    "ev_vs_close_pct": 4.668406,
+    "games": 435,
+    "losses": 1,
+    "point_clv": 2.0,
+    "qualifying": 66,
+    "roi_hi": -2.8302,
+    "roi_lo": -2.8302,
+    "roi_pct": -2.8302,
+    "units": -0.056604,
+    "wins": 1,
+    "with_prediction": 420,
+    "with_quote_in_30_min": 2
+   },
+   "6 h": {
+    "ev_vs_close_pct": -2.061836,
+    "games": 435,
+    "losses": 22,
+    "point_clv": 0.534884,
+    "qualifying": 72,
+    "roi_hi": 23.069674,
+    "roi_lo": -35.274108,
+    "roi_pct": -6.632967,
+    "units": -2.852176,
+    "wins": 21,
+    "with_prediction": 435,
+    "with_quote_in_30_min": 43
+   },
+   "72 h": {
+    "games": 435,
+    "qualifying": 63,
+    "with_prediction": 406,
+    "with_quote_in_30_min": 0
+   },
+   "game-day 11:00 ET": {
+    "games": 434,
+    "qualifying": 72,
+    "with_prediction": 434,
+    "with_quote_in_30_min": 0
+   },
+   "quote_survival (FanDuel totals)": {
+    "15 min": {
+     "entries": 87,
+     "line_got_better_pct": 1.333333,
+     "line_got_worse_pct": 4.0,
+     "mean_points_lost": 0.04,
+     "observed": 75,
+     "same_line_and_price_pct": 93.333333,
+     "same_line_pct": 94.666667
+    },
+    "30 min": {
+     "entries": 87,
+     "line_got_better_pct": 9.589041,
+     "line_got_worse_pct": 6.849315,
+     "mean_points_lost": -0.013699,
+     "observed": 73,
+     "same_line_and_price_pct": 82.191781,
+     "same_line_pct": 83.561644
+    },
+    "5 min": {
+     "entries": 87,
+     "line_got_better_pct": 0.0,
+     "line_got_worse_pct": 2.739726,
+     "mean_points_lost": 0.027397,
+     "observed": 73,
+     "same_line_and_price_pct": 97.260274,
+     "same_line_pct": 97.260274
+    },
+    "60 min": {
+     "entries": 87,
+     "line_got_better_pct": 9.090909,
+     "line_got_worse_pct": 9.090909,
+     "mean_points_lost": 0.012987,
+     "observed": 77,
+     "same_line_and_price_pct": 79.220779,
+     "same_line_pct": 81.818182
+    }
+   }
+  }
+ },
+ "totals_calibration": {
+  "accuracy": {
+   "mae_close": 13.164643,
+   "mae_close_plus_signal": 13.221756,
+   "mae_open": 13.405159,
+   "mae_open_plus_signal": 13.421136,
+   "overs_at_close_pct": 50.91047,
+   "residual_kurtosis": 0.596413,
+   "residual_mean": 0.496206,
+   "residual_median": 0.5,
+   "residual_sd": 16.898396,
+   "residual_skew": 0.342685
+  },
+  "against_expected_slope": {
+   "backtest_walk_forward_slope": 0.665871,
+   "p_live_vs_backtest": 0.021774,
+   "p_vs_one": 0.001666,
+   "z_live_vs_backtest": -2.29428,
+   "z_vs_one": -3.144032
+  },
+  "buckets": [
+   {
+    "games": 53,
+    "line_move": -0.886792,
+    "mean_signal": -2.341906,
+    "over_close_pct": 49.056604,
+    "result_minus_close": -0.820755,
+    "result_minus_open": -1.707547,
+    "se": 1.992689,
+    "signal": "[-9.0, -2.0)"
+   },
+   {
+    "games": 90,
+    "line_move": -1.266667,
+    "mean_signal": -1.733311,
+    "over_close_pct": 45.555556,
+    "result_minus_close": -0.055556,
+    "result_minus_open": -1.322222,
+    "se": 1.685297,
+    "signal": "[-2.0, -1.5)"
+   },
+   {
+    "games": 163,
+    "line_move": -0.736196,
+    "mean_signal": -1.217387,
+    "over_close_pct": 54.601227,
+    "result_minus_close": 2.58589,
+    "result_minus_open": 1.849693,
+    "se": 1.359279,
+    "signal": "[-1.5, -1.0)"
+   },
+   {
+    "games": 213,
+    "line_move": -0.535211,
+    "mean_signal": -0.720972,
+    "over_close_pct": 53.051643,
+    "result_minus_close": 0.960094,
+    "result_minus_open": 0.424883,
+    "se": 1.102977,
+    "signal": "[-1.0, -0.5)"
+   },
+   {
+    "games": 226,
+    "line_move": -0.137168,
+    "mean_signal": -0.242319,
+    "over_close_pct": 49.557522,
+    "result_minus_close": 0.168142,
+    "result_minus_open": 0.030973,
+    "se": 1.039004,
+    "signal": "[-0.5, 0.0)"
+   },
+   {
+    "games": 206,
+    "line_move": 0.281553,
+    "mean_signal": 0.232053,
+    "over_close_pct": 50.970874,
+    "result_minus_close": 0.082524,
+    "result_minus_open": 0.364078,
+    "se": 1.222143,
+    "signal": "[0.0, 0.5)"
+   },
+   {
+    "games": 172,
+    "line_move": 0.372093,
+    "mean_signal": 0.734541,
+    "over_close_pct": 52.906977,
+    "result_minus_close": 0.546512,
+    "result_minus_open": 0.918605,
+    "se": 1.319822,
+    "signal": "[0.5, 1.0)"
+   },
+   {
+    "games": 98,
+    "line_move": 0.602041,
+    "mean_signal": 1.239602,
+    "over_close_pct": 52.040816,
+    "result_minus_close": -0.153061,
+    "result_minus_open": 0.44898,
+    "se": 1.997005,
+    "signal": "[1.0, 1.5)"
+   },
+   {
+    "games": 60,
+    "line_move": 0.85,
+    "mean_signal": 1.7079,
+    "over_close_pct": 41.666667,
+    "result_minus_close": -0.066667,
+    "result_minus_open": 0.783333,
+    "se": 2.3479,
+    "signal": "[1.5, 2.0)"
+   },
+   {
+    "games": 37,
+    "line_move": 1.054054,
+    "mean_signal": 2.548216,
+    "over_close_pct": 48.648649,
+    "result_minus_close": -1.445946,
+    "result_minus_open": -0.391892,
+    "se": 2.859825,
+    "signal": "[2.0, 9.0)"
+   }
+  ],
+  "calibration": {
+   "close minus open on signal": {
+    "hi": 0.691325,
+    "intercept": -0.039486,
+    "lo": 0.367362,
+    "n": 1318,
+    "p": 0.0,
+    "pearson": 0.222072,
+    "pearson_p": 0.0,
+    "se": 0.079522,
+    "slope": 0.529344,
+    "spearman": 0.223113,
+    "spearman_p": 0.0
+   },
+   "result minus close on signal": {
+    "hi": 0.546687,
+    "intercept": 0.4538,
+    "lo": -1.121401,
+    "n": 1318,
+    "p": 0.48788,
+    "pearson": -0.018764,
+    "pearson_p": 0.496115,
+    "se": 0.409461,
+    "slope": -0.287357,
+    "spearman": -0.026891,
+    "spearman_p": 0.32931
+   },
+   "result minus close on signal, 6+ games played": {
+    "hi": 0.48971,
+    "intercept": 0.145539,
+    "lo": -1.589772,
+    "n": 968,
+    "p": 0.288583,
+    "pearson": -0.035303,
+    "pearson_p": 0.272512,
+    "se": 0.50911,
+    "slope": -0.550031,
+    "spearman": -0.042207,
+    "spearman_p": 0.189495
+   },
+   "result minus close on signal, Dec 1-8": {
+    "hi": 1.885246,
+    "intercept": -1.52895,
+    "lo": -2.59399,
+    "n": 359,
+    "p": 0.719368,
+    "pearson": -0.023901,
+    "pearson_p": 0.651747,
+    "se": 0.947135,
+    "slope": -0.354372,
+    "spearman": -0.002157,
+    "spearman_p": 0.967519
+   },
+   "result minus close on signal, Dec 9-20": {
+    "hi": 0.39297,
+    "intercept": 0.913163,
+    "lo": -2.062177,
+    "n": 438,
+    "p": 0.164293,
+    "pearson": -0.053009,
+    "pearson_p": 0.26829,
+    "se": 0.563414,
+    "slope": -0.834604,
+    "spearman": -0.063224,
+    "spearman_p": 0.186596
+   },
+   "result minus close on signal, Nov 19-30": {
+    "hi": 1.61191,
+    "intercept": 1.481985,
+    "lo": -1.124693,
+    "n": 521,
+    "p": 0.702649,
+    "pearson": 0.015996,
+    "pearson_p": 0.715661,
+    "se": 0.621677,
+    "slope": 0.243608,
+    "spearman": -0.007395,
+    "spearman_p": 0.866272
+   },
+   "result minus close on signal, game-day record": {
+    "hi": 0.583057,
+    "intercept": 0.629638,
+    "lo": -1.353684,
+    "n": 1189,
+    "p": 0.422839,
+    "pearson": -0.025269,
+    "pearson_p": 0.384,
+    "se": 0.474163,
+    "slope": -0.385314,
+    "spearman": -0.033258,
+    "spearman_p": 0.251833
+   },
+   "result minus close on signal, under 6 games played": {
+    "hi": 2.020473,
+    "intercept": 1.454504,
+    "lo": -1.056495,
+    "n": 350,
+    "p": 0.514432,
+    "pearson": 0.032649,
+    "pearson_p": 0.542664,
+    "se": 0.721802,
+    "slope": 0.481989,
+    "spearman": 0.022941,
+    "spearman_p": 0.668869
+   },
+   "result minus open on line move": {
+    "hi": 1.297202,
+    "intercept": 0.498393,
+    "lo": 0.739988,
+    "n": 1318,
+    "p": 0.0,
+    "pearson": 0.156586,
+    "pearson_p": 0.0,
+    "se": 0.136778,
+    "slope": 1.018595,
+    "spearman": 0.15202,
+    "spearman_p": 0.0
+   },
+   "result minus open on signal": {
+    "hi": 1.103644,
+    "intercept": 0.414315,
+    "lo": -0.619672,
+    "n": 1318,
+    "p": 0.571287,
+    "pearson": 0.015606,
+    "pearson_p": 0.571347,
+    "se": 0.423017,
+    "slope": 0.241986,
+    "spearman": 0.008809,
+    "spearman_p": 0.749332
+   }
+  },
+  "history": {
+   "by_season": {
+    "2019": {
+     "bets": 1398,
+     "se": 0.185511,
+     "se_nov_dec": 0.289228,
+     "slope": 0.716137,
+     "slope_nov_dec": 0.79512,
+     "win_pct": 51.636364,
+     "win_pct_over": 50.185529,
+     "win_pct_under": 56.902357
+    },
+    "2020": {
+     "bets": 1743,
+     "se": 0.194775,
+     "se_nov_dec": 0.308212,
+     "slope": 0.766191,
+     "slope_nov_dec": 1.040664,
+     "win_pct": 52.414194,
+     "win_pct_over": 52.37484,
+     "win_pct_under": 52.795031
+    },
+    "2021": {
+     "bets": 750,
+     "se": 0.237572,
+     "se_nov_dec": 0.487801,
+     "slope": 0.788369,
+     "slope_nov_dec": 0.362435,
+     "win_pct": 56.680162,
+     "win_pct_over": 56.870229,
+     "win_pct_under": 56.221198
+    },
+    "2022": {
+     "bets": 990,
+     "se": 0.230579,
+     "se_nov_dec": 0.37426,
+     "slope": 1.299585,
+     "slope_nov_dec": 1.204097,
+     "win_pct": 54.832146,
+     "win_pct_over": 53.846154,
+     "win_pct_under": 60.869565
+    },
+    "2023": {
+     "bets": 947,
+     "se": 0.207065,
+     "se_nov_dec": 0.321633,
+     "slope": 0.947118,
+     "slope_nov_dec": 0.877123,
+     "win_pct": 54.496788,
+     "win_pct_over": 54.401408,
+     "win_pct_under": 54.644809
+    },
+    "2024": {
+     "bets": 817,
+     "se": 0.216838,
+     "se_nov_dec": 0.349521,
+     "slope": 0.437919,
+     "slope_nov_dec": 0.771257,
+     "win_pct": 53.194103,
+     "win_pct_over": 53.333333,
+     "win_pct_under": 53.056235
+    },
+    "2025": {
+     "bets": 913,
+     "se": 0.204868,
+     "se_nov_dec": 0.332342,
+     "slope": 0.74203,
+     "slope_nov_dec": 1.250675,
+     "win_pct": 54.216867,
+     "win_pct_over": 54.545455,
+     "win_pct_under": 53.965184
+    },
+    "2026": {
+     "bets": 1005,
+     "se": 0.214384,
+     "se_nov_dec": 0.33436,
+     "slope": 0.405668,
+     "slope_nov_dec": 0.661521,
+     "win_pct": 53.585657,
+     "win_pct_over": 53.571429,
+     "win_pct_under": 53.590426
+    }
+   },
+   "pooled_se": 0.070468,
+   "pooled_slope": 0.665871
+  },
+  "input_drift": {
+   "compared_with_past_decembers": [
+    {
+     "input": "roster_turnover",
+     "outside_past_range": true,
+     "past_december_max": 1.357676,
+     "past_december_min": -0.578484,
+     "this_season": 1.454002
+    },
+    {
+     "input": "roster_turnover_max",
+     "outside_past_range": true,
+     "past_december_max": 1.185829,
+     "past_december_min": -0.482257,
+     "this_season": 1.29465
+    },
+    {
+     "input": "shot_orb",
+     "outside_past_range": true,
+     "past_december_max": 0.688929,
+     "past_december_min": -0.277413,
+     "this_season": 0.930164
+    },
+    {
+     "input": "opp_3par",
+     "outside_past_range": true,
+     "past_december_max": 0.547857,
+     "past_december_min": -0.688424,
+     "this_season": 0.878471
+    },
+    {
+     "input": "opp_orb",
+     "outside_past_range": true,
+     "past_december_max": 0.655209,
+     "past_december_min": -0.322781,
+     "this_season": 0.778146
+    },
+    {
+     "input": "shot_2p_pct",
+     "outside_past_range": true,
+     "past_december_max": 0.684938,
+     "past_december_min": -0.814831,
+     "this_season": 0.758148
+    },
+    {
+     "input": "opp_stl",
+     "outside_past_range": true,
+     "past_december_max": 0.493777,
+     "past_december_min": -0.513645,
+     "this_season": 0.722168
+    },
+    {
+     "input": "roster_turnover_x_early",
+     "outside_past_range": false,
+     "past_december_max": 0.874351,
+     "past_december_min": -0.490987,
+     "this_season": 0.719008
+    },
+    {
+     "input": "shot_3par",
+     "outside_past_range": true,
+     "past_december_max": 0.443398,
+     "past_december_min": -0.544938,
+     "this_season": 0.706601
+    },
+    {
+     "input": "shot_ast",
+     "outside_past_range": true,
+     "past_december_max": 0.281024,
+     "past_december_min": -0.284311,
+     "this_season": 0.584109
+    },
+    {
+     "input": "shot_ftr",
+     "outside_past_range": false,
+     "past_december_max": 0.613525,
+     "past_december_min": -0.738929,
+     "this_season": 0.454344
+    },
+    {
+     "input": "opp_x_orb",
+     "outside_past_range": true,
+     "past_december_max": 0.148407,
+     "past_december_min": -0.130737,
+     "this_season": 0.421875
+    },
+    {
+     "input": "shot_tov",
+     "outside_past_range": false,
+     "past_december_max": 0.626565,
+     "past_december_min": -0.466045,
+     "this_season": -0.400804
+    },
+    {
+     "input": "opp_3p_pct",
+     "outside_past_range": true,
+     "past_december_max": 0.397524,
+     "past_december_min": -0.320684,
+     "this_season": -0.398547
+    }
+   ],
+   "games": 530,
+   "inputs": [
+    {
+     "coef": 0.005296,
+     "input": "roster_turnover",
+     "mean": 1.454002,
+     "push_on_signal": 0.007701,
+     "sd": 0.795613
+    },
+    {
+     "coef": 0.006775,
+     "input": "roster_turnover_max",
+     "mean": 1.29465,
+     "push_on_signal": 0.008771,
+     "sd": 0.664238
+    },
+    {
+     "coef": 0.027892,
+     "input": "shot_orb",
+     "mean": 0.930164,
+     "push_on_signal": 0.025944,
+     "sd": 0.903635
+    },
+    {
+     "coef": -0.114533,
+     "input": "opp_3par",
+     "mean": 0.878471,
+     "push_on_signal": -0.100614,
+     "sd": 0.949099
+    },
+    {
+     "coef": 0.378684,
+     "input": "opp_orb",
+     "mean": 0.778146,
+     "push_on_signal": 0.294671,
+     "sd": 1.039714
+    },
+    {
+     "coef": -0.408456,
+     "input": "shot_2p_pct",
+     "mean": 0.758148,
+     "push_on_signal": -0.30967,
+     "sd": 1.008704
+    },
+    {
+     "coef": -0.326162,
+     "input": "opp_stl",
+     "mean": 0.722168,
+     "push_on_signal": -0.235544,
+     "sd": 0.994385
+    },
+    {
+     "coef": 0.088776,
+     "input": "roster_turnover_x_early",
+     "mean": 0.719008,
+     "push_on_signal": 0.06383,
+     "sd": 0.422257
+    },
+    {
+     "coef": 0.089198,
+     "input": "shot_3par",
+     "mean": 0.706601,
+     "push_on_signal": 0.063027,
+     "sd": 0.914103
+    },
+    {
+     "coef": 0.016194,
+     "input": "shot_ast",
+     "mean": 0.584109,
+     "push_on_signal": 0.009459,
+     "sd": 1.013088
+    },
+    {
+     "coef": -0.208579,
+     "input": "shot_ftr",
+     "mean": 0.454344,
+     "push_on_signal": -0.094767,
+     "sd": 1.019529
+    },
+    {
+     "coef": 0.1424,
+     "input": "opp_x_orb",
+     "mean": 0.421875,
+     "push_on_signal": 0.060075,
+     "sd": 1.357434
+    }
+   ],
+   "mean_signal_all_games": -0.147573,
+   "net_push_points": -0.109214,
+   "note": "The training scale averages whole seasons; these games are all from December, so a shift is partly the calendar."
+  },
+  "line_move": {
+   "corr_signal_move": 0.222072,
+   "flagged_mean_move_toward": 1.053942,
+   "flagged_result_beyond_close": 0.089212,
+   "flagged_result_beyond_close_se": 1.061266,
+   "flagged_result_beyond_open": 1.143154,
+   "mean_abs_move": 2.052352,
+   "mean_move": -0.117602
+  },
+  "over_under": {
+   "difference_p": 0.088036,
+   "over": {
+    "bets": 97,
+    "close": "43-54-0",
+    "close_mean_margin": -0.592784,
+    "open": "44-53-0",
+    "open_mean_margin": 0.335052
+   },
+   "under": {
+    "bets": 144,
+    "close": "77-67-0",
+    "close_mean_margin": 0.548611,
+    "open": "82-62-0",
+    "open_mean_margin": 1.6875
+   }
+  },
+  "pipeline_alignment": {
+   "direction_matches_sign_pct": 99.945175,
+   "max_abs_difference_recomputed": 0.0005,
+   "rows": 1824,
+   "training_slope_of_actual_minus_close": [
+    1.065364,
+    0.071944
+   ]
+  }
+ }
+}
