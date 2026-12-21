@@ -77,15 +77,21 @@ def accepted_wagers(path):
     return pd.read_csv(path)
 
 
-def build(root=ROOT, now=None, track=None, research=None):
+def judge(root=ROOT):
+    """Every archived quote with its verdict, and the feed-to-schedule matches."""
+    raw = Path(root) / "data/raw"
+    pp = raw / "leans/my_projection.csv"
+    proj = pd.read_csv(pp).drop_duplicates("gid").set_index("gid").torvik_spread if pp.exists() else None
+    return IQ.run(raw / "propline", Path(root) / "data/forward/predictions.csv", proj)
+
+
+def build(root=ROOT, now=None, track=None, research=None, judged=None):
     root = Path(root)
     fwd, raw = root / "data/forward", root / "data/raw"
     now = now or pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
     f = pd.read_csv(fwd / "finals_2027.csv")
     fin = {r.gid: (int(r.away_pts), int(r.home_pts)) for r in f.itertuples()}
-    pp = raw / "leans/my_projection.csv"
-    proj = pd.read_csv(pp).drop_duplicates("gid").set_index("gid").torvik_spread if pp.exists() else None
-    v, matches = IQ.run(raw / "propline", fwd / "predictions.csv", proj)
+    v, matches = judged or judge(root)
     bets, logs, _ = L.build_bets(fwd, v, fin)
     for m in ("spread_v1", "totals_v1"):                                  # corrected ledgers, always beside the originals
         bets[m].to_csv(raw / f"leans/corrected_ledger_{m}.csv", index=False)

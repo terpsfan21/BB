@@ -298,3 +298,130 @@ def test_hub_page_has_the_audit_view_and_labels_filtered_groups():
     page = (ROOT / "reports/cbb_hub/index.html").read_text()
     for text in ('href="#audit"', "function viewAudit", "Exploratory", "never add them together", "Bets you actually placed", 'fetch("audit.json")'):
         assert text in page
+
+
+# ---------------------------------------------------------------- fresh ratings, every day
+NOW = pd.Timestamp("2026-12-22T17:10:00Z")
+
+
+def ts(*x):
+    return [pd.Timestamp(v) for v in x]
+
+
+def test_ratings_window_opens_after_late_games_and_closes_at_first_tip():
+    import forward_log as F
+    assert F.save_window(NOW, ts("2026-12-22T23:00:00Z", "2026-12-23T01:00:00Z")) == tuple(ts("2026-12-22T10:00:00Z", "2026-12-22T23:00:00Z"))
+    assert F.save_window(NOW, ts("2026-12-22T15:30:00Z"))[1] == pd.Timestamp("2026-12-22T15:30:00Z")                             # an early tip closes it early
+    assert F.save_window(NOW, [])[1] == pd.Timestamp("2026-12-22T16:00:00Z")                                                     # unknown slate: the old cutoff
+    assert F.save_window(NOW, ts("2026-12-22T23:00:00Z", "2026-12-22T05:00:00Z"))[1] == pd.Timestamp("2026-12-22T16:00:00Z")     # a placeholder time
+
+
+class Reply:
+    def __init__(self, body):
+        self.body = body
+
+    def read(self):
+        return self.body
+
+
+@pytest.fixture
+def torvik(tmp_path, monkeypatch):
+    import forward_log as F
+    monkeypatch.setattr(F, "FWD", str(tmp_path))
+    monkeypatch.setattr(F, "CUR", str(tmp_path / "ratings_current"))
+    monkeypatch.setattr(F.time, "sleep", lambda s: None)
+    body = {"v": json.dumps([[0] * 45] * 365).encode()}
+    monkeypatch.setattr(F.urllib.request, "urlopen", lambda *a, **k: Reply(body["v"]))
+    return F, body, tmp_path
+
+
+def test_a_late_run_still_saves_a_clean_copy_before_the_first_tip(torvik):
+    F, _, tmp = torvik
+    assert F.save_current_ratings(2027, NOW.to_pydatetime(), ts("2026-12-22T23:00:00Z"))
+    assert [p.name for p in (tmp / "ratings_current").iterdir()] == ["20261222T1710Z.pretip.json.gz"]
+    assert list(F.current_copies()) == [pd.Timestamp("2026-12-21")]
+
+
+def test_no_copy_once_games_have_started_or_late_at_night(torvik):
+    F, _, tmp = torvik
+    assert not F.save_current_ratings(2027, NOW.to_pydatetime(), ts("2026-12-22T17:00:00Z"))
+    assert not F.save_current_ratings(2027, pd.Timestamp("2026-12-22T06:47:00Z").to_pydatetime(), ts("2026-12-22T23:00:00Z"))
+    assert not list((tmp / "ratings_current").iterdir())
+
+
+def test_a_captcha_page_is_never_saved_as_data(torvik):
+    F, body, tmp = torvik
+    good = tmp / "2027.csv"
+    good.write_text("good data")
+    body["v"] = b"<!doctype html>" + b"verify you are human " * 50
+    assert not F.dl("https://x/y.csv", str(good), required=False) and good.read_text() == "good data"
+    with pytest.raises(RuntimeError):
+        F.dl("https://x/y.csv", str(good))
+    assert not F.save_current_ratings(2027, NOW.to_pydatetime(), ts("2026-12-22T23:00:00Z"))
+
+
+def test_ratings_are_saved_even_when_the_rest_of_the_run_fails(torvik, monkeypatch):
+    F, _, tmp = torvik
+    monkeypatch.setattr(F, "now_utc", lambda: pd.Timestamp("2026-12-22T10:23:00Z").to_pydatetime())
+    monkeypatch.setattr(F.E2, "day_events", lambda *a, **k: [])
+
+    def captcha(*a):
+        raise RuntimeError("download failed: last season's file")
+    monkeypatch.setattr(F, "refresh_torvik", captcha)
+    with pytest.raises(RuntimeError):
+        F.predict()
+    assert len(list((tmp / "ratings_current").iterdir())) == 1                                     # this is what December 19 and 20 lost
+
+
+def test_an_unchanged_file_after_a_game_day_is_not_called_new(torvik, monkeypatch):
+    F, _, tmp = torvik
+    tips = ts("2026-12-22T23:00:00Z")
+    assert F.save_current_ratings(2027, (NOW - pd.Timedelta(days=1)).to_pydatetime(), ts("2026-12-21T23:00:00Z"))
+    monkeypatch.setattr(F.E2, "day_events", lambda *a, **k: [{"id": 1}])
+    assert not F.save_current_ratings(2027, NOW.to_pydatetime(), tips)
+    monkeypatch.setattr(F.E2, "day_events", lambda *a, **k: [])                                   # no games yesterday: the same file is correct
+    assert F.save_current_ratings(2027, NOW.to_pydatetime(), tips)
+
+
+def test_ensure_retries_only_when_it_helps(torvik, monkeypatch):
+    F, _, tmp = torvik
+    ran = []
+    monkeypatch.setattr(F, "recorded", lambda step, job: ran.append(step))
+    monkeypatch.setattr(F, "now_utc", lambda: NOW.to_pydatetime())
+
+    def last(run, snap):
+        pd.DataFrame([dict(kind="prospective", run_ts_utc=run, ratings_snapshot=snap)]).to_csv(tmp / "predictions.csv", index=False)
+        ran.clear()
+        F.ensure()
+        return list(ran)
+    monkeypatch.setattr(F, "save_current_ratings", lambda *a: True)
+    assert last("2026-12-22T10:23:00Z", "2026-12-21") == []                                       # fresh: nothing to do
+    assert last("2026-12-22T10:23:00Z", "2026-12-17") == ["predict", "store"]                    # stale, and a clean copy now exists
+    assert last("2026-12-21T10:23:00Z", "2026-12-20") == ["predict", "store"]                    # today's run is missing
+    monkeypatch.setattr(F, "save_current_ratings", lambda *a: False)
+    assert last("2026-12-22T10:23:00Z", "2026-12-17") == []                                       # nothing better to use
+
+
+def test_a_second_row_is_logged_the_same_day_only_for_newer_ratings():
+    import forward_log as F
+    old = pd.DataFrame([dict(kind="prospective", run_ts_utc="2026-12-22T10:23:00Z", muid="G", ratings_snapshot="2026-12-17")])
+    assert F.newer(old, "G", "2026-12-22T17:10:00Z", "2026-12-21") and not F.newer(old, "G", "2026-12-22T17:10:00Z", "2026-12-17")
+    assert F.newer(old, "H", "2026-12-22T17:10:00Z", "2026-12-17") and F.newer(old, "G", "2026-12-23T10:23:00Z", "2026-12-17")
+
+
+def test_one_notice_per_problem_per_day(tmp_path):
+    a = [{"level": "ERROR", "code": "STALE_RATINGS", "message": "m"}]
+    log = tmp_path / "alert_log.csv"
+    assert health.first_today(a, pd.Timestamp("2026-12-22T14:00:00Z"), log) == []                  # 9 AM Eastern: retries still running
+    assert len(health.first_today(a, NOW, log)) == 1 and health.first_today(a, NOW, log) == []
+    assert len(health.first_today(a, NOW + pd.Timedelta(days=1), log)) == 1
+
+
+def test_bad_quotes_and_their_moneylines_stay_off_the_page(december):
+    import export_hub as X
+    raw_rows = pd.read_csv(FIX)
+    flip = raw_rows[raw_rows.obs_ts_utc == "2026-12-18T21:12:00Z"]
+    both = pd.concat([raw_rows, flip.assign(market="moneyline")], ignore_index=True)
+    kept, n = X.drop_bad(both, (december, None))
+    assert n == 4 and not (kept.obs_ts_utc == "2026-12-18T21:12:00Z").any()
+    assert X.drop_bad(both, None)[1] == 0

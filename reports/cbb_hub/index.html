@@ -292,6 +292,20 @@ function gradeAlert(a){
 function setBundle(b, mode){ S.bundle = b; S.mode = mode; S.Q = indexQuotes(b); S.now = Date.now(); S.open.clear();
   const src = b.meta || {}; $("#stamp").textContent = (b.meta.demo ? "Demo data" : "Export built " + dtET(src.built_utc) + " (" + age(S.now - Date.parse(src.built_utc)) + " ago)");
   const bn = $("#banner"); bn.hidden = !b.meta.demo; if (b.meta.demo) bn.innerHTML = "<b>Demo data.</b> Fictional teams and made-up numbers, for trying the page. Switch to your export under Data.";
+  freshBanner();
+}
+/* One line above every tab when what is on the page is not current. */
+function freshBanner(){
+  const b = S.bundle, bn = $("#banner"); if (!b || !b.meta || b.meta.demo) return;
+  const say = [], src = b.meta.sources || {}, day = t => new Date(t).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+  const snaps = (b.slate || []).map(g => g.v1).filter(v => v && v.kind == "prospective" && v.ratings_snapshot);
+  if (snaps.length){ const run = snaps.map(v => v.logged_utc).sort().pop(), used = snaps.filter(v => v.logged_utc == run).map(v => v.ratings_snapshot).sort().pop();
+    const lag = Math.round((Date.parse(day(run)) - Date.parse(used)) / 864e5), nice = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+    if (lag > 1) say.push(`<b>Signals use old ratings.</b> The last run used ratings through ${nice(used)}, ${lag - 1} day${lag > 2 ? "s" : ""} behind. Treat today's leans as out of date.`);
+    else if (day(run) < day(Date.now()) && Date.now() % 864e5 > 14 * 36e5) say.push(`<b>No signals logged today yet.</b> The leans shown are from ${nice(day(run))}.`); }
+  const odds = src["PropLine odds (last pull)"];
+  if (odds && Date.now() - Date.parse(odds) > 3 * 36e5) say.push(`<b>Odds are ${age(Date.now() - Date.parse(odds))} old.</b> Check the sportsbook before using a line.`);
+  bn.innerHTML = say.join("<br>"); bn.hidden = !say.length;
 }
 const gameKey = g => g.espn_id ? "game-" + g.espn_id : "game-i" + S.bundle.slate.indexOf(g);
 const teamCell = (name, rk, extra) => `<div class="tm"><span class="rk">${rk || ""}</span><b>${esc(name)}</b>${extra || ""}</div>`;
@@ -469,8 +483,13 @@ function viewResults(){
   const u = v => v == null ? "—" : sgn(v, 2) + "u", pct = v => v == null ? "—" : num(v) + "%";
   const chip = r => r == "W" ? `<span class="chip ok">Win</span>` : r == "L" ? `<span class="chip bad">Loss</span>` : r == "P" ? `<span class="chip n">Push</span>` : `<span class="chip flag">Pending</span>`;
   const pl = t.parlay, ps = pl.summary, v = t.v1, LINES = [["dk_open", "DraftKings open"], ["dk_close", "DraftKings close"], ["fanduel", "FanDuel, first line after the lean"]];
+  const au = auditData(), vr = au ? `<section><h2>Verified record</h2>
+    <p class="note">Regraded from checked quotes and final scores: flipped lines removed, missed games added. These are what the models would have returned at logged prices, not bets you placed.</p>
+    <div class="scroll"><table><thead><tr><th class="l">Model</th><th>Record</th><th>Units</th><th>Return</th><th>Likely range</th></tr></thead><tbody>
+    ${["spread_v1", "totals_v1"].flatMap(m => [["original", "earliest prediction"], ["gameday", "game day"]].map(([r, l]) => { const z = au.models[m][r]; return `<tr><td class="l">${esc(au.models[m].name)}<div class="sub">${l}</div></td><td>${wlp(z)}</td><td>${uu(z.units)}</td><td>${spc(z.roi_pct)}</td><td>${rng(z.roi_lo, z.roi_hi)}%</td></tr>`; })).join("")}</tbody></table></div>
+    <p class="note">The two rows for a model share most of their games, so don't add them. Every bet, price and correction is on the <a href="#audit">Audit</a> page. The tables below are the original records, kept as first graded.</p></section>` : "";
   const cell = b => b ? `<td>${num(b.line)}<div class="sub">${b.price == null ? "−110 assumed" : price(b.price)}</div></td><td>${chip(b.result)}</td>` : `<td>${MISS}</td><td>${MISS}</td>`;
-  let h = `<section><h2>Daily moneyline parlay</h2>
+  let h = vr + `<section><h2>Daily moneyline parlay</h2>
     <p><b>${ps.wins}–${ps.losses}</b> · ${u(ps.units)} on one unit a day${ps.roi_pct != null ? ` · return ${sgn(ps.roi_pct)}%` : ""}${ps.picks ? ` · Torvik expected ${num(ps.expected_wins)} wins from ${ps.picks}` : ""}${ps.pending ? ` · ${ps.pending} pending` : ""}</p>
     ${pl.picks.length ? `<div class="scroll"><table><thead><tr><th class="l">Date</th><th class="l">Book</th><th>Odds</th><th>Torvik win chance</th><th class="l">Legs</th><th>Result</th><th>Units</th></tr></thead><tbody>
     ${pl.picks.map(p => `<tr><td class="l">${esc(p.date)}<div class="sub">picked ${tET(p.logged_utc)} ET</div></td><td class="l">${esc(p.book)}</td><td>${price(p.american)}</td><td>${num(p.probability * 100)}%</td>
@@ -878,7 +897,7 @@ async function start(){
   let live = null;
   try { const r = await fetch("data.json"); if (r.ok) live = await r.json(); } catch (e) {}
   // an export made before the audit was added has no audit block: use the file beside the page, which says when it was built
-  if (live && !live.audit) fetch("audit.json").then(r => r.ok ? r.json() : null).then(a => { if (a && a.models){ S.auditFile = a; if (location.hash == "#audit") render(); } }).catch(() => {});
+  if (live && !live.audit) fetch("audit.json").then(r => r.ok ? r.json() : null).then(a => { if (a && a.models){ S.auditFile = a; if (["#audit", "#results"].includes(location.hash)) render(); } }).catch(() => {});
   if (live && Array.isArray(live.slate)){ S.live = live; setBundle(live, "live"); } else setBundle(demoBundle(), "demo");
   render();
   // personal storage answers later: apply saved preferences and imports once, without writing anything on load

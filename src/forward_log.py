@@ -2,6 +2,7 @@
 
     python src/forward_log.py predict   # refresh Torvik, score games, log predictions
     python src/forward_log.py odds      # snapshot sportsbook totals, log changes + opportunities
+    python src/forward_log.py ensure    # predict again only if today's run is missing or used old ratings
     python src/forward_log.py all       # both (default)
 
 The frozen model is a MARKET-ERROR signal (which side of a posted total is likely wrong), not a
@@ -40,6 +41,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -77,10 +79,11 @@ def dl(url, path, required=True):
         if required:
             raise RuntimeError(f"download failed: {url}: {e}")
         return False
-    if path.endswith(".gz") and body[:2] != b"\x1f\x8b":
-        body = b""                                          # an HTML error/redirect page, not a snapshot
+    if path.endswith(".gz") and body[:2] != b"\x1f\x8b" or path.endswith(".csv") and body.lstrip()[:1] == b"<":
+        body = b""                                          # an HTML error, redirect or captcha page, not data
     if len(body) > 200:
-        open(path, "wb").write(body)
+        open(path + ".part", "wb").write(body)
+        os.replace(path + ".part", path)                    # a failed download never damages the last good file
         return True
     if required:
         raise RuntimeError(f"download empty: {url}")
@@ -137,6 +140,9 @@ def team_map():
 
 
 # ----------------------------------------------------------------------------- predictions
+ROSTER_MAX_AGE = 3 * 86400
+
+
 def refresh_torvik(y, today):
     for sub in ("sked", "gamestats", "players", "tm"):
         os.makedirs(f"{RAW}/torvik/{sub}", exist_ok=True)
@@ -145,7 +151,10 @@ def refresh_torvik(y, today):
         for sub, url in (("gamestats", f"https://barttorvik.com/getgamestats.php?year={yy}&csv=1"),
                          ("players", f"https://barttorvik.com/getadvstats.php?year={yy}&csv=1")):
             p = f"{RAW}/torvik/{sub}/{yy}.csv"
-            if yy == y or not os.path.exists(p):
+            if yy == y and os.path.exists(p) and now_utc().timestamp() - os.path.getmtime(p) < ROSTER_MAX_AGE:
+                if not dl(url, p, required=False):          # rosters and coaches barely change in a few days
+                    print(f"refresh: kept the last good {sub} file")
+            elif yy == y or not os.path.exists(p):
                 dl(url, p)
     d = max(dt.date(y - 1, 11, 1), today - dt.timedelta(days=14))    # only recent snapshots are ever used
     while d <= today:
@@ -159,32 +168,69 @@ def refresh_torvik(y, today):
 
 
 CUR = os.path.join(FWD, "ratings_current")
-CUR_MAX_HOUR_UTC = 16      # a copy saved later in the day may already include that day's early games
+CUR_MAX_HOUR_UTC = 16      # latest hour that needs no check against the day's first tip-off
 
 
-def save_current_ratings(y, now):
-    """Keep one morning copy per day of Torvik's current ratings file.  Fallback for when the
-    time-machine archive stops publishing (it has returned 410 for every date after 2026-11-29)."""
+def save_window(now, tips):
+    """(open, close) in UTC during which Torvik's current ratings hold every game through yesterday and none from today.
+    Opens at 5 AM Eastern, after the last late game.  Closes at the day's first tip-off.  When tip times are unknown or
+    any is still a midnight placeholder, it closes at 16:00 UTC at the latest."""
+    day = pd.Timestamp(now).tz_convert("America/New_York").normalize()
+    default = pd.Timestamp(now).tz_convert("UTC").normalize() + pd.Timedelta(hours=CUR_MAX_HOUR_UTC)
+    et = [t.tz_convert("America/New_York") for t in tips]
+    today = [t for t in et if t.normalize() == day]
+    real = [t.tz_convert("UTC") for t in today if t.hour >= 9]
+    close = min(real) if real else default
+    if not real or len(real) < len(today):
+        close = min(close, default)
+    return (day + pd.Timedelta(hours=5)).tz_convert("UTC"), close
+
+
+def save_current_ratings(y, now, tips=None):
+    """Keep one clean copy per day of Torvik's current ratings file, the only source since the time-machine archive
+    stopped publishing (410 for every date after 2026-11-29).  Returns True when today's copy exists."""
     os.makedirs(CUR, exist_ok=True)
-    if now.hour >= CUR_MAX_HOUR_UTC or glob.glob(f"{CUR}/{now:%Y%m%d}T*.json.gz"):
-        return
-    try:
-        body = urllib.request.urlopen(urllib.request.Request(f"https://barttorvik.com/{y}_team_results.json", headers=UA),
-                                      timeout=120).read()
-        js = json.loads(body)
-        if len(js) > 300 and len(js[0]) >= 45:
-            gzip.open(f"{CUR}/{now:%Y%m%dT%H%MZ}.json.gz", "wb").write(body)
-    except Exception:
-        pass
+    if glob.glob(f"{CUR}/{now:%Y%m%d}T*.json.gz"):
+        return True
+    if tips is None:
+        day = pd.Timestamp(now).tz_convert("America/New_York").date()
+        tips = [pd.Timestamp(e["date_utc"]) for e in E2.day_events(day, completed_only=False)]
+        tips = [t.tz_localize("UTC") if t.tzinfo is None else t for t in tips]
+    first, last = save_window(now, tips)
+    if not first <= pd.Timestamp(now) < last:
+        print(f"ratings: no copy saved, {now:%H:%M} UTC is outside the clean window {first:%H:%M} to {last:%H:%M} UTC")
+        return False
+    why = ""
+    for attempt in range(3):
+        try:
+            body = urllib.request.urlopen(urllib.request.Request(f"https://barttorvik.com/{y}_team_results.json", headers=UA),
+                                          timeout=120).read()
+            js = json.loads(body)
+            if len(js) > 300 and len(js[0]) >= 45:
+                same = [p for p in sorted(glob.glob(f"{CUR}/*.json.gz"))[-1:] if gzip.open(p).read() == body]
+                played = same and E2.day_events((pd.Timestamp(now).tz_convert("America/New_York") - pd.Timedelta(days=1)).date())
+                if played:                                  # games finished yesterday, yet the file has not moved: not updated yet
+                    print(f"ratings: Torvik's file is unchanged since {os.path.basename(same[0])} despite {len(played)} games yesterday")
+                    return False
+                tag = "" if now.hour < CUR_MAX_HOUR_UTC else ".pretip"
+                gzip.open(f"{CUR}/{now:%Y%m%dT%H%MZ}{tag}.json.gz", "wb").write(body)
+                print("ratings: saved today's copy")
+                return True
+            why = "unexpected content"
+        except Exception as error:
+            why = f"{type(error).__name__}: {str(error)[:100]}"
+        time.sleep(5 * (attempt + 1))
+    print(f"ratings: no copy saved ({why})")
+    return False
 
 
 def current_copies():
-    """{snapshot day: path} for saved morning copies.  A copy saved on the morning of day D holds
-    games through D-1, which is what the time-machine file dated D-1 holds, so it is filed as D-1."""
+    """{snapshot day: path} for saved copies.  A copy saved on day D before that day's first tip holds games through
+    D-1, which is what the time-machine file dated D-1 holds, so it is filed as D-1."""
     out = {}
     for p in sorted(glob.glob(f"{CUR}/*.json.gz")):
-        m = re.match(r"(\d{8})T(\d{2})\d{2}Z", os.path.basename(p))
-        if m and int(m.group(2)) < CUR_MAX_HOUR_UTC:
+        m = re.match(r"(\d{8})T(\d{2})\d{2}Z(\.pretip)?\.json", os.path.basename(p))
+        if m and (int(m.group(2)) < CUR_MAX_HOUR_UTC or m.group(3)):
             out.setdefault(pd.Timestamp(m.group(1)) - pd.Timedelta(days=1), p)
     return out
 
@@ -210,11 +256,20 @@ def load_tm_recent(y):
     return tm.sort_values(["tm_date", "team"])
 
 
+def newer(old, muid, run_ts, snapshot):
+    """Should this prospective row be logged?  Yes if the game has none today, or today's used older ratings."""
+    if old.attrs.get("day") != run_ts[:10]:
+        t = old[(old.kind == "prospective") & (old.run_ts_utc.str[:10] == run_ts[:10])]
+        old.attrs.update(day=run_ts[:10], latest=t.groupby("muid").ratings_snapshot.max().to_dict())
+    seen = old.attrs["latest"].get(muid)
+    return muid not in old.attrs["latest"] or (isinstance(seen, str) and isinstance(snapshot, str) and snapshot > seen)
+
+
 def predict(y=SEASON):
     now = now_utc()
     today_et = pd.Timestamp(now).tz_convert("America/New_York").date()
+    save_current_ratings(y, now)                            # first, so a failed roster download cannot cost a day of ratings
     refresh_torvik(y, today_et)
-    save_current_ratings(y, now)
     g = B.load_sked(y, played_only=False)
     st = FZ.style_features(g, PZ.MODEL["league_means_per_game"], PZ.MODEL["shrink_K"])
     g = g.merge(st, on=["muid", "season"], how="left")
@@ -263,9 +318,9 @@ def predict(y=SEASON):
     cols = list(out.columns)
     old = read_log("predictions.csv", cols)
     seen_any = set(old.muid)
-    seen_pros = set(zip(old[old.kind == "prospective"].muid, old[old.kind == "prospective"].run_ts_utc.str[:10]))
-    keep = [(k == "reconstruction" and m not in seen_any) or (k == "prospective" and (m, run_ts[:10]) not in seen_pros)
-            for k, m in zip(out.kind, out.muid)]
+    # one prospective row per game per day, plus another only when newer ratings arrive later that day
+    keep = [(k == "reconstruction" and m not in seen_any) or (k == "prospective" and newer(old, m, run_ts, s))
+            for k, m, s in zip(out.kind, out.muid, out.ratings_snapshot)]
     new = out[keep]
     os.makedirs(FWD, exist_ok=True)
     log_prediction_inputs(scoring_games, new)
@@ -279,9 +334,8 @@ def predict(y=SEASON):
     sp_cols = list(sp.columns)
     sp_old = read_log("spread_predictions.csv", sp_cols)
     sp_any = set(sp_old.muid)
-    sp_pros = set(zip(sp_old[sp_old.kind == "prospective"].muid, sp_old[sp_old.kind == "prospective"].run_ts_utc.str[:10]))
-    sp_new = sp[[(k == "reconstruction" and m not in sp_any) or (k == "prospective" and (m, run_ts[:10]) not in sp_pros)
-                 for k, m in zip(sp.kind, sp.muid)]]
+    sp_new = sp[[(k == "reconstruction" and m not in sp_any) or (k == "prospective" and newer(sp_old, m, run_ts, s))
+                 for k, m, s in zip(sp.kind, sp.muid, sp.ratings_snapshot)]]
     append("spread_predictions.csv", sp_new.copy(), sp_cols)
     print(f"spread predict {run_ts}: scored {len(sp)}, logged {len(sp_new)} ({int((sp_new.kind=='prospective').sum())} prospective), "
           f"leans among prospective {int(((sp_new.kind=='prospective') & (sp_new.side!='')).sum())}")
@@ -572,6 +626,27 @@ def recorded(step, job):
                                              "status": status, "detail": detail}]), ["started_utc", "finished_utc", "step", "status", "detail"])
 
 
+def ensure(y=SEASON):
+    """Safe to run every hour.  Predicts again when today has no run, or when its run used old ratings and today's are now
+    available.  Otherwise it does nothing."""
+    from integrity import health
+    now = now_utc()
+    today = pd.Timestamp(now).tz_convert("America/New_York").date()
+    p = read_log("predictions.csv")
+    p = p[p.kind == "prospective"]
+    last = p[p.run_ts_utc == p.run_ts_utc.max()]
+    ran = len(last) and pd.Timestamp(last.run_ts_utc.iloc[0]).tz_convert("America/New_York").date() == today
+    if ran and health.freshness(last.run_ts_utc.iloc[0], last.ratings_snapshot.min())[0] == "FRESH":
+        return print("ensure: today's run is fresh, nothing to do")
+    if pd.Timestamp(now).tz_convert("America/New_York").hour < 5:
+        return print("ensure: too early, last night's games may not be in yet")
+    fresh = save_current_ratings(y, now)
+    if ran and not fresh:
+        return print("ensure: today's run used old ratings and no clean copy can be saved now")
+    recorded("predict", predict)
+    recorded("store", after_predict)
+
+
 def after_predict():
     """Copy new predictions into the append-only store and report stale inputs.  The frozen models are not touched."""
     from integrity import health, store
@@ -585,5 +660,7 @@ if __name__ == "__main__":
     if mode in ("predict", "all"):
         recorded("predict", predict)
         recorded("store", after_predict)
+    if mode == "ensure":
+        ensure()
     if mode in ("odds", "all"):
         odds()                                              # polls.csv already records every odds poll

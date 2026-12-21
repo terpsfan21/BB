@@ -93,7 +93,9 @@ def alerts(totals, now, collector_last_poll=None):
 
 
 def main(argv=None):
-    """python3 src/integrity/health.py [--strict]: prints today's alerts; --strict exits 1 on any ERROR."""
+    """python3 src/integrity/health.py [--strict]: prints today's alerts.  --strict exits 1 the first time an ERROR is seen on
+    an Eastern date (from 10 AM, after the morning retries), so a problem sends one notice a day.  Seen alerts are kept in
+    data/forward/alert_log.csv."""
     import sys
     argv = sys.argv[1:] if argv is None else argv
     root = Path(__file__).resolve().parents[2]
@@ -102,7 +104,23 @@ def main(argv=None):
     for a in found:
         print(f"::{'error' if a['level'] == 'ERROR' else 'warning'}::{a['code']}: {a['message']}")
     print(f"health: {len(found)} alert(s)")
-    return 1 if "--strict" in argv and any(a["level"] == "ERROR" for a in found) else 0
+    now = pd.Timestamp.now(tz="UTC")
+    log = root / "data/forward/alert_log.csv"
+    return 1 if "--strict" in argv and first_today(found, now, log) else 0
+
+
+def first_today(found, now, log):
+    """Log each ERROR once per Eastern date; -> the ones not logged before today."""
+    et = now.tz_convert(ET)
+    if et.hour < 10:
+        return []
+    old = pd.read_csv(log, dtype=str) if log.exists() else pd.DataFrame(columns=["date", "first_seen_utc", "code", "message"])
+    seen = set(old[old.date == str(et.date())].code)
+    new = [a for a in found if a["level"] == "ERROR" and a["code"] not in seen]
+    if new:
+        rows = pd.DataFrame([{"date": str(et.date()), "first_seen_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "code": a["code"], "message": a["message"]} for a in new])
+        rows.to_csv(log, mode="a", header=not log.exists(), index=False)
+    return new
 
 
 if __name__ == "__main__":

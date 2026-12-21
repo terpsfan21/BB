@@ -138,10 +138,10 @@ The live code matches games by name similarity and accepted Alabama State at Wes
 | Nov 20-25 | Ratings stuck at November 17 | Torvik's archive returned an error page that was saved as if it were ratings and never fetched again | Fixed November 25 in the existing code |
 | Nov 19, Nov 26 to Dec 1 | Ratings one day older than intended | The archive publishes a day late | Labeled; the morning copy used since December 9 avoids it |
 | Dec 2-9 | Ratings stuck at November 29 | Torvik's archive stopped publishing after that date (HTTP 410) | Fixed December 9 by saving a morning copy |
-| Dec 19-20 | No predictions, {UNSCORED} known games not rescored | Most likely the prediction step failed in a fresh container because last season's Torvik files are now behind a captcha. The odds jobs ran at 10:24 UTC both days, and the December 21 fix describes this failure. No error log was kept. | Fixed December 21; failures now leave a row in `run_log.csv` |
-| Dec 21 | Ratings from December 17 | No morning copy was saved on December 19 to 21, and the late run came after the 16:00 UTC cutoff for saving one | Labeled stale; clears after the next morning run |
+| Dec 19-20 | No predictions, {UNSCORED} known games not rescored | Most likely the prediction step failed in a fresh container because last season's Torvik files are now behind a captcha. The odds jobs ran at 10:24 UTC both days, and the December 21 fix describes this failure. No error log was kept. | Fixed December 21. The run also downloaded last season's files before saving that day's ratings, so one failed download lost the ratings too. Ratings are now saved first, and failures leave a row in `run_log.csv` |
+| Dec 21 | Ratings from December 17 | No morning copy was saved on December 19 to 21, and the late run came after the 16:00 UTC cutoff for saving one | Labeled stale. From December 22 a late copy is allowed until the day's first tip, and a missed or stale run is retried every hour |
 
-Stale runs are never hidden now. Each stored prediction carries `data_freshness` and the snapshot's age, and the hourly GitHub job fails, which notifies the repository owner, when a run is missing or stale. Coverage is reported apart from profit, on the hub's Data health page.
+Stale runs are never hidden now. Each stored prediction carries `data_freshness` and the snapshot's age, a banner on every hub page says when signals use old ratings, and the hourly GitHub job fails once a day, which notifies the repository owner, when a run is missing or stale. A captcha or error page can no longer be saved as data. Coverage is reported apart from profit, on the hub's Data health page.
 
 ## Collection gaps
 
@@ -528,6 +528,7 @@ One bet per game per model: the original record (the earliest eligible predictio
 - **Price:** the first verified quote after the prediction, at FanDuel for spreads and DraftKings for totals. One unit per bet.
 - **First quote invalid or held:** use the next verified quote and mark the bet.
 - **No verified quote:** counted as unbet, reported, never priced.
+- **Same-day reruns:** when the morning run is missing or used stale ratings, the run is repeated with fresh ones and both are kept. The original record is still the earliest.
 - **Later runs:** a bet stands if the signal later flips, weakens or disappears. The change is recorded.
 - **Stale ratings:** the bet still counts, carries its label, and is also reported separately.
 - **Missed runs:** reported as coverage, not as results.
@@ -578,7 +579,9 @@ The existing CBB Hub has a new **Audit** tab. The other tabs work as before.
     ("Every bet", "Prediction time, signal, ratings age, side, original quote, verified quote, closing quote, score, grade, units, line value and corrections, with filters for date, model, record, book, signal strength, side, timing, first-quote status and result")], 2)}
 
 - Filtered groups are labeled exploratory, and records that share games are never totaled together.
-- The Results tab keeps the original ledger and now links to the corrected one.
+- The Results tab opens with the verified record and keeps the original ledger below it.
+- A banner on every tab says when signals use old ratings or odds are more than three hours old.
+- Feed games are matched by exact team name, and quotes proven wrong are kept off the slate, the parlay and the price flags. The archive keeps them.
 - The page reads an `audit` block from the hub export, or `audit.json` beside the page if the export predates it.
 
 ## Corrections shown
@@ -590,6 +593,6 @@ The existing CBB Hub has a new **Audit** tab. The other tabs work as before.
 - `src/integrity/`: quote checks, grading, records, prediction store, health checks, closing value and the hub block.
 - `src/export_hub.py`: adds the audit block, tracks revised final scores, and logs suspended markets and mismatched opposing spreads.
 - `src/forward_log.py`: records failed runs and fills the prediction store after each run.
-- `.github/workflows/forward-log.yml`: fails when a prediction run is missing or stale.""",
+- `.github/workflows/forward-log.yml`: fails once a day when a prediction run is missing or stale.""",
       basis("Page loaded in a browser at phone and desktop widths, all five sections and all older tabs, no script errors.", "None.", "None.", "None.", "The full live export was not run here, because Torvik and ESPN cannot be reached from this environment.", "None."))
 print("reports written")

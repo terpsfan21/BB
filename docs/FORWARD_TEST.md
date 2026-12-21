@@ -10,6 +10,12 @@ wrong and by roughly how much. It is not a projected total and is never reported
 | Signals | Claude scheduled task, inside the original research session | 10:23 and 21:23 daily | Pulls Torvik, scores every D1 game from 2 days back to 4 days ahead with `frozen/v1`, appends to `predictions.csv`, rebuilds `reports/forward_test.md`, commits |
 | Odds | GitHub Actions (`.github/workflows/forward-log.yml`) | Every hour at :17 | Reads sportsbook totals for upcoming games, appends new or changed numbers to `lines.csv`, a heartbeat to `polls.csv`, best-line rows to `opportunities.csv`, commits |
 
+| Retry | Claude scheduled task, with the hourly hub refresh | Hourly, 6 AM to 11 PM Eastern | `forward_log.py ensure` predicts again when today has no run or its run used old ratings, and does nothing otherwise |
+
+Fresh ratings rule: Torvik's current ratings are saved once a day, between 5 AM Eastern and that day's first tip-off, before
+any other download. A copy from that window holds every game through yesterday and none from today. Error and captcha pages
+are rejected. If no clean copy can be saved, the run is still logged and labeled stale, and the hub says so on every page.
+
 Why two places: barttorvik.com refuses requests from GitHub's servers (HTTP 403), so the Torvik step
 cannot run there. The Claude cloud environment can reach Torvik. ESPN is reachable from both.
 

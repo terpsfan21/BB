@@ -29,7 +29,6 @@ Labels that matter
 """
 import csv
 import datetime as dt
-import difflib
 import glob
 import gzip
 import io
@@ -43,7 +42,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ingest_4codds import norm, pair       # noqa: E402
+from integrity import hub as audit_hub, quotes as IQ  # noqa: E402
 from model_margin_watch import build_margin_watch  # noqa: E402
 from daily_parlay import daily_parlay  # noqa: E402
 from player_availability import attach_team_reports, read_snapshot  # noqa: E402
@@ -142,7 +141,17 @@ def fetch_propline(quote_directory=None):
 def torvik_teams():
     """Headline T-Rank numbers from the newest saved copy, plus the team-slice splits."""
     cur = sorted(glob.glob(f"{FWD}/ratings_current/*.json.gz"))
-    if cur:
+    tr = None
+    if cur and os.path.basename(cur[-1])[:8] != utc_now()[:10].replace("-", ""):
+        try:                                               # no copy from today: show the live table (display only, never a model input)
+            tr = json.loads(http(f"https://barttorvik.com/{SEASON}_team_results.json"))
+            tr, tr_ts = (tr, utc_now()) if len(tr) > 300 and len(tr[0]) >= 45 else (None, None)
+        except Exception as error:
+            print("live Torvik table skipped, using the newest saved copy:", str(error)[:80])
+            tr = None
+    if tr:
+        pass
+    elif cur:
         tr, stamp = json.load(gzip.open(cur[-1])), os.path.basename(cur[-1])[:14]
         tr_ts = f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:00Z"
     else:
@@ -242,6 +251,20 @@ def load_prediction_inputs():
             for key, row in inputs.set_index(keys)[fields].iterrows()}
 
 
+def drop_bad(pq, judged):
+    """Remove quotes shown to be wrong (and held sign clashes) from what the page and its picks use.  The archive keeps them.
+    A reversed spread arrives with a reversed moneyline, so both go."""
+    if judged is None or pq.empty:
+        return pq, 0
+    v = judged[0]
+    sign = v.reasons.fillna("").str.contains("SIGN|EXTREME")
+    bad = v[((v.status == "INVALID") & ~v.reasons.fillna("").str.contains("EVENT_NOT_MATCHED|DUPLICATE_ROW")) | (v.status != "VALID") & sign]
+    keys = set(zip(bad.obs_ts_utc, bad.pl_event, bad.book, bad.market))
+    keys |= {(t, e, b, "moneyline") for t, e, b, m in set(zip(v[sign].obs_ts_utc, v[sign].pl_event, v[sign].book, v[sign].market)) if m == "spread"}
+    out = np.array([k in keys for k in zip(pq.obs_ts_utc, pq.pl_event, pq.book, pq.market)], dtype=bool)
+    return pq[~out].copy(), int(out.sum())
+
+
 def main(fetch=True, days=3, quote_days=7, fetch_players=True):
     if fetch:
         try:
@@ -312,9 +335,11 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
                 teams[me]["next"] = {"date": r.date, "opp": opp, "loc": loc, "gid": r.muid}
 
     # ---- quotes: PropLine snapshots, plus the repo's own DraftKings / Bovada / Kalshi logs and hand-uploaded 4codds rows
-    by_pair = {}
-    for r in sk[sk.date >= "2026-12-01"].itertuples():
-        by_pair.setdefault(r.date, []).append((pair(r.away, r.home), r.muid, r.away, r.home))
+    judged = None
+    try:
+        judged = audit_hub.judge(ROOT)
+    except Exception as error:
+        print(f"quote checks skipped ({type(error).__name__}: {str(error)[:200]})")
     q = []
     polls = {}
     cutoff = str(pd.Timestamp(now).date() - dt.timedelta(days=max(0, quote_days - 1)))
@@ -330,19 +355,15 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
                 print(f"PropLine snapshot still being written: {path.name}")
         pq = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=QCOLS)
         polls["PropLine"] = sorted(pq.obs_ts_utc.unique())
-        cache = {}
-        for (ev, a, h, c), _ in pq.groupby(["pl_event", "away", "home", "commence_utc"]):
-            day = str(pd.Timestamp(c).tz_convert("America/New_York").date())
-            best, key = (0, None, False), pair(a, h)
-            for pk, muid, away, home in by_pair.get(day, []):
-                score = difflib.SequenceMatcher(None, key, pk).ratio()
-                if score > best[0]:
-                    forward = (difflib.SequenceMatcher(None, norm(h), norm(home)).ratio()
-                               + difflib.SequenceMatcher(None, norm(a), norm(away)).ratio())
-                    reverse = (difflib.SequenceMatcher(None, norm(h), norm(away)).ratio()
-                               + difflib.SequenceMatcher(None, norm(a), norm(home)).ratio())
-                    best = (score, muid, reverse > forward)
-            cache[ev] = (best[1], best[2]) if best[0] >= 0.75 else (None, False)
+        # exact team names (or a listed alias) only: a similar name is a different school
+        sched = sk[sk.date >= "2026-11-01"]
+        sched = pd.DataFrame({"gid": sched.muid.values, "date": sched.date.values, "away": sched.away.values, "home": sched.home.values,
+                              "tip_utc": sched.muid.map(p.tip_utc.to_dict()).values, "neutral": sched.neutral.values, "espn_id": sched.muid.map(p.espn_id.to_dict()).values})
+        found = IQ.match_events(pq.sort_values("obs_ts_utc").drop_duplicates("pl_event", keep="last")[["pl_event", "away", "home", "commence_utc"]], sched)
+        cache = {r.pl_event: (r.gid, bool(r.swapped)) for r in found.itertuples()}
+        pq, dropped = drop_bad(pq, judged)
+        if dropped:
+            print(f"quotes: {dropped} proven-bad quotes kept off the page (still in the archive)")
         pq["gid"] = pq.pl_event.map({event: match[0] for event, match in cache.items()})
         pq = pq[pq.gid.notna() & (pq.obs_ts_utc < pq.commence_utc)].copy()
         swap = pq.pl_event.map({event: match[1] for event, match in cache.items()}).fillna(False)
@@ -499,9 +520,8 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
         print(f"track record skipped ({type(error).__name__}: {str(error)[:100]})")
     # ---- independent audit: corrected grades, data health and diagnostics (never overwrites the original record above)
     try:
-        from integrity import hub as audit_hub
         added, revised = audit_hub.update_finals(Path(FWD) / "finals_2027.csv", res, f"Torvik schedule via hub export {now}")
-        bundle["audit"] = audit_hub.build(ROOT, now, track=bundle.get("track_record", {}).get("v1"))
+        bundle["audit"] = audit_hub.build(ROOT, now, track=bundle.get("track_record", {}).get("v1"), judged=judged)
         print(f"audit: {len(bundle['audit']['bets'])} bet rows, {added} new finals, {revised} revised, alerts: "
               + (", ".join(a["code"] for a in bundle["audit"]["health"]["alerts"]) or "none"))
     except Exception as error:
