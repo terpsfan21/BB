@@ -10,7 +10,12 @@ name: forward-log-odds
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    # GitHub starts only some scheduled runs (about five a day when asked hourly), so ask three times an hour.
+    # The minutes keep clear of the Claude routines that also push here (:23 and :47).
+    - cron: "5,28,55 * * * *"
+  push:
+    branches: [claude/laughing-einstein-k2b9pr]
+    paths: [src/actual_results.py, .github/workflows/forward-log.yml]
   workflow_dispatch:
 
 permissions:
@@ -23,18 +28,24 @@ concurrency:
 jobs:
   odds:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pandas numpy
+      - run: pip install -q pandas numpy scipy
       - name: Snapshot odds
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_REGIONS: ${{ vars.ODDS_API_REGIONS }}
         run: python src/forward_log.py odds
+      # Final scores and DraftKings spreads from ESPN, then both models graded on them (reports/actual_results.md).
+      - name: Capture results and judge
+        id: results
+        if: always()
+        continue-on-error: true
+        run: python src/actual_results.py
       - name: Check prediction runs and rating freshness
         id: health
         continue-on-error: true
@@ -43,7 +54,7 @@ jobs:
         run: |
           git config user.name "forward-log"
           git config user.email "forward-log@users.noreply.github.com"
-          git add data/forward
+          git add data/forward reports/actual_results.md
           git diff --cached --quiet && exit 0
           git commit -q -m "odds snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
@@ -51,5 +62,5 @@ jobs:
       # Fails the job, and so notifies the repository owner, the first time each day that no predictions were logged or the
       # last run used stale ratings.  Runs last, after the odds are committed.
       - name: Report a new problem
-        if: steps.health.outcome == 'failure'
+        if: steps.health.outcome == 'failure' || steps.results.outcome == 'failure'
         run: exit 1

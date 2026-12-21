@@ -1,0 +1,7 @@
+# Append-only logs written by two jobs: keep both sides' new rows instead of stopping on a conflict
+data/forward/lines.csv merge=union
+data/forward/polls.csv merge=union
+data/forward/kalshi_ladder.csv merge=union
+data/forward/opportunities.csv merge=union
+data/forward/run_log.csv merge=union
+data/forward/alert_log.csv merge=union
