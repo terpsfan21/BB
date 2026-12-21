@@ -1,0 +1,2 @@
+date,first_seen_utc,code,message
+2026-12-21,2026-12-21T23:59:40Z,STALE_RATINGS,"The last run used ratings dated 2026-12-17, 4 days before the run."
