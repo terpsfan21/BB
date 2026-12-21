@@ -84,13 +84,15 @@ def fetch_propline(quote_directory=None):
         quota = r.headers
         events = json.load(r)
     now = utc_now()
-    rows = []
+    rows, odd = [], []                     # odd: quotes that never reach the archive, kept so they can be audited
     for e in events:
         ak, hk = e.get("away_team_key"), e.get("home_team_key")
         if e.get("live") or e["commence_time"] <= now or not ak or not hk or ak == hk:
             continue                       # in play, started, or a duplicate/mislabelled listing
         for b in e.get("bookmakers", []):
             for m in b.get("markets", []):
+                if b["key"] in BOOKS and m.get("suspended_at") and m.get("line_type") == "main" and not m.get("team") and not m.get("period"):
+                    odd.append([now, e["id"], ak, hk, BOOKS[b["key"]], m.get("key"), "SUSPENDED", m.get("suspended_at"), "", ""])
                 if b["key"] not in BOOKS or m.get("line_type") != "main" or m.get("team") or m.get("period") or m.get("suspended_at"):
                     continue
                 o = m.get("outcomes", [])
@@ -105,6 +107,8 @@ def fetch_propline(quote_directory=None):
                     if len(hm) == len(aw) == 1:
                         spread = m["key"] == "spreads"
                         point = hm[0].get("point") if spread else 0
+                        if spread and point is not None and aw[0].get("point") is not None and aw[0]["point"] != -point:
+                            odd.append([now, e["id"], ak, hk, BOOKS[b["key"]], m["key"], "OPPOSING_SPREADS_DISAGREE", m.get("last_update"), point, aw[0]["point"]])
                         if point is not None:
                             kind = "spread" if spread else "moneyline"
                             rows.append(base + [kind, point, hm[0].get("price"), aw[0].get("price"), m.get("last_update")])
@@ -120,6 +124,15 @@ def fetch_propline(quote_directory=None):
         if new:
             w.writerow(QCOLS)
         w.writerows(rows)
+    if odd:
+        side = Path(PL_DIR) / "odd_quotes" / f"{now[:10]}.csv"
+        side.parent.mkdir(parents=True, exist_ok=True)
+        first = not side.exists()
+        with side.open("a", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            if first:
+                w.writerow(["obs_ts_utc", "pl_event", "away", "home", "book", "market", "reason", "book_ts_utc", "home_point", "away_point"])
+            w.writerows(odd)
     with open(os.path.join(PL_DIR, "quote_polls.txt"), "a") as f:
         f.write(now + "\n")
     return len(rows), quota
@@ -484,6 +497,15 @@ def main(fetch=True, days=3, quote_days=7, fetch_players=True):
                                   "parlay": parlay_record(parlay_log, scores)}
     except Exception as error:
         print(f"track record skipped ({type(error).__name__}: {str(error)[:100]})")
+    # ---- independent audit: corrected grades, data health and diagnostics (never overwrites the original record above)
+    try:
+        from integrity import hub as audit_hub
+        added, revised = audit_hub.update_finals(Path(FWD) / "finals_2027.csv", res, f"Torvik schedule via hub export {now}")
+        bundle["audit"] = audit_hub.build(ROOT, now, track=bundle.get("track_record", {}).get("v1"))
+        print(f"audit: {len(bundle['audit']['bets'])} bet rows, {added} new finals, {revised} revised, alerts: "
+              + (", ".join(a["code"] for a in bundle["audit"]["health"]["alerts"]) or "none"))
+    except Exception as error:
+        print(f"audit block skipped ({type(error).__name__}: {str(error)[:200]})")
     bundle["model_margin_watch"] = build_margin_watch(
         [Path(FWD) / "model_margin_forecasts.csv", Path(ROOT) / "data/raw/model_margin_forecasts.csv"], res
     )

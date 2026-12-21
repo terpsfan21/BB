@@ -71,6 +71,7 @@ svg text{font-family:var(--body);font-size:11px;fill:var(--muted)}
 textarea{width:100%;min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
 .imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 .imp>div{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#view>section+section,#view>.audsec+section{margin-top:20px}.audsec{border:0;background:none;margin-bottom:12px}.audsec button{white-space:nowrap}
 .up{color:var(--good)}.down{color:var(--bad)}
 @media (max-width:760px){ .x{display:none} tr.game .sub{display:none} tr.game td{white-space:normal;padding:5px 4px} tr.game .chip.over,tr.game .chip.under{display:block;border:0;padding:0;font-size:11px} tr.game .pr{font-size:10px} .dgrid{grid-template-columns:1fr} .tm .rk{min-width:18px} td.l .sub{max-width:150px} h1{font-size:26px} th,td{padding:4px 5px} .stamp{margin-left:0;text-align:left;width:100%} }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -80,7 +81,7 @@ textarea{width:100%;min-height:110px;font-family:ui-monospace,Menlo,Consolas,mon
   <header class="top">
     <h1>CBB <span>Hub</span></h1>
     <nav id="nav" aria-label="Views">
-      <a href="#slate">Slate</a><a href="#rankings">Rankings</a><a href="#results">Results</a><a href="#alerts">Alert grader</a><a href="#data">Data</a>
+      <a href="#slate">Slate</a><a href="#rankings">Rankings</a><a href="#results">Results</a><a href="#audit">Audit</a><a href="#alerts">Alert grader</a><a href="#data">Data</a>
     </nav>
     <div class="stamp" id="stamp">Loading data…</div>
   </header>
@@ -150,7 +151,7 @@ function tint(rank, n){ if (rank == null || !n) return ""; const p = (rank - 1) 
 
 /* ---------------------------------------------------------------- state */
 const S = { live: null, bundle: null, mode: "live", Q: {}, now: Date.now(),
-  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", v1Only: false, fdOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread", srec: "gameday" },
+  prefs: { pins: ["Maryland"], conf: "", sort: "tip", basis: "latest", v1Only: false, fdOnly: false, day: "", rsort: "rk", rdir: 1, rtab: "teams", rconf: "", csort: "spread", srec: "gameday", atab: "overview", am: "spread_v1", ar: "original", af: {} },
   alerts: null, ratings: {}, open: new Set(), storeNote: "" };
 const SRC_CHANGE_ONLY = new Set(["ESPN odds log", "Kalshi API"]);   // these logs record a line only when it changes
 const STALE_MIN = 30;
@@ -484,6 +485,7 @@ function viewResults(){
     const sc = b => b ? `<td>${sgn(b.line)}<div class="sub">${b.price == null ? "no price saved" : price(b.price)}${b.flags.includes("stale_close") ? " · seen 30+ min before tip" : ""}</div></td><td>${b.price == null ? `<span class="chip flag">Not graded</span>` : chip(b.result)}</td>` : `<td>${MISS}</td><td>${MISS}</td>`;
     const ci = x => x.win_pct_ci && x.win_pct_ci[0] != null ? `${num(x.win_pct_ci[0])}–${num(x.win_pct_ci[1])}%` : "—";
     return `<section><h2>Frozen spread v1 against FanDuel</h2>
+    <p class="note">This is the original ledger, kept as it was first graded. Known grading errors are corrected on the <a href="#audit">Audit</a> page, which keeps its own record.</p>
     <div class="bar"><div class="seg" role="group" aria-label="Which prediction counts">${Object.entries(REC).map(([k, v]) => `<button id="sr-${k}" data-srec="${k}" aria-pressed="${k == rec}">${v[0]}</button>`).join("")}</div></div>
     <p class="note">${REC[rec][1]} The two main records are kept apart and never added together. A lean is a signal of ${num(sp.threshold)} point or more on the selected prediction, exactly as logged. One unit per lean at FanDuel’s actual price; a lean with no saved price is counted but not graded. The model was frozen on December 9, 2026 and is never tuned on these results.</p>
     <div class="scroll"><table><thead><tr><th class="l">Graded against</th><th>Predictions</th><th>Leans</th><th>With a line</th><th>No line</th><th>No price</th><th>Settled</th><th>Pending</th><th>Record</th><th>Win rate</th><th>95% range</th><th>Units</th><th>Return</th></tr></thead><tbody>
@@ -500,6 +502,119 @@ function viewResults(){
     <div class="scroll" style="max-height:70vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Lean</th><th>Final</th><th>DK open</th><th></th><th>DK close</th><th></th><th>FanDuel</th><th></th><th title="Points the DraftKings line moved toward the lean between open and close">Line move</th></tr></thead><tbody>
     ${v.bets.map(b => `<tr><td class="l">${esc(b.date.slice(5))}</td><td class="l">${esc(b.away)} at ${esc(b.home)}</td><td class="l"><span class="chip ${b.side == "Over" ? "over" : "under"}">${b.side}</span> ${sgn(b.signal, 2)}</td><td>${b.final_total}</td>${cell(b.dk_open)}${cell(b.dk_close)}${cell(b.fanduel)}<td>${b.clv == null ? "—" : sgn(b.clv)}</td></tr>`).join("")}</tbody></table></div></section>`;
   $("#view").innerHTML = h + `<p class="note">Track record built ${dtET(t.built_utc)}.</p>`;
+}
+
+/* ---------------------------------------------------------------- independent audit: corrected grades, data health, diagnostics */
+const auditData = () => (S.bundle && !S.bundle.meta.demo && (S.bundle.audit || S.auditFile)) || null;
+const REASON = {SPREAD_SIGN_REVERSED: "Spread sign reversed", WRONG_MARKET_PERIOD: "Not a full-game total", EXTREME_OUTLIER: "Far from every other book", STALE_MARKET: "Book had not updated for an hour", TIP_TIME_CONFLICT: "Seen after one listed tip time",
+  EVENT_NOT_MATCHED: "No matching game", FINAL_SCORE_REVISED: "Final score revised later", DIFFERENT_QUOTE_SELECTED: "Earlier quote existed", PRICE_MISSING_OR_IMPOSSIBLE: "No usable price", AFTER_TIP: "Seen after tip", CONFLICTING_DUPLICATE: "Two different quotes at once",
+  "BET_MISSING_FROM_ORIGINAL:EVENT_NOT_MATCHED_BY_LIVE_CODE": "Left out: game not matched", "BET_MISSING_FROM_ORIGINAL:QUOTE_AGED_OUT_OF_HUB_WINDOW": "Left out: quote had aged out"};
+const why = x => x ? esc(REASON[x] || String(x).split("|").map(y => REASON[y] || y.toLowerCase().replace(/_/g, " ")).join("; ")) : "";
+const wlp = z => z && z.bets ? `${z.wins}–${z.losses}${z.pushes ? "–" + z.pushes : ""}` : "—";
+const rng = (a, b, d) => a == null || b == null ? "—" : `${sgn(a, d ?? 1)} to ${sgn(b, d ?? 1)}`;
+const uu = v => v == null ? "—" : sgn(v, 2) + "u", pc = (v, d) => v == null ? "—" : num(v, d ?? 1) + "%", spc = (v, d) => v == null ? "—" : sgn(v, d ?? 1) + "%";
+const outcome = r => r == "W" ? '<span class="chip ok">Win</span>' : r == "L" ? '<span class="chip bad">Loss</span>' : r == "P" ? '<span class="chip n">Push</span>' : r == "VOID" ? '<span class="chip n">Void</span>' : r == "UNRESOLVED" ? '<span class="chip flag">Pending</span>' : r == "UNGRADABLE_NO_PRICE" ? '<span class="chip flag">No price</span>' : '<span class="chip flag">No line</span>';
+const kvRow = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+const FRESH = {FRESH: "Fresh", STALE_1_DAY: "1 day old", STALE: "Stale", NO_SNAPSHOT: "No ratings"};
+const segm = (attr, cur, opts, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([k, l]) => `<button id="${attr}-${k}" data-${attr}="${k}" aria-pressed="${k == cur}">${l}</button>`).join("")}</div>`;
+
+function auditOverview(a){
+  const card = m => { const x = a.models[m], o = x.original, g = x.gameday;
+    const block = (z, t) => `<div><h3>${t}</h3><dl class="kv">
+      ${kvRow("Record", `<b>${wlp(z)}</b>${z.voids ? ` · ${z.voids} void` : ""} · ${pc(z.win_pct)} wins`)}
+      ${kvRow("Units", `<b>${uu(z.units)}</b> · return ${spc(z.roi_pct)}`)}
+      ${kvRow("95% range", `win rate ${num(z.win_lo)} to ${num(z.win_hi)}% · return ${rng(z.roi_lo, z.roi_hi)}%`)}
+      ${kvRow("Break-even", `${pc(z.break_even_pct)} at an average price of ${price(z.average_price)}`)}
+      ${kvRow("Line value", z.clv_points == null ? "—" : `${sgn(z.clv_points, 2)} points against the ${esc(x.clv_book)} close`)}
+      ${kvRow("Value after price", z.value_vs_close_pct == null ? "—" : `<b>${spc(z.value_vs_close_pct)}</b> per bet if the ${esc(x.clv_book)} close is right`)}
+      ${kvRow("Worst losing run", z.max_drawdown == null ? "—" : num(z.max_drawdown, 1) + " units from a high point")}
+      ${kvRow("Not graded", `${z.no_line || 0} with no line · ${z.no_price || 0} with no price`)}</dl></div>`;
+    return `<section><h2>${esc(x.name)}</h2><p class="note">Frozen ${esc(x.frozen)} · fingerprint <code>${esc(x.hash)}</code> · bets at a signal of ${x.threshold} or more · graded at ${esc(x.book)}'s first verified line after the prediction</p>
+      <div class="dgrid">${block(o, "Original: earliest prediction")}${block(g, "Game day: latest prediction that day")}</div></section>`; };
+  const w = a.accepted_wagers || {};
+  return card("spread_v1") + card("totals_v1") + `<section><h2>Bets you actually placed</h2><p class="note">${w.count ? w.count + " recorded." : "None recorded. "}These records are what the models would have returned at logged prices. They are not betting results, and no sportsbook limits are known.</p></section>
+  <p class="note">The two records share most of their games, so never add them together. Value after price turns the closing prices into a no-vig chance and moves it to the entry number using how past games landed, because a point is not worth the same on every line.</p>`;
+}
+function auditExecution(a){
+  const P = S.prefs, rows = a.execution[P.am].filter(r => r.record == P.ar);
+  return `<section><div class="bar">${segm("am", P.am, [["spread_v1", "Spread v1"], ["totals_v1", "Totals v1"]], "Model")}${segm("ar", P.ar, [["original", "Original"], ["gameday", "Game day"]], "Record")}</div>
+   <div class="scroll"><table><thead><tr><th class="l">Bet taken at</th><th>Record</th><th>Return</th><th>95% range</th><th>Units</th><th>Win rate</th><th>Break-even</th><th>Graded</th><th>No line then</th></tr></thead><tbody>
+   ${rows.map(r => `<tr><td class="l">${esc(r.line)}</td><td>${wlp(r)}</td><td>${spc(r.roi_pct)}</td><td>${rng(r.roi_lo, r.roi_hi)}%</td><td>${uu(r.units)}</td><td>${pc(r.win_pct)}</td><td>${pc(r.break_even_pct)}</td><td>${r.bets}</td><td>${r.no_line}</td></tr>`).join("")}
+   <tr><td class="l">Bets you actually placed</td><td>${(a.accepted_wagers || {}).count || 0}</td><td colspan="7" class="l note">Kept apart from everything above</td></tr></tbody></table></div>
+   <p class="note">Each delay is counted from when the first verified line was seen, using the next verified quote within 30 minutes. Rows cover different sets of bets because some quotes are missing at each delay, mostly while the odds collector was off, so small differences between rows mean little. The DraftKings opener and close come from ESPN's record after the game and carry no time stamp.</p></section>`;
+}
+function auditHealth(a){
+  const h = a.health, bad = d => d.prediction_run == "MISSING" ? "bad" : d.freshness == "STALE" ? "bad" : d.freshness == "STALE_1_DAY" ? "flag" : "ok";
+  const miss = h.days.filter(d => d.prediction_run == "MISSING").length, stale = h.days.filter(d => d.freshness == "STALE").length;
+  return `<section><h2>Needs attention</h2>${h.alerts.length ? h.alerts.map(x => `<div class="banner"><b>${esc(x.code.toLowerCase().replace(/_/g, " ").replace(/^./, c => c.toUpperCase()))}.</b> ${esc(x.message)}</div>`).join("") : '<p class="note">Nothing when this was built.</p>'}
+   ${h.store_problems.length ? `<div class="banner"><b>Prediction store changed.</b> ${esc(h.store_problems[0])}</div>` : ""}
+   <dl class="kv">${kvRow("Last prediction run", dtET(h.last_prediction_utc))}${kvRow("Last odds poll", dtET(h.last_quote_utc))}${kvRow("Days with no run", `${miss} of ${h.days.length}`)}${kvRow("Days on stale ratings", `${stale} of ${h.days.length}`)}
+   ${kvRow("Quotes checked", `${h.quotes.checked.toLocaleString()} · ${h.quotes.INVALID.toLocaleString()} invalid · ${h.quotes.QUARANTINED.toLocaleString()} held for review`)}${kvRow("Bets missing a price", h.missing_prices)}${kvRow("Bets missing a line", h.missing_lines)}${kvRow("Feed games not matched", h.unmatched_events)}</dl></section>
+  <section><h2>Grading corrections</h2><div class="scroll"><table><thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Was</th><th class="l">Now</th><th class="l">Reason</th><th class="l">Model · record</th></tr></thead><tbody>
+   ${(h.corrections || []).map(c => `<tr title="${esc(c.evidence)}"><td class="l">${esc(c.date.slice(5))}</td><td class="l">${esc(c.game)}<div class="sub">${esc(c.pick)}</div></td><td class="l">${c.old ? outcome(c.old) + " " + uu(c.old_units) : "Not counted"}</td><td class="l">${outcome(c.new)} ${uu(c.new_units)}</td><td class="l" style="white-space:normal;min-width:170px">${why(c.why)}</td><td class="l">${c.model == "spread_v1" ? "Spread" : "Totals"} · ${c.record == "gameday" ? "game day" : "original"}<div class="sub">${esc(c.at)}</div></td></tr>`).join("") || '<tr><td colspan="6" class="l note">None.</td></tr>'}</tbody></table></div></section>
+  <section><h2>Wrong quotes found</h2><div class="scroll"><table><thead><tr><th class="l">Game in the feed</th><th class="l">Book</th><th>Line shown</th><th>Other books</th><th class="l">Status</th><th class="l">First seen</th><th>Polls</th></tr></thead><tbody>
+   ${h.incidents.map(i => `<tr><td class="l">${esc(i.game)}</td><td class="l">${esc(i.book)} ${esc(i.market)}</td><td>${i.market == "spread" ? sgn(i.line) : num(i.line)}</td><td>${i.others == null ? "—" : i.market == "spread" ? sgn(i.others) : num(i.others)}</td><td class="l"><span class="chip ${i.status == "INVALID" ? "bad" : "flag"}">${i.status == "INVALID" ? "Invalid" : "Held"}</span> ${why(i.reason)}</td><td class="l">${dtET(i.first)}</td><td>${i.polls}</td></tr>`).join("")}</tbody></table></div>
+   <p class="note">Every original quote is kept. A line that only differs from other books stays valid, because it may be real value.</p></section>
+  <section><h2>Day by day</h2><div class="scroll" style="max-height:60vh;overflow-y:auto"><table><thead><tr><th class="l">Date</th><th class="l">Run</th><th class="l">Ratings</th><th>Games</th><th>Scored that day</th><th>Not rescored</th><th>Finished, never predicted</th><th>Failed inputs</th><th>Bets</th><th>No quote</th><th>Held quotes</th><th>Awaiting result</th></tr></thead><tbody>
+   ${h.days.slice().reverse().map(d => `<tr><td class="l">${esc(d.date.slice(5))}</td><td class="l"><span class="chip ${bad(d)}">${d.prediction_run == "MISSING" ? "Missing" : "Ran"}</span></td><td class="l">${d.freshness ? `${FRESH[d.freshness]} <span class="pr">${esc((d.ratings_snapshot || "").slice(5))}</span>` : "—"}</td><td>${d.known_games_that_day}</td><td>${d.scored_that_day}</td><td>${d.not_rescored_that_day}</td><td>${d.finished_games_never_predicted ?? "—"}</td><td>${d.feature_failures ?? "—"}</td><td>${d.qualified_bets ?? "—"}</td><td>${d.bets_without_a_quote ?? "—"}</td><td>${d.quarantined_quotes ?? "—"}</td><td>${d.unresolved_settlements ?? "—"}</td></tr>`).join("")}</tbody></table></div>
+   <p class="note">Bets counts the original records of both models. Ratings should be dated the day before the run.</p></section>`;
+}
+/* one bar per row, zero line in the middle; width is scaled to the largest value shown */
+function barTable(rows, head, fmt){ const mx = Math.max(...rows.map(r => Math.abs(r.v) + (r.e || 0)), 1e-9);
+  return `<div class="scroll"><table><thead><tr>${head.map((h, i) => `<th class="${i ? "" : "l"}">${h}</th>`).join("")}<th class="l" style="min-width:150px"></th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${r.l}</td>${r.c.map(c => `<td>${c}</td>`).join("")}<td>${fmt(r.v)}</td><td class="l"><svg viewBox="0 0 150 14" width="150" height="14" aria-hidden="true"><line x1="75" x2="75" y1="0" y2="14" stroke="var(--line)"/><rect x="${r.v < 0 ? 75 + r.v / mx * 72 : 75}" y="3" width="${Math.abs(r.v) / mx * 72}" height="8" fill="var(--${r.v < 0 ? "bad" : "good"})"/>${r.e ? `<line x1="${75 + (r.v - r.e) / mx * 72}" x2="${75 + (r.v + r.e) / mx * 72}" y1="7" y2="7" stroke="var(--fg)"/>` : ""}</svg></td></tr>`).join("")}</tbody></table></div>`; }
+function auditDiagnostics(a){
+  const r = a.research; if (!r) return '<section><p class="note">The published audit results are not in this export.</p></section>';
+  const B = r.backtests.B, ctl = r.controls, sl = ctl.spread_live, tl = ctl.totals_live, live = a.models;
+  const yr = y => `${y - 1}–${String(y).slice(2)}`;
+  const c3 = (n, x, k, f) => `<tr><td class="l">${n}</td><td>${f(x[k].model)}</td><td>${f(x[k].controls_mean)}</td><td>${f(x[k].controls_lo)} to ${f(x[k].controls_hi)}</td><td>${pc(100 * x[k].p_controls_as_good)}</td></tr>`;
+  const dist = m => { const d = a.signals[m], mx = Math.max(...d.map(x => x.games)), th = live[m].threshold; return `<div><h3>${live[m].name}</h3><svg viewBox="0 0 ${d.length * 26 + 10} 120" role="img" aria-label="Number of games by signal" style="width:100%;max-width:460px;height:auto">${d.map((x, i) => { const h = x.games / mx * 84, on = x.from >= th || x.from + .5 <= -th; return `<rect x="${5 + i * 26}" y="${98 - h}" width="22" height="${h}" fill="var(--${on ? "accent" : "muted"})" opacity="${on ? 1 : .45}"/><text x="${16 + i * 26}" y="${94 - h}" text-anchor="middle">${x.games}</text><text x="${16 + i * 26}" y="113" text-anchor="middle">${x.from}</text>`; }).join("")}</svg></div>`; };
+  const cal = r.totals_calibration, main = cal["result minus close on signal"], mv = cal["close minus open on signal"];
+  return `<section><h2>History against this season: spread v1</h2>
+    ${barTable(r.seasons.B.map(x => ({l: yr(x.season), c: [`${x.wins}–${x.losses}${x.pushes ? "–" + x.pushes : ""}`, pc(x.win_pct)], v: x.roi_pct})).concat([{l: "<b>2026–27 so far</b>", c: [wlp(live.spread_v1.original), pc(live.spread_v1.original.win_pct)], v: live.spread_v1.original.roi_pct}]), ["Season", "Record", "Win rate", "Return"], v => spc(v))}
+    <p class="note">Past seasons are walk-forward results on corrected closing lines at −110: ${B.wins.toLocaleString()}–${B.losses.toLocaleString()}–${B.pushes}, ${spc(B.roi_pct)} (95% range ${rng(B.roi_lo, B.roi_hi)}%). This season is graded at the first verified FanDuel line, which is an easier number than the close, so the rows are not like for like.</p></section>
+  <section><h2>Early season against the rest <span class="chip flag">Exploratory</span></h2><div class="scroll"><table><thead><tr><th class="l">Season</th><th>November–December</th><th>Win rate</th><th>January–March</th><th>Win rate</th></tr></thead><tbody>
+    ${Object.entries(r.phases).map(([y, p]) => `<tr><td class="l">${yr(+y)}</td><td>${p["Nov-Dec"].wins}–${p["Nov-Dec"].losses}</td><td>${pc(p["Nov-Dec"].win_pct)}</td><td>${p["Jan-Mar"].wins}–${p["Jan-Mar"].losses}</td><td>${pc(p["Jan-Mar"].win_pct)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">The January drop in 2025–26 did not happen in most earlier seasons. This season has only December so far. It is not a reason to skip January games.</p></section>
+  <section><h2>Against similar bets the model did not pick</h2><div class="scroll"><table><thead><tr><th class="l">Measure</th><th>Model</th><th>Similar bets</th><th>95% of draws</th><th>Draws as good</th></tr></thead><tbody>
+    ${c3("Spread: return", sl, "roi_pct", v => spc(v))}${c3("Spread: points gained by the close", sl, "point_clv", v => sgn(v, 2))}${c3("Spread: value after price", sl, "ev_vs_close_pct", v => spc(v))}
+    ${c3("Totals: return", tl, "roi_pct", v => spc(v))}${c3("Totals: points gained by the close", tl, "point_clv", v => sgn(v, 2))}${c3("Totals: value after price", tl, "ev_vs_close_pct", v => spc(v))}</tbody></table></div>
+    <p class="note">Similar bets match on favorite or underdog (over or under), site, size of line and hours before tip. Both models choose better numbers than similar bets do. Neither has yet shown a positive value after the price paid.</p></section>
+  <section><h2>Totals v1: does a bigger signal mean a bigger miss?</h2>
+    ${barTable(r.totals_buckets.map(b => ({l: `${sgn(b.mean_signal, 2)}`, c: [b.games, sgn(b.line_move, 2)], v: b.result_minus_close, e: b.se})), ["Average signal", "Games", "Line move", "Final minus close"], v => sgn(v, 2))}
+    <p class="note">A working signal would run from red at the top to green at the bottom. Slope ${sgn(main.slope, 2)} (95% range ${rng(main.lo, main.hi, 2)}) over ${main.n.toLocaleString()} games, where 1.0 is ideal. The line itself does move toward the signal: slope ${sgn(mv.slope, 2)}. Black lines show one standard error.</p></section>
+  <section><h2>Signals logged this season</h2><div class="cols">${dist("spread_v1")}${dist("totals_v1")}</div><p class="note">Games by signal, half a point per bar, labeled by its lower edge. Red bars are bets.</p></section>
+  <section><h2>Input drift: totals v1</h2><div class="scroll"><table><thead><tr><th class="l">Input</th><th>This season</th><th>Past Decembers</th><th class="l"></th></tr></thead><tbody>${r.drift.slice(0, 12).map(d => `<tr><td class="l">${esc(d.input)}</td><td>${sgn(d.this_season, 2)}</td><td>${sgn(d.past_december_min, 2)} to ${sgn(d.past_december_max, 2)}</td><td class="l">${d.outside_past_range ? '<span class="chip flag">Outside range</span>' : ""}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">In standard deviations from the training average. Spread v1 uses the difference between two teams, so league-wide shifts mostly cancel there.</p></section>`;
+}
+const AF = [["from", "From", "date"], ["to", "To", "date"], ["m", "Model", {spread_v1: "Spread v1", totals_v1: "Totals v1"}], ["r", "Record", {original: "Original", gameday: "Game day"}], ["book", "Book", {FanDuel: "FanDuel", DraftKings: "DraftKings"}],
+  ["sig", "Signal", {lo: "Under 1.5 (spread), 2 (totals)", hi: "Stronger"}], ["side", "Side", {favorite: "Favorite", underdog: "Underdog", over: "Over", under: "Under"}], ["lead", "Logged before tip", {d: "Under 24 hours", m: "24–72 hours", l: "Over 72 hours"}], ["qs", "First quote", {VALID: "Valid", QUARANTINED: "Held", INVALID: "Invalid", none: "None"}], ["res", "Result", {W: "Win", L: "Loss", P: "Push", UNRESOLVED: "Pending", other: "Not gradable"}]];
+function auditBets(a){
+  const F = Object.assign({r: "original"}, S.prefs.af), lead = b => (Date.parse(b.tip) - Date.parse(b.log)) / 36e5;
+  const role = b => b.m == "totals_v1" ? b.side : b.vl == null ? "" : b.vl <= 0 ? "favorite" : "underdog";
+  const rows = a.bets.filter(b => (!F.from || b.d >= F.from) && (!F.to || b.d <= F.to) && (!F.m || b.m == F.m) && (!F.r || b.r == F.r) && (!F.book || b.book == F.book) && (!F.side || role(b) == F.side)
+    && (!F.sig || (Math.abs(b.sig) >= (b.m == "spread_v1" ? 1.5 : 2)) == (F.sig == "hi")) && (!F.lead || (lead(b) < 24 ? "d" : lead(b) <= 72 ? "m" : "l") == F.lead) && (!F.qs || (b.os || "none") == F.qs) && (!F.res || (F.res == "other" ? /^UNGR/.test(b.res) : b.res == F.res)));
+  const sum = k => { const x = rows.filter(b => b.m == k && /^[WLP]$/.test(b.res)); if (!x.length) return ""; const w = x.filter(b => b.res == "W").length, l = x.filter(b => b.res == "L").length; return `<b>${a.models[k].name}</b> ${w}–${l} · ${uu(x.reduce((s, b) => s + b.u, 0))}`; };
+  const show = S.auditShow || 60, ln = (b, v) => v == null ? "—" : b.m == "totals_v1" ? num(v) : v == 0 ? "Pick" : sgn(v), one = F.r != "";
+  const filtered = Object.entries(S.prefs.af).some(([k, v]) => v && !["m", "r"].includes(k));
+  return `<section><div class="bar">${AF.map(([k, l, o]) => `<label>${l} ${o == "date" ? `<input type="date" id="af-${k}" data-af="${k}" value="${esc(F[k] || "")}" style="font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:3px 5px">` : `<select id="af-${k}" data-af="${k}"><option value="">All</option>${Object.entries(o).map(([v, t]) => `<option value="${v}" ${F[k] == v ? "selected" : ""}>${t}</option>`).join("")}</select>`}</label>`).join("")}<button id="af-clear" data-clearf="1">Clear filters</button></div>
+   <p>${rows.length} bets${one ? [sum("spread_v1"), sum("totals_v1")].filter(Boolean).map(x => " · " + x).join("") : ""}</p>
+   ${one ? "" : '<p class="note">Both records are showing. They share games, so no combined total is given.</p>'}${filtered ? '<p class="note"><span class="chip flag">Exploratory</span> A filtered group is small and was chosen after the results were known. Do not bet on it.</p>' : ""}
+   <div class="scroll"><table><thead><tr><th class="l">Date</th><th class="l">Bet</th><th>Signal</th><th>Entry</th><th>Result</th><th>Units</th><th class="x">Last line</th><th class="x">Line value</th><th class="x">Score</th></tr></thead><tbody>
+   ${rows.slice(0, show).map(b => { const k = `aud-${b.m}-${b.r}-${b.id}`, op = S.open.has(k);
+     return `<tr class="game" data-g="${esc(k)}" tabindex="0" aria-expanded="${op}"><td class="l" style="white-space:nowrap">${esc(b.d.slice(5))}</td><td class="l"><b>${esc(b.pick)}</b>${b.basis == "SUBSTITUTED_NEXT_VALID" ? ' <span class="chip flag">Quote fixed</span>' : ""}<div class="pr" style="white-space:normal">${esc(b.g)}</div></td><td>${sgn(b.sig, 2)}</td><td>${ln(b, b.vl)}<div class="pr">${price(b.vp)}</div></td><td>${outcome(b.res)}</td><td>${uu(b.u)}</td><td class="x">${ln(b, b.cl)}<div class="pr">${price(b.cp)}</div></td><td class="x">${b.clv == null ? "—" : sgn(b.clv)}</td><td class="x">${b.score || "—"}</td></tr>`
+      + (op ? `<tr class="detail"><td colspan="9"><div class="dwrap"><dl class="kv">${kvRow("Record", `${a.models[b.m].name}, ${b.r == "gameday" ? "game day" : "original"} · ${esc(b.id)}`)}${kvRow("Prediction logged", `${dtET(b.log)}, ${num(lead(b), 0)} hours before tip`)}${kvRow("Ratings", `${FRESH[b.fresh]}${b.lag != null ? `, ${b.lag} day${b.lag == 1 ? "" : "s"} before the run` : ""}`)}${kvRow("Tip", dtET(b.tip))}
+        ${kvRow("First quote", b.os ? `${ln(b, b.ol)} at ${price(b.op) || "no price"} · ${dtET(b.ot)} · <span class="chip ${b.os == "VALID" ? "ok" : b.os == "INVALID" ? "bad" : "flag"}">${{VALID: "Valid", INVALID: "Invalid", QUARANTINED: "Held"}[b.os]}</span> ${why(b.or)}` : "None logged")}
+        ${kvRow("Verified entry", b.vl == null ? "None" : `${ln(b, b.vl)} at ${price(b.vp)} · ${esc(b.book)} · ${dtET(b.vt)}`)}${kvRow("Last line before tip", b.cl == null ? "—" : `${ln(b, b.cl)} at ${price(b.cp)}${b.ct ? " · " + dtET(b.ct) : ""}`)}${b.rl != null ? kvRow(`${esc(b.rb)} close`, `${ln(b, b.rl)} · ${sgn(b.clv)} points · value after price ${spc(b.ev)}`) : ""}
+        ${kvRow("Final", b.score || "Not final")}${kvRow("Grade", `${outcome(b.res)} ${uu(b.u)}`)}${kvRow("Later runs", {NOT_RESCORED: "No later run for this game", UNCHANGED: "Same side", SIDE_CHANGED: "Side changed; this bet stands", NO_LONGER_QUALIFIES: "No longer a bet; this bet stands", NOW_QUALIFIES: "Became a bet later"}[b.chg] || "—")}
+        ${kvRow("Corrections", b.old ? `Original ledger: ${b.old.result == "W" ? "win" : b.old.result == "L" ? "loss" : "push"}, ${uu(b.old.units)}` : "None")}</dl></div></td></tr>` : ""); }).join("")}</tbody></table></div>
+   ${rows.length > show ? `<div class="bar"><button id="af-more" data-more="1">Show 100 more</button><span class="note">${show} of ${rows.length} shown</span></div>` : ""}<p class="note">Tap a bet for its full history.</p></section>`;
+}
+function viewAudit(){
+  const a = auditData(), P = S.prefs;
+  if (!a){ $("#view").innerHTML = '<section><h2>Audit</h2><p class="note">This export has no audit data. Rebuild it with <code>python3 src/export_hub.py</code>, or run <code>python3 src/integrity/hub.py</code> and place audit.json beside the page.</p></section>'; return; }
+  const T = {overview: ["Models", auditOverview], execution: ["Execution", auditExecution], health: ["Data health", auditHealth], diagnostics: ["Diagnostics", auditDiagnostics], bets: ["Every bet", auditBets]}, k = T[P.atab] ? P.atab : "overview";
+  const n = a.health.alerts.filter(x => x.level == "ERROR").length;
+  $("#view").innerHTML = `<div class="scroll audsec">${segm("atab", k, Object.entries(T).map(([x, v]) => [x, v[0] + (x == "health" && n ? ` (${n})` : "")]), "Audit section")}</div>${T[k][1](a)}<p class="note">Independent grades from final scores, verified lines and logged prices. Built ${dtET(a.built_utc)}.</p>`;
 }
 
 function viewAvailability(g){
@@ -734,15 +849,15 @@ async function getSample(name){
 /* ---------------------------------------------------------------- routing and events */
 function render(){
   if (!S.bundle) return; S.now = Date.now();
-  const hsh = (location.hash || "#slate").slice(1), v = /^game-/.test(hsh) ? "game" : ["slate", "rankings", "results", "alerts", "data"].includes(hsh) ? hsh : "slate";
+  const hsh = (location.hash || "#slate").slice(1), v = /^game-/.test(hsh) ? "game" : ["slate", "rankings", "results", "audit", "alerts", "data"].includes(hsh) ? hsh : "slate";
   for (const a of document.querySelectorAll("#nav a")) a.toggleAttribute("aria-current", false), (a.getAttribute("href") == "#" + (v == "game" ? "slate" : v)) && a.setAttribute("aria-current", "page");
-  ({slate: viewSlate, rankings: viewRankings, results: viewResults, alerts: viewAlerts, data: viewData, game: () => viewMatchup(hsh)})[v]();
+  ({slate: viewSlate, rankings: viewRankings, results: viewResults, audit: viewAudit, alerts: viewAlerts, data: viewData, game: () => viewMatchup(hsh)})[v]();
 }
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 document.addEventListener("click", e => {
   const t = e.target.closest("button,tr.game,th[data-sort]"); if (!t) return; const P = S.prefs, d = t.dataset;
   if (t.matches("tr.game")){ if (e.target.closest("a")) return; S.open.has(d.g) ? S.open.delete(d.g) : S.open.add(d.g); return render(); }
-  if (d.day){ P.day = d.day; } else if (d.basis){ P.basis = d.basis; } else if (d.tog){ P[d.tog] = !P[d.tog]; } else if (d.rtab){ P.rtab = d.rtab; } else if (d.srec){ P.srec = d.srec; } else if (d.csort){ P.csort = d.csort; }
+  if (d.day){ P.day = d.day; } else if (d.basis){ P.basis = d.basis; } else if (d.tog){ P[d.tog] = !P[d.tog]; } else if (d.rtab){ P.rtab = d.rtab; } else if (d.srec){ P.srec = d.srec; } else if (d.csort){ P.csort = d.csort; } else if (d.atab){ P.atab = d.atab; } else if (d.am){ P.am = d.am; } else if (d.ar){ P.ar = d.ar; } else if (d.more){ S.auditShow = (S.auditShow || 60) + 100; } else if (d.clearf){ P.af = {}; S.auditShow = 60; }
   else if (d.sort){ if (P.rsort == d.sort) P.rdir *= -1; else { P.rsort = d.sort; P.rdir = (RCOLS.find(c => c[0] == d.sort)[3] || -1) < 0 ? -1 : 1; } }
   else if (d.mode){ if (d.mode == "demo") setBundle(demoBundle(), "demo"); else if (S.live) setBundle(S.live, "live"); return render(); }
   else if (d.sample){ return getSample(d.sample); }
@@ -754,6 +869,7 @@ document.addEventListener("keydown", e => { if ((e.key == "Enter" || e.key == " 
 document.addEventListener("change", e => { const t = e.target, P = S.prefs;
   if (t.id == "f-conf") P.conf = t.value; else if (t.id == "f-sort") P.sort = t.value; else if (t.id == "r-conf") P.rconf = t.value;
   else if (t.id == "f-pins") P.pins = t.value.split(",").map(s => s.trim()).filter(Boolean);
+  else if (t.dataset.af){ P.af = Object.assign({}, P.af, {[t.dataset.af]: t.value}); S.auditShow = 60; }
   else if (t.dataset.imp){ if (t.files[0]) doImport(t.dataset.imp, t.files[0]).then(() => { const id = t.dataset.imp, msg = ($("#st-" + id) || {}).textContent; render(); const s = $("#st-" + id); if (s) s.textContent = msg; }); return; }
   else return; savePrefs(); render(); });
 document.addEventListener("input", e => { if (e.target.id != "r-find") return; const q = normTeam(e.target.value); for (const tr of document.querySelectorAll("#r-body tr")) tr.hidden = !!q && !tr.dataset.n.includes(q); });
@@ -761,6 +877,8 @@ document.addEventListener("input", e => { if (e.target.id != "r-find") return; c
 async function start(){
   let live = null;
   try { const r = await fetch("data.json"); if (r.ok) live = await r.json(); } catch (e) {}
+  // an export made before the audit was added has no audit block: use the file beside the page, which says when it was built
+  if (live && !live.audit) fetch("audit.json").then(r => r.ok ? r.json() : null).then(a => { if (a && a.models){ S.auditFile = a; if (location.hash == "#audit") render(); } }).catch(() => {});
   if (live && Array.isArray(live.slate)){ S.live = live; setBundle(live, "live"); } else setBundle(demoBundle(), "demo");
   render();
   // personal storage answers later: apply saved preferences and imports once, without writing anything on load
