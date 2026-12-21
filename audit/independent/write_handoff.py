@@ -142,7 +142,7 @@ A is exact. B and C differ slightly, most likely because the raw SBR files are u
     ("Limits and accepted bets", "Never recorded", "Fill in `data/raw/wagers/accepted_wagers.csv` when a bet is placed"),
     ("Circa closing lines", "Not in the paid feed", "Another source"),
     ("Proof of the December 19-20 failure", "No error log was kept", "Nothing; future failures are logged"),
-    ("Live run of the new export and alerts", "Torvik and ESPN cannot be reached from the audit environment, and GitHub runs scheduled jobs only from the default branch", "Merge the branch and watch one morning run")], 3)}
+    ("Live run of the new export and alerts", "Torvik and ESPN cannot be reached from the audit environment, and GitHub runs scheduled jobs only from the default branch", "Watch the first morning run")], 3)}
 
 ## 14. Reproducing everything
 
@@ -175,9 +175,9 @@ The bet files hold quotes from a paid feed. They are kept out of the public repo
 
 ## 15. Next steps
 
-1. Merge the branch into the live one, so new predictions are stored, alerts run and the hub's Audit tab refreshes.
-2. Check the next morning run. It should clear the stale-ratings alert.
-3. Move the odds collector to an always-on host.
+1. Check the next morning run. It should clear the stale-ratings alert. The branch was merged into the live one on December 21.
+2. Confirm that the longer odds schedule (6 AM to midnight Eastern) closes the morning gap.
+3. Move the odds collector to an always-on host to cover the rest of the night.
 4. Follow `PROSPECTIVE_VALIDATION_PROTOCOL.md` unchanged. The cohort begins with games first predicted at or after 05:00 UTC on December 22.
 5. Record any real bet in the accepted-bets file, with the line, price and stake actually taken.
 

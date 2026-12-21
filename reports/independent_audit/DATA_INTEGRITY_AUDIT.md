@@ -57,10 +57,10 @@ The live code matches games by name similarity and accepted Alabama State at Wes
 | Nov 20-25 | Ratings stuck at November 17 | Torvik's archive returned an error page that was saved as if it were ratings and never fetched again | Fixed November 25 in the existing code |
 | Nov 19, Nov 26 to Dec 1 | Ratings one day older than intended | The archive publishes a day late | Labeled; the morning copy used since December 9 avoids it |
 | Dec 2-9 | Ratings stuck at November 29 | Torvik's archive stopped publishing after that date (HTTP 410) | Fixed December 9 by saving a morning copy |
-| Dec 19-20 | No predictions, 115 known games not rescored | Most likely the prediction step failed in a fresh container because last season's Torvik files are now behind a captcha. The odds jobs ran at 10:24 UTC both days, and the December 21 fix describes this failure. No error log was kept. | Fixed December 21; failures now leave a row in `run_log.csv` |
-| Dec 21 | Ratings from December 17 | No morning copy was saved on December 19 to 21, and the late run came after the 16:00 UTC cutoff for saving one | Labeled stale; clears after the next morning run |
+| Dec 19-20 | No predictions, 115 known games not rescored | Most likely the prediction step failed in a fresh container because last season's Torvik files are now behind a captcha. The odds jobs ran at 10:24 UTC both days, and the December 21 fix describes this failure. No error log was kept. | Fixed December 21. The run also downloaded last season's files before saving that day's ratings, so one failed download lost the ratings too. Ratings are now saved first, and failures leave a row in `run_log.csv` |
+| Dec 21 | Ratings from December 17 | No morning copy was saved on December 19 to 21, and the late run came after the 16:00 UTC cutoff for saving one | Labeled stale. From December 22 a late copy is allowed until the day's first tip, and a missed or stale run is retried every hour |
 
-Stale runs are never hidden now. Each stored prediction carries `data_freshness` and the snapshot's age, and the hourly GitHub job fails, which notifies the repository owner, when a run is missing or stale. Coverage is reported apart from profit, on the hub's Data health page.
+Stale runs are never hidden now. Each stored prediction carries `data_freshness` and the snapshot's age, a banner on every hub page says when signals use old ratings, and the hourly GitHub job fails once a day, which notifies the repository owner, when a run is missing or stale. A captcha or error page can no longer be saved as data. Coverage is reported apart from profit, on the hub's Data health page.
 
 ## Collection gaps
 

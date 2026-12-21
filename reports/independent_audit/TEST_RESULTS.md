@@ -1,13 +1,13 @@
 # Test results
 
-**109 passed, 1 xfailed.** Command: `python3 -m pytest tests -v`
+**119 passed, 1 xfailed.** Command: `python3 -m pytest tests -v`
 
 The expected failure, `test_original_matcher_gives_one_record_to_one_game`, was there before this audit. It records the known fault in the original line matcher.
 
 | File | Tests | Passed | Expected failure | Failed |
 |---|--:|--:|--:|--:|
 | tests/test_build_spreads_v2.py | 20 | 19 | 1 | 0 |
-| tests/test_integrity.py | 36 | 36 | 0 | 0 |
+| tests/test_integrity.py | 46 | 46 | 0 | 0 |
 | tests/test_model_margin_watch.py | 1 | 1 | 0 | 0 |
 | tests/test_player_availability.py | 3 | 3 | 0 | 0 |
 | tests/test_player_impact.py | 4 | 4 | 0 | 0 |

@@ -15,6 +15,7 @@ One bet per game per model: the original record (the earliest eligible predictio
 - **Price:** the first verified quote after the prediction, at FanDuel for spreads and DraftKings for totals. One unit per bet.
 - **First quote invalid or held:** use the next verified quote and mark the bet.
 - **No verified quote:** counted as unbet, reported, never priced.
+- **Same-day reruns:** when the morning run is missing or used stale ratings, the run is repeated with fresh ones and both are kept. The original record is still the earliest.
 - **Later runs:** a bet stands if the signal later flips, weakens or disappears. The change is recorded.
 - **Stale ratings:** the bet still counts, carries its label, and is also reported separately.
 - **Missed runs:** reported as coverage, not as results.

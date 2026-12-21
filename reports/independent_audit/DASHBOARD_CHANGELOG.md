@@ -11,7 +11,9 @@ The existing CBB Hub has a new **Audit** tab. The other tabs work as before.
 | Every bet | Prediction time, signal, ratings age, side, original quote, verified quote, closing quote, score, grade, units, line value and corrections, with filters for date, model, record, book, signal strength, side, timing, first-quote status and result |
 
 - Filtered groups are labeled exploratory, and records that share games are never totaled together.
-- The Results tab keeps the original ledger and now links to the corrected one.
+- The Results tab opens with the verified record and keeps the original ledger below it.
+- A banner on every tab says when signals use old ratings or odds are more than three hours old.
+- Feed games are matched by exact team name, and quotes proven wrong are kept off the slate, the parlay and the price flags. The archive keeps them.
 - The page reads an `audit` block from the hub export, or `audit.json` beside the page if the export predates it.
 
 ## Corrections shown
@@ -23,7 +25,7 @@ The existing CBB Hub has a new **Audit** tab. The other tabs work as before.
 - `src/integrity/`: quote checks, grading, records, prediction store, health checks, closing value and the hub block.
 - `src/export_hub.py`: adds the audit block, tracks revised final scores, and logs suspended markets and mismatched opposing spreads.
 - `src/forward_log.py`: records failed runs and fills the prediction store after each run.
-- `.github/workflows/forward-log.yml`: fails when a prediction run is missing or stale.
+- `.github/workflows/forward-log.yml`: fails once a day when a prediction run is missing or stale.
 
 ## What each claim rests on
 

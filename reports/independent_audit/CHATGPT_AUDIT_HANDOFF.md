@@ -16,13 +16,15 @@ Neither model has shown an edge that beats the price paid. Spread v1 is worth tr
 | 68765df | tests: quote, grading, record, store, monitoring and hub checks with the December incidents as fixtures |
 | a2650f9 | audit: scripts that reproduce every number in the independent audit |
 | f367deb | audit: handoff and test report writer |
+| 820fbcf | audit: reports, reconciliation ledger, results file and ChatGPT handoff |
+| e189a38 | Fresh ratings every day: save them first, accept late clean copies, reject error pages, retry hourly |
 
 The commit that adds these reports comes after the ones listed.
 
 ## 2. Files
 
-- **Changed:** `.github/workflows/forward-log.yml`, `reports/cbb_hub/index.html`, `scripts/backup_private.sh`, `src/export_hub.py`, `src/forward_log.py`
-- **Added:** `audit/independent/altline.py`, `audit/independent/diagnosis.py`, `audit/independent/export_bets.py`, `audit/independent/historical.py`, `audit/independent/ia_common.py`, `audit/independent/leakage.py`, `audit/independent/live.py`, `audit/independent/market.py`, `audit/independent/protocol.py`, `audit/independent/recalculate.py`, `audit/independent/run_all.sh`, `audit/independent/selection.py`, `audit/independent/totals.py`, `audit/independent/write_handoff.py`, `audit/independent/write_reports.py`, `data/forward/finals_2027.csv`, `data/forward/prediction_store/2026-11.jsonl`, `data/forward/prediction_store/2026-12.jsonl`, `src/integrity/__init__.py`, `src/integrity/clv.py`, `src/integrity/grading.py`, `src/integrity/health.py`, `src/integrity/hub.py`, `src/integrity/live.py`, `src/integrity/point_value.json`, `src/integrity/quotes.py`, `src/integrity/records.py`, `src/integrity/store.py`, `tests/fixtures/december_sign_flips.csv`, `tests/test_integrity.py`, and everything in `reports/independent_audit/`
+- **Changed:** `.github/workflows/forward-log.yml`, `docs/FORWARD_TEST.md`, `reports/cbb_hub/index.html`, `scripts/backup_private.sh`, `src/export_hub.py`, `src/forward_log.py`
+- **Added:** `audit/independent/altline.py`, `audit/independent/diagnosis.py`, `audit/independent/export_bets.py`, `audit/independent/historical.py`, `audit/independent/ia_common.py`, `audit/independent/leakage.py`, `audit/independent/live.py`, `audit/independent/market.py`, `audit/independent/protocol.py`, `audit/independent/recalculate.py`, `audit/independent/run_all.sh`, `audit/independent/selection.py`, `audit/independent/totals.py`, `audit/independent/write_handoff.py`, `audit/independent/write_reports.py`, `data/forward/finals_2027.csv`, `data/forward/prediction_store/2026-11.jsonl`, `data/forward/prediction_store/2026-12.jsonl`, `data/forward/run_log.csv`, `reports/independent_audit/AUDIT_EXECUTIVE_SUMMARY.md`, `reports/independent_audit/CHATGPT_AUDIT_HANDOFF.md`, `reports/independent_audit/CLV_VALIDATION.md`, `reports/independent_audit/CONTROL_GROUP_RESULTS.md`, `reports/independent_audit/DASHBOARD_CHANGELOG.md`, `reports/independent_audit/DATA_INTEGRITY_AUDIT.md`, `reports/independent_audit/EXECUTION_TIMING_ANALYSIS.md`, `reports/independent_audit/FEATURE_LEAKAGE_AUDIT.md`, `reports/independent_audit/HISTORICAL_BACKTEST_REPRODUCTION.md`, `reports/independent_audit/LIVE_LEDGER_RECONCILIATION.csv`, `reports/independent_audit/MODEL_SELECTION_BIAS.md`, `reports/independent_audit/PROSPECTIVE_VALIDATION_PROTOCOL.md`, `reports/independent_audit/SPREAD_2025_26_DIAGNOSIS.md`, `reports/independent_audit/TEST_RESULTS.md`, `reports/independent_audit/TOTALS_CALIBRATION.md`, `reports/independent_audit/results.json`, `reports/independent_audit/selection_grid.csv`, `src/integrity/__init__.py`, `src/integrity/clv.py`, `src/integrity/grading.py`, `src/integrity/health.py`, `src/integrity/hub.py`, `src/integrity/live.py`, `src/integrity/point_value.json`, `src/integrity/quotes.py`, `src/integrity/records.py`, `src/integrity/store.py`, `tests/fixtures/december_sign_flips.csv`, `tests/test_integrity.py`, and everything in `reports/independent_audit/`
 
 ## 3. Frozen models
 
@@ -125,7 +127,7 @@ A is exact. B and C differ slightly, most likely because the raw SBR files are u
 
 ## 12. Tests
 
-`python3 -m pytest tests -v`: **109 passed, 1 xfailed**. Details are in `TEST_RESULTS.md`.
+`python3 -m pytest tests -v`: **119 passed, 1 xfailed**. Details are in `TEST_RESULTS.md`.
 
 ## 13. Blockers
 
@@ -137,7 +139,7 @@ A is exact. B and C differ slightly, most likely because the raw SBR files are u
 | Limits and accepted bets | Never recorded | Fill in `data/raw/wagers/accepted_wagers.csv` when a bet is placed |
 | Circa closing lines | Not in the paid feed | Another source |
 | Proof of the December 19-20 failure | No error log was kept | Nothing; future failures are logged |
-| Live run of the new export and alerts | Torvik and ESPN cannot be reached from the audit environment, and GitHub runs scheduled jobs only from the default branch | Merge the branch and watch one morning run |
+| Live run of the new export and alerts | Torvik and ESPN cannot be reached from the audit environment, and GitHub runs scheduled jobs only from the default branch | Watch the first morning run |
 
 ## 14. Reproducing everything
 
@@ -171,9 +173,9 @@ The bet files hold quotes from a paid feed. They are kept out of the public repo
 
 ## 15. Next steps
 
-1. Merge the branch into the live one, so new predictions are stored, alerts run and the hub's Audit tab refreshes.
-2. Check the next morning run. It should clear the stale-ratings alert.
-3. Move the odds collector to an always-on host.
+1. Check the next morning run. It should clear the stale-ratings alert. The branch was merged into the live one on December 21.
+2. Confirm that the longer odds schedule (6 AM to midnight Eastern) closes the morning gap.
+3. Move the odds collector to an always-on host to cover the rest of the night.
 4. Follow `PROSPECTIVE_VALIDATION_PROTOCOL.md` unchanged. The cohort begins with games first predicted at or after 05:00 UTC on December 22.
 5. Record any real bet in the accepted-bets file, with the line, price and stake actually taken.
 
