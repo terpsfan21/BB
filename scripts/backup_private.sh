@@ -7,11 +7,14 @@
 #                                        without overwriting newer local files
 #
 # Downloadable caches (Torvik, ESPN, hub bundle) are left out on purpose.
+# Exception: torvik_prior holds last season's Torvik game and player files,
+# which never change and can no longer be downloaded from here (captcha).
+# A restore seeds the Torvik cache from it.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 BACKUP="${BB_PRIVATE_BACKUP:-$HERE/../bb-private-data}"
-FOLDERS="spreads parlay leans bookiebeats player_impact shootyhoops propline 4codds cbbd cbbd_validation"
+FOLDERS="spreads parlay leans bookiebeats player_impact shootyhoops propline 4codds cbbd cbbd_validation torvik_prior"
 
 [ -d "$BACKUP/.git" ] || { echo "backup: no clone at $BACKUP"; exit 1; }
 
@@ -21,6 +24,10 @@ if [ "${1:-}" = "--restore" ]; then
     mkdir -p "$HERE/data/raw/$f"
     cp -a -u "$BACKUP/data/raw/$f/." "$HERE/data/raw/$f/"
   done
+  if [ -d "$HERE/data/raw/torvik_prior" ]; then
+    mkdir -p "$HERE/data/raw/torvik"
+    cp -a --update=none "$HERE/data/raw/torvik_prior/." "$HERE/data/raw/torvik/"
+  fi
   echo "backup: restored into data/raw"
   exit 0
 fi
