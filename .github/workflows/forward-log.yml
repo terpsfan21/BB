@@ -44,3 +44,7 @@ jobs:
           git commit -q -m "odds snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
           exit 1
+      # Fails the job, and so notifies the repository owner, when no predictions were logged by 14:00 UTC or the last
+      # run used stale ratings.  Runs last, after the odds are committed.
+      - name: Check prediction runs and rating freshness
+        run: python src/integrity/health.py --strict

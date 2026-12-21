@@ -15,6 +15,8 @@ Append-only logs in data/forward/ (commit them: the git history is the timestamp
                      open/close record (observed = post_game).
   polls.csv          one row per odds poll per source: proves the screen was checked at that time,
                      so a line with no newer row was unchanged as of the last poll.
+  run_log.csv        one row per prediction step, OK or FAILED, so a failed run leaves a trace.
+  prediction_store/  every scored game from every run, both models, hash-chained (src/integrity/store.py).
   opportunities.csv  for games the frozen rule flags: the best available total/price across the
                      books seen, logged when first available and whenever the best number changes.
 
@@ -555,9 +557,33 @@ def odds():
           + "; ".join(f"{q['source']}: {q['pre_tip_lines']} pre-tip {q['note']}" for q in polls))
 
 
+def recorded(step, job):
+    """Run one step and leave a line in run_log.csv either way, so a failed run is never invisible."""
+    started = now_utc().strftime("%Y-%m-%dT%H:%M:%SZ")
+    status, detail = "OK", ""
+    try:
+        job()
+    except BaseException as error:
+        status, detail = "FAILED", f"{type(error).__name__}: {str(error)[:200]}"
+        raise
+    finally:
+        os.makedirs(FWD, exist_ok=True)
+        append("run_log.csv", pd.DataFrame([{"started_utc": started, "finished_utc": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"), "step": step,
+                                             "status": status, "detail": detail}]), ["started_utc", "finished_utc", "step", "status", "detail"])
+
+
+def after_predict():
+    """Copy new predictions into the append-only store and report stale inputs.  The frozen models are not touched."""
+    from integrity import health, store
+    print("prediction store rows added:", store.append_new(FWD, os.path.join(ROOT, "frozen")))
+    for a in health.alerts(read_log("predictions.csv"), now_utc()):
+        print(f"ALERT {a['level']} {a['code']}: {a['message']}")
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     if mode in ("predict", "all"):
-        predict()
+        recorded("predict", predict)
+        recorded("store", after_predict)
     if mode in ("odds", "all"):
-        odds()
+        odds()                                              # polls.csv already records every odds poll
