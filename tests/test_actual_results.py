@@ -136,3 +136,36 @@ def test_reversed_opening_spread_is_not_graded(season, monkeypatch):
     d, info = A.judge(season, season / "r.md", "2026-12-23T04:00:00Z")
     b = d[(d.model == "spread_v1") & (d.record == "original")].iloc[0]
     assert info["reversed_open"] == ["G"] and b.dk_open_outcome == "UNGRADABLE_NO_LINE" and (b.dk_close_line, b.dk_close_outcome) == (-8.5, "L")
+
+
+# ---------------------------------------------------------------- data for the next model version
+def test_spread_inputs_are_saved_and_rebuild_the_signal(tmp_path, monkeypatch):
+    import numpy as np
+    import forward_log as F
+    monkeypatch.setattr(F, "FWD", str(tmp_path))
+    games = pd.read_parquet(ROOT / "data/processed/games.parquet").query("season == 2026").tail(400).reset_index(drop=True)
+    games = games[F.SPZ.score(games).signal.notna().values]                            # keeps gaps in the index, as a real run does
+    rows = pd.DataFrame({"model": "frozen_spread_v1", "season": games.season, "muid": games.muid, "run_ts_utc": "t", "kind": "prospective"}).iloc[5:25]
+    save = lambda: F.log_prediction_inputs(games, rows, F.SPZ.MODEL, F.SPZ.spread_features, "spread_prediction_inputs.csv")
+    save()
+    save()
+    d = pd.read_csv(tmp_path / "spread_prediction_inputs.csv")
+    assert len(d) == 20 and d.muid.tolist() == rows.muid.tolist()                      # the repeat added nothing
+    m = F.SPZ.MODEL
+    again = d[m["features"]].to_numpy() @ np.array([m["coef"][c] for c in m["features"]])
+    assert np.allclose(again, F.SPZ.score(games).signal.loc[rows.index], atol=1e-9)
+
+
+def test_model_table_has_every_scored_game_with_its_errors(season, monkeypatch):
+    import model_dataset as M
+    p = pd.read_csv(season / "spread_predictions.csv", dtype=str)
+    p.assign(signal="-0.2", side="").to_csv(season / "spread_predictions.csv", index=False)      # not a bet, still wanted
+    feed(monkeypatch, {"event": event(), "odds": odds(8.5)})
+    A.capture(season, "2026-12-23T03:00:00Z")
+    d = M.build(season)
+    r = d.iloc[0]
+    assert len(d) == 1 and (r.total_error, r.margin_error) == (144 - 143.5, 68 - 76 + 8.5)
+    assert M.coverage(d) == {"totals": {"result_and_line": 1, "with_inputs": 0}, "spread": {"result_and_line": 1, "with_inputs": 0}}
+    pd.DataFrame([dict(model="frozen_spread_v1", season=2027, muid="G", run_ts_utc="2026-12-22T10:23:00Z", kind="prospective", tempo_diff=.4)]).to_csv(season / "spread_prediction_inputs.csv", index=False)
+    d = M.build(season)
+    assert d.in_s_tempo_diff.tolist() == [.4] and M.coverage(d)["spread"]["with_inputs"] == 1

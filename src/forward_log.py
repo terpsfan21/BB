@@ -10,7 +10,8 @@ projected total.  Nothing here refits or tunes it.
 
 Append-only logs in data/forward/ (commit them: the git history is the timestamp audit trail)
   predictions.csv    one row per (game, run date).  kind = prospective if logged before tip-off.
-  prediction_inputs.csv  standardized v1 inputs for each newly logged prediction.
+  prediction_inputs.csv  standardized totals v1 inputs for each newly logged prediction.
+  spread_prediction_inputs.csv  the same for spread v1 (from December 22, 2026).
   lines.csv          one row each time a book's total or price is first seen or CHANGES
                      (observed = pre_tip), plus one post-game row per book with the provider's own
                      open/close record (observed = post_game).
@@ -104,20 +105,20 @@ def append(name, df, cols):
     df[cols].to_csv(p, mode="a", header=not os.path.exists(p), index=False)
 
 
-def log_prediction_inputs(games, predictions):
-    """Capture the frozen inputs for newly logged rows using the full scoring window."""
+def log_prediction_inputs(games, predictions, model=None, features=None, name="prediction_inputs.csv"):
+    """Capture the frozen inputs for newly logged rows using the full scoring window.  Totals by default."""
     if predictions.empty:
         return
-    model = PZ.MODEL
+    model = model or PZ.MODEL
     fields = model["features"]
-    values = FZ.model_features(games, model["lgm"])[fields]
+    values = (features or FZ.model_features)(games, model["lgm"])[fields]
     standardized = (values - pd.Series(model["mean"])) / pd.Series(model["sd"])
     keys = ["model", "season", "muid", "run_ts_utc", "kind"]
     inputs = predictions[keys].join(standardized.loc[predictions.index])
-    old = read_log("prediction_inputs.csv", keys)
+    old = read_log(name, keys)
     seen = pd.MultiIndex.from_frame(old[keys])
     new_keys = pd.MultiIndex.from_frame(inputs[keys].astype(str))
-    append("prediction_inputs.csv", inputs.loc[~new_keys.isin(seen)], keys + fields)
+    append(name, inputs.loc[~new_keys.isin(seen)], keys + fields)
 
 
 # ----------------------------------------------------------------------------- ESPN slate
@@ -336,6 +337,7 @@ def predict(y=SEASON):
     sp_any = set(sp_old.muid)
     sp_new = sp[[(k == "reconstruction" and m not in sp_any) or (k == "prospective" and newer(sp_old, m, run_ts, s))
                  for k, m, s in zip(sp.kind, sp.muid, sp.ratings_snapshot)]]
+    log_prediction_inputs(scoring_games, sp_new, SPZ.MODEL, SPZ.spread_features, "spread_prediction_inputs.csv")
     append("spread_predictions.csv", sp_new.copy(), sp_cols)
     print(f"spread predict {run_ts}: scored {len(sp)}, logged {len(sp_new)} ({int((sp_new.kind=='prospective').sum())} prospective), "
           f"leans among prospective {int(((sp_new.kind=='prospective') & (sp_new.side!='')).sum())}")

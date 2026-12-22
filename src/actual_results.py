@@ -222,6 +222,17 @@ def dk_spreads(fwd=FWD, tips=None):
     return {k: x.sort_values("ts") for k, x in q.groupby(["gid", "book"], sort=False)}, q
 
 
+def closing_spreads(fwd=FWD):
+    """ESPN's after-game DraftKings open and close by gid, and the games whose opener was dropped: an "opening" spread that is
+    the closing one with its sign changed is a listing with the teams reversed, not a price."""
+    sl = log(fwd / "spread_lines.csv", SPREAD_COLS)
+    d = sl[sl.observed == "post_game"].drop_duplicates("gid", keep="last").set_index("gid").copy()
+    o, c = (pd.to_numeric(d[f"{k}_home_point"], errors="coerce") for k in ("open", "close"))
+    bad = sorted(d.index[np.asarray(IQ._reversed(o, c), bool)]) if len(d) else []
+    d.loc[bad, ["open_home_point", "open_home_price", "open_away_price"]] = np.nan
+    return d, bad
+
+
 def judge(fwd=FWD, out=None, now=None):
     now = pd.Timestamp(now or dt.datetime.now(dt.timezone.utc))
     logs = {m: pd.read_csv(fwd / c["log"], dtype=str) for m, c in R.MODELS.items()}
@@ -231,12 +242,7 @@ def judge(fwd=FWD, out=None, now=None):
     tq, _ = R.espn_totals(fwd / "lines.csv", logs["totals_v1"])
     ln = pd.read_csv(fwd / "lines.csv", dtype={"espn_id": str})
     tp = ln[(ln.observed == "post_game") & ln.provider.isin(DK)].drop_duplicates("espn_id", keep="last").set_index("espn_id")
-    sl = log(fwd / "spread_lines.csv", SPREAD_COLS)
-    spost = sl[sl.observed == "post_game"].drop_duplicates("gid", keep="last").set_index("gid").copy()
-    # an "opening" spread that is the closing one with its sign changed is a listing with the teams reversed, not a price
-    o, c = (pd.to_numeric(spost[f"{k}_home_point"], errors="coerce") for k in ("open", "close"))
-    info["reversed_open"] = sorted(spost.index[np.asarray(IQ._reversed(o, c), bool)]) if len(spost) else []
-    spost.loc[info["reversed_open"], ["open_home_point", "open_home_price", "open_away_price"]] = np.nan
+    spost, info["reversed_open"] = closing_spreads(fwd)
     bets = []
     for m, quotes in (("spread_v1", sq), ("totals_v1", tq)):
         b = R.attach(m, R.select(m, logs[m]), quotes, fin, book="DraftKings")
@@ -261,6 +267,7 @@ def judge(fwd=FWD, out=None, now=None):
             "entry_line", "entry_price", "entry_seen_utc", "entry_outcome", "entry_profit"] + [f"dk_{k}_{x}" for k in ("open", "close") for x in ("line", "price", "outcome", "profit")]
     d = pd.concat(bets, ignore_index=True)[keep].sort_values(["model", "record", "game_date", "gid"])
     d.to_csv(fwd / "judged_bets.csv", index=False)
+    d.attrs["fwd"] = fwd
     (out or ROOT / "reports/actual_results.md").write_text(report(d, info, g, now), encoding="utf-8")
     print(f"judged {d.home_pts.notna().sum()} of {len(d)} rows; {len(info['differ'])} score disagreements between ESPN and Torvik")
     return d, info
@@ -302,6 +309,13 @@ def report(d, info, games, now):
     waiting = o[o.home_pts.isna() & (o.game_date >= today)]
     past = games[(games.game_date < today)]
     unscored = [g for g in past.index if g not in info["espn_scores"] and g not in info["torvik_scores"] and g not in info["void"]]
+    try:
+        import model_dataset
+        cov = model_dataset.coverage(model_dataset.build(d.attrs["fwd"]))
+        md.append("## Data collected for the next model version\n\n| Model | Finished games with a closing line | Also with that day's inputs saved |\n|---|--:|--:|\n"
+                  + "\n".join(f"| {n} | {cov[k]['result_and_line']:,} | {cov[k]['with_inputs']:,} |" for k, n in (("spread", "Spread"), ("totals", "Totals"))) + "\n")
+    except Exception as error:                                       # a count must never stop the grading
+        print(f"data counts skipped ({type(error).__name__}: {str(error)[:120]})")
     md.append("## Checks\n")
     md.append(f"- Final scores from both ESPN and Torvik: {info['both']:,} predicted games. They disagree on {len(info['differ'])}." + "".join(f"\n  - {g}: ESPN {info['espn_scores'][g][0]}-{info['espn_scores'][g][1]}, Torvik {info['torvik_scores'][g][0]}-{info['torvik_scores'][g][1]}" for g in info["differ"][:20]))
     md.append(f"- Predicted games already played with no final score: {len(unscored)}." + (" " + ", ".join(unscored[:12]) if unscored else ""))

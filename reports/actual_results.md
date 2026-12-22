@@ -1,6 +1,6 @@
 # Actual results
 
-Judged December 21, 2026, 7:02 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
+Judged December 21, 2026, 7:14 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
 
 ## Spread v1
 
@@ -34,6 +34,13 @@ The two records of a model share most of their games, so never add them. One uni
 | Illinois Chicago vs Missouri St. | Illinois Chicago -9.5 | 71-49 | Win | +0.93 |
 | North Florida vs Texas A&M | Over 181.5 | 73-95 | Loss | -1.00 |
 | San Francisco vs Tulsa | Under 138.5 | 48-77 | Win | +0.92 |
+
+## Data collected for the next model version
+
+| Model | Finished games with a closing line | Also with that day's inputs saved |
+|---|--:|--:|
+| Spread | 444 | 0 |
+| Totals | 1,329 | 409 |
 
 ## Checks
 

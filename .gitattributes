@@ -3,5 +3,7 @@ data/forward/lines.csv merge=union
 data/forward/polls.csv merge=union
 data/forward/kalshi_ladder.csv merge=union
 data/forward/opportunities.csv merge=union
+data/forward/prediction_inputs.csv merge=union
+data/forward/spread_prediction_inputs.csv merge=union
 data/forward/run_log.csv merge=union
 data/forward/alert_log.csv merge=union
