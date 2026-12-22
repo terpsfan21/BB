@@ -15,7 +15,7 @@ on:
     - cron: "5,28,55 * * * *"
   push:
     branches: [claude/laughing-einstein-k2b9pr]
-    paths: [src/actual_results.py, .github/workflows/forward-log.yml]
+    paths: [src/actual_results.py, src/box_scores.py, .github/workflows/forward-log.yml]
   workflow_dispatch:
 
 permissions:
@@ -46,6 +46,11 @@ jobs:
         if: always()
         continue-on-error: true
         run: python src/actual_results.py
+      - name: Capture box scores
+        id: boxes
+        if: always()
+        continue-on-error: true
+        run: python src/box_scores.py
       - name: Check prediction runs and rating freshness
         id: health
         continue-on-error: true
@@ -62,5 +67,5 @@ jobs:
       # Fails the job, and so notifies the repository owner, the first time each day that no predictions were logged or the
       # last run used stale ratings.  Runs last, after the odds are committed.
       - name: Report a new problem
-        if: steps.health.outcome == 'failure' || steps.results.outcome == 'failure'
+        if: steps.health.outcome == 'failure' || steps.results.outcome == 'failure' || steps.boxes.outcome == 'failure'
         run: exit 1
