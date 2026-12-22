@@ -1,6 +1,6 @@
 # Actual results
 
-Judged December 21, 2026, 7:34 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
+Judged December 21, 2026, 7:35 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
 
 ## Spread v1
 
