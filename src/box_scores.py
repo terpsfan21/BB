@@ -20,7 +20,7 @@ START = dt.date(2026, 11, 1)
 URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event={i}"
 PAIRS = {"fieldGoalsMade-fieldGoalsAttempted": ("fgm", "fga"), "threePointFieldGoalsMade-threePointFieldGoalsAttempted": ("tpm", "tpa"), "freeThrowsMade-freeThrowsAttempted": ("ftm", "fta")}
 ONES = {"offensiveRebounds": "oreb", "defensiveRebounds": "dreb", "totalRebounds": "reb", "assists": "ast", "steals": "stl", "blocks": "blk", "turnovers": "to_player",
-        "teamTurnovers": "to_team", "totalTurnovers": "to_total", "fouls": "pf"}
+        "teamTurnovers": "to_team", "totalTurnovers": "to_total", "fouls": "pf", "technicalFouls": "tech", "totalTechnicalFouls": "tech_total", "flagrantFouls": "flagrant"}
 STATS = [c for p in PAIRS.values() for c in p] + list(ONES.values())
 COLS = ["obs_ts_utc", "espn_id", "date", "neutral", "periods", "home_away", "team_id", "team", "pts", "opp_id"] + STATS
 
@@ -68,6 +68,9 @@ def rows_of(event, js, now):
 def main(everything=False):
     path = FWD / "box_scores.csv"
     old = pd.read_csv(path, dtype={"espn_id": str, "team_id": str, "opp_id": str}) if path.exists() else pd.DataFrame(columns=COLS)
+    if list(old.columns) != COLS:                                    # new statistics were added: read the season again
+        old = pd.DataFrame(columns=COLS)
+        path.unlink()
     now = dt.datetime.now(dt.timezone.utc)
     today = pd.Timestamp(now).tz_convert(ET).date()
     first = START if everything or old.empty else today - dt.timedelta(days=3)
