@@ -1329,3 +1329,4 @@ obs_ts_utc,espn_id,gid,game_date,away,home,status,away_pts,home_pts,periods
 2026-12-21T23:59:31Z,401911343,Eastern KentuckyAir Force12-21,2026-12-21,Eastern Kentucky,Air Force,STATUS_FINAL,95.0,111.0,2
 2026-12-21T23:59:31Z,401925735,Detroit MercyMichigan12-21,2026-12-21,Detroit Mercy,Michigan,STATUS_FINAL,74.0,106.0,2
 2026-12-21T23:59:31Z,401917677,San FranciscoTulsa12-21,2026-12-21,San Francisco,Tulsa,STATUS_FINAL,48.0,77.0,2
+2026-12-22T00:16:18Z,401921829,MilwaukeeVanderbilt12-21,2026-12-21,Milwaukee,Vanderbilt,STATUS_FINAL,62,93,2

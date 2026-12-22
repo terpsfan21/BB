@@ -524,3 +524,9 @@ obs_ts_utc,espn_id,gid,observed,provider,home_point,home_price,away_point,away_p
 2026-12-21T23:59:31Z,401921771,South Carolina St.West Virginia12-21,pre_tip,DraftKings,-34.5,-115.0,34.5,-105.0,-34.5,-35.5,-104.0,-116.0,,,
 2026-12-21T23:59:31Z,401906777,Florida A&MFlorida12-21,pre_tip,DraftKings,-48.5,-106.0,48.5,-115.0,-48.5,-47.5,-112.0,-108.0,,,
 2026-12-22T00:02:30Z,401921745,La SalleBYU12-22,pre_tip,DraftKings,-27.5,-111.0,27.5,-109.0,-27.5,-27.5,-111.0,-109.0,,,
+2026-12-22T00:16:18Z,401909511,CanisiusDePaul12-22,pre_tip,DraftKings,-34.5,-108.0,34.5,-112.0,-34.5,-34.5,-109.0,-111.0,,,
+2026-12-22T00:16:18Z,401929194,New MexicoOregon St.12-21,pre_tip,DraftKings,2.5,-118.0,-2.5,-102.0,2.5,1.5,-121.0,100.0,,,
+2026-12-22T00:16:18Z,401925018,LamarUT Rio Grande Valley12-21,pre_tip,DraftKings,-2.5,-101.0,2.5,-119.0,-2.5,-2.5,-114.0,-106.0,,,
+2026-12-22T00:16:18Z,401920823,Southeastern LouisianaNorthwestern St.12-21,pre_tip,DraftKings,-4.5,-105.0,4.5,-116.0,-4.5,-2.5,-104.0,-116.0,,,
+2026-12-22T00:16:18Z,401928810,Green BaySouth Dakota St.12-21,pre_tip,DraftKings,-5.5,-110.0,5.5,-110.0,-5.5,-8.5,-106.0,-114.0,,,
+2026-12-22T00:16:18Z,401921829,MilwaukeeVanderbilt12-21,post_game,DraftKings,-32.5,-111.0,32.5,-109.0,-32.5,-32.5,-113.0,-107.0,-32.5,-111.0,-109.0
