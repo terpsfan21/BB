@@ -266,6 +266,36 @@ def newer(old, muid, run_ts, snapshot):
     return muid not in old.attrs["latest"] or (isinstance(seen, str) and isinstance(snapshot, str) and snapshot > seen)
 
 
+HISTORY_COLS = ["snapshot", "team", "adjoe", "adjde", "barthag", "adjt", "source"]
+
+
+def save_rating_history(y=SEASON):
+    """Every daily ratings table of the season in one committed file, so inputs can be rebuilt and checked later.
+    Dates the time-machine archive still serves (through 2026-11-29) are fetched once; later ones come from the saved copies."""
+    old = read_log("rating_history.csv", HISTORY_COLS)
+    have, copies, rows = set(old.snapshot), current_copies(), []
+    days = [d for d in pd.date_range(f"{y-1}-11-01", f"{y-1}-11-29")] + list(copies)
+    for day in sorted(set(days)):
+        s = day.strftime("%Y-%m-%d")
+        if s in have:
+            continue
+        p = f"{RAW}/torvik/tm/{day:%Y%m%d}.json.gz"
+        if not os.path.exists(p) and day not in copies:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            dl(f"https://barttorvik.com/timemachine/team_results/{day:%Y%m%d}_team_results.json.gz", p, required=False)
+        source = p if os.path.exists(p) else copies.get(day)
+        if source is None:
+            continue
+        try:
+            js = json.load(gzip.open(source))
+        except Exception as error:
+            print(f"rating history {s} skipped ({type(error).__name__})")
+            continue
+        rows += [dict(zip(HISTORY_COLS, (s, B.TM_ALIAS.get(x[1], x[1]), x[4], x[6], x[8], x[44], "timemachine" if source == p else "current_copy"))) for x in js if len(x) > 44]
+    append("rating_history.csv", pd.DataFrame(rows, columns=HISTORY_COLS), HISTORY_COLS)
+    print(f"rating history: {len({r['snapshot'] for r in rows})} days added, {len(have | {r['snapshot'] for r in rows})} saved")
+
+
 def predict(y=SEASON):
     now = now_utc()
     today_et = pd.Timestamp(now).tz_convert("America/New_York").date()
@@ -652,6 +682,10 @@ def ensure(y=SEASON):
 def after_predict():
     """Copy new predictions into the append-only store and report stale inputs.  The frozen models are not touched."""
     from integrity import health, store
+    try:
+        save_rating_history()                               # extra data for later model work: never allowed to stop a run
+    except Exception as error:
+        print(f"rating history skipped ({type(error).__name__}: {str(error)[:120]})")
     print("prediction store rows added:", store.append_new(FWD, os.path.join(ROOT, "frozen")))
     for a in health.alerts(read_log("predictions.csv"), now_utc()):
         print(f"ALERT {a['level']} {a['code']}: {a['message']}")

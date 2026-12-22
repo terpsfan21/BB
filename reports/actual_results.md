@@ -1,6 +1,6 @@
 # Actual results
 
-Judged December 21, 2026, 7:26 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
+Judged December 21, 2026, 7:34 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
 
 ## Spread v1
 
@@ -37,9 +37,9 @@ The two records of a model share most of their games, so never add them. One uni
 
 ## Data collected for the next model version
 
-| Model | Finished games with a closing line | Also with that day's inputs saved |
+| Model | Finished games with a closing line | With verified inputs |
 |---|--:|--:|
-| Spread | 445 | 0 |
+| Spread | 445 | 399 |
 | Totals | 1,330 | 410 |
 
 ## Checks

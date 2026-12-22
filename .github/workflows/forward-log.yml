@@ -15,7 +15,7 @@ on:
     - cron: "5,28,55 * * * *"
   push:
     branches: [claude/laughing-einstein-k2b9pr]
-    paths: [src/actual_results.py, src/box_scores.py, .github/workflows/forward-log.yml]
+    paths: [src/actual_results.py, src/box_scores.py, src/rebuild_inputs.py, .github/workflows/forward-log.yml]
   workflow_dispatch:
 
 permissions:
@@ -40,17 +40,17 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_REGIONS: ${{ vars.ODDS_API_REGIONS }}
         run: python src/forward_log.py odds
+      - name: Capture box scores and rebuild missing model inputs
+        id: boxes
+        if: always()
+        continue-on-error: true
+        run: python src/box_scores.py && python src/rebuild_inputs.py
       # Final scores and DraftKings spreads from ESPN, then both models graded on them (reports/actual_results.md).
       - name: Capture results and judge
         id: results
         if: always()
         continue-on-error: true
         run: python src/actual_results.py
-      - name: Capture box scores
-        id: boxes
-        if: always()
-        continue-on-error: true
-        run: python src/box_scores.py
       - name: Check prediction runs and rating freshness
         id: health
         continue-on-error: true

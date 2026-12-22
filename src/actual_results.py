@@ -312,7 +312,7 @@ def report(d, info, games, now):
     try:
         import model_dataset
         cov = model_dataset.coverage(model_dataset.build(d.attrs["fwd"]))
-        md.append("## Data collected for the next model version\n\n| Model | Finished games with a closing line | Also with that day's inputs saved |\n|---|--:|--:|\n"
+        md.append("## Data collected for the next model version\n\n| Model | Finished games with a closing line | With verified inputs |\n|---|--:|--:|\n"
                   + "\n".join(f"| {n} | {cov[k]['result_and_line']:,} | {cov[k]['with_inputs']:,} |" for k, n in (("spread", "Spread"), ("totals", "Totals"))) + "\n")
     except Exception as error:                                       # a count must never stop the grading
         print(f"data counts skipped ({type(error).__name__}: {str(error)[:120]})")

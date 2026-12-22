@@ -3,7 +3,7 @@
     python src/model_dataset.py [out.csv]        default data/raw/model_data.csv (not committed)
 
 One row per game, from the latest prediction logged before tip: both frozen signals, both sets of inputs as they stood then
-(in_t_* totals, in_s_* spread, standardized with the frozen means and SDs), DraftKings lines, the final score, and the
+(logged, or rebuilt and proven; in_t_* totals, in_s_* spread, standardized with the frozen means and SDs), DraftKings lines, the final score, and the
 quantities the models predict (final minus closing line).  Reads logs only.  V1 is never changed by this: a new version is
 trained on this and past seasons, frozen, and then judged only on games played after that."""
 import sys
@@ -24,11 +24,18 @@ def latest(model, fwd):
     return d[d.record == "latest_pretip"].set_index("muid")
 
 
-def inputs(path, prefix):
-    if not path.exists():
+def inputs(path, prefix, rebuilt):
+    """Inputs saved at the time, then rebuilt ones that reproduce the logged signal exactly (rebuild_inputs.py).  `source` says which."""
+    parts = [pd.read_csv(path).assign(source="logged")] if path.exists() else []
+    if rebuilt.exists():
+        r = pd.read_csv(rebuilt)
+        parts.append(r[r.check == "EXACT"].drop(columns=["check", "logged_signal", "rebuilt_signal"]).assign(source="rebuilt"))
+    parts = [x for x in parts if len(x)]
+    if not parts:
         return None
-    d = pd.read_csv(path)
-    return d[d.kind == "prospective"].drop(columns=["model", "season"]).rename(columns=lambda c: c if c in KEYS else prefix + c)
+    d = pd.concat(parts, ignore_index=True)
+    d = d[d.kind == "prospective"].drop_duplicates(["muid", "run_ts_utc"])
+    return d.drop(columns=["model", "season"]).rename(columns=lambda c: c if c in KEYS else prefix + c)
 
 
 def build(fwd=A.FWD):
@@ -47,8 +54,8 @@ def build(fwd=A.FWD):
     d["total_error"] = d.away_pts + d.home_pts - d.close_total                    # what the totals model predicts
     d["margin_error"] = d.home_pts - d.away_pts + d.close_home_spread             # what the spread model predicts
     d = d.reset_index()
-    for path, prefix, when in (("prediction_inputs.csv", "in_t_", "logged_utc"), ("spread_prediction_inputs.csv", "in_s_", "spread_logged_utc")):
-        x = inputs(fwd / path, prefix)
+    for path, again, prefix, when in (("prediction_inputs.csv", "rebuilt_inputs_totals.csv", "in_t_", "logged_utc"), ("spread_prediction_inputs.csv", "rebuilt_inputs_spread.csv", "in_s_", "spread_logged_utc")):
+        x = inputs(fwd / path, prefix, fwd / again)
         if x is not None:
             d = d.merge(x.drop(columns="kind").rename(columns={"run_ts_utc": when}), on=["muid", when], how="left", validate="one_to_one")
     return d.sort_values(["game_date", "muid"])
