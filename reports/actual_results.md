@@ -1,16 +1,16 @@
 # Actual results
 
-Judged December 21, 2026, 6:59 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
+Judged December 21, 2026, 7:00 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
 
 ## Spread v1
 
 | Record | Line used | W-L | Win rate | Units | Return | 95% range | Bets |
 |---|---|--:|--:|--:|--:|--:|--:|
 | Earliest prediction | First line seen after the prediction | none graded yet | | | | |  |
-| Earliest prediction | Opening line | 63-44 | 58.9% | +12.98 | +12.1% | -4.5 to +22.7% | 107 |
+| Earliest prediction | Opening line | 60-44 | 57.7% | +10.33 | +9.9% | -7.2 to +21.2% | 104 |
 | Earliest prediction | Closing line | 59-48 | 55.1% | +6.07 | +5.7% | -11.4 to +18.9% | 107 |
 | Game day | First line seen after the prediction | none graded yet | | | | |  |
-| Game day | Opening line | 48-38 | 55.8% | +5.31 | +6.2% | -16.0 to +20.4% | 86 |
+| Game day | Opening line | 46-38 | 54.8% | +3.56 | +4.2% | -18.8 to +18.8% | 84 |
 | Game day | Closing line | 46-40 | 53.5% | +2.20 | +2.6% | -21.9 to +18.0% | 86 |
 
 ## Totals v1
@@ -40,4 +40,5 @@ The two records of a model share most of their games, so never add them. One uni
 - Final scores from both ESPN and Torvik: 1,318 predicted games. They disagree on 1.
   - SouthernOregon12-16: ESPN 85-100, Torvik 84-100
 - Predicted games already played with no final score: 8. ValparaisoTroy11-21, Air ForceArmy11-23, LamarNew Mexico St.11-24, Loyola ChicagoMassachusetts11-26, Wake ForestMemphis11-27, Arizona St.Oregon St.12-13, FloridaGrand Canyon12-17, ColoradoPurdue12-18
+- Opening spreads not used because ESPN lists them with the teams reversed: 9. AuburnMiddle Tennessee12-15, BYUSan Diego St.12-19, ButlerGeorgia Tech12-19, Florida AtlanticVCU12-12, Iowa St.Missouri St.12-18, Kent St.Nebraska Omaha12-20, NJITNew Haven12-9, SamfordPresbyterian12-12, San FranciscoTulsa12-21
 - Bets still waiting on a past game: 0. Bets on games from today on: 56. Cancelled games: 1.

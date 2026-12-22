@@ -124,3 +124,15 @@ def test_cancelled_game_is_void_and_disagreeing_scores_are_listed(season, monkey
 def test_the_workflow_captures_and_commits_results():
     y = (ROOT / ".github/workflows/forward-log.yml").read_text()
     assert "python src/actual_results.py" in y and "git add data/forward reports/actual_results.md" in y
+
+
+def test_reversed_opening_spread_is_not_graded(season, monkeypatch):
+    """Butler-Georgia Tech, December 19: ESPN's opening line was +9.5 for the team that closed at -8.5."""
+    o = odds(8.5)                                                                                       # Georgia Tech, home, closed +8.5
+    for t, v in (("homeTeamOdds", "-9.5"), ("awayTeamOdds", "+9.5")):
+        o[t]["open"]["pointSpread"]["american"] = v
+    feed(monkeypatch, {"event": event(), "odds": o})
+    A.capture(season, "2026-12-23T03:00:00Z")
+    d, info = A.judge(season, season / "r.md", "2026-12-23T04:00:00Z")
+    b = d[(d.model == "spread_v1") & (d.record == "original")].iloc[0]
+    assert info["reversed_open"] == ["G"] and b.dk_open_outcome == "UNGRADABLE_NO_LINE" and (b.dk_close_line, b.dk_close_outcome) == (-8.5, "L")

@@ -14,7 +14,6 @@ Judge (rebuilt from the logs on every run)
 Prediction rules, thresholds and the frozen models are only read here.  Scores come from ESPN and are compared with Torvik's
 (data/forward/finals_2027.csv).  FanDuel prices are private and are graded by the hub export; DraftKings is the second book."""
 import datetime as dt
-import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -188,11 +187,6 @@ def capture(fwd=FWD, now=None):
                 if row:
                     out.append(row)
                 break
-    sample = fwd / "espn_odds_sample.json"                           # one raw reply of each kind, to check the fields once
-    if not sample.exists():
-        first = {("pre_tip" if pre else "post_game"): js for (r, pre), js in zip(jobs, got) if isinstance(js, dict) and js.get("items")}
-        if first:
-            sample.write_text(json.dumps(first, indent=1), encoding="utf-8")
     n = add(fwd / "spread_lines.csv", out, SPREAD_COLS, ["espn_id", "observed"])
     print(f"actual results {stamp}: {finals} finals added or revised, {n} spread rows added from {len(jobs)} games"
           + (f", {failed} odds requests failed" if failed else "") + (f", scoreboard unavailable for {', '.join(down)}" if down else ""))
@@ -238,7 +232,11 @@ def judge(fwd=FWD, out=None, now=None):
     ln = pd.read_csv(fwd / "lines.csv", dtype={"espn_id": str})
     tp = ln[(ln.observed == "post_game") & ln.provider.isin(DK)].drop_duplicates("espn_id", keep="last").set_index("espn_id")
     sl = log(fwd / "spread_lines.csv", SPREAD_COLS)
-    spost = sl[sl.observed == "post_game"].drop_duplicates("gid", keep="last").set_index("gid")
+    spost = sl[sl.observed == "post_game"].drop_duplicates("gid", keep="last").set_index("gid").copy()
+    # an "opening" spread that is the closing one with its sign changed is a listing with the teams reversed, not a price
+    o, c = (pd.to_numeric(spost[f"{k}_home_point"], errors="coerce") for k in ("open", "close"))
+    info["reversed_open"] = sorted(spost.index[np.asarray(IQ._reversed(o, c), bool)]) if len(spost) else []
+    spost.loc[info["reversed_open"], ["open_home_point", "open_home_price", "open_away_price"]] = np.nan
     bets = []
     for m, quotes in (("spread_v1", sq), ("totals_v1", tq)):
         b = R.attach(m, R.select(m, logs[m]), quotes, fin, book="DraftKings")
@@ -307,6 +305,8 @@ def report(d, info, games, now):
     md.append("## Checks\n")
     md.append(f"- Final scores from both ESPN and Torvik: {info['both']:,} predicted games. They disagree on {len(info['differ'])}." + "".join(f"\n  - {g}: ESPN {info['espn_scores'][g][0]}-{info['espn_scores'][g][1]}, Torvik {info['torvik_scores'][g][0]}-{info['torvik_scores'][g][1]}" for g in info["differ"][:20]))
     md.append(f"- Predicted games already played with no final score: {len(unscored)}." + (" " + ", ".join(unscored[:12]) if unscored else ""))
+    if info.get("reversed_open"):
+        md.append(f"- Opening spreads left out because they look reversed against the closing line: {len(info['reversed_open'])}. " + ", ".join(info["reversed_open"][:12]))
     md.append(f"- Bets still waiting on a past game: {len(late)}. Bets on games from today on: {len(waiting)}. Cancelled games: {len(info['void'])}.")
     return "\n".join(md) + "\n"
 
