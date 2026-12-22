@@ -1,0 +1,1 @@
+model,season,muid,run_ts_utc,kind,tempo_diff,ret_min_diff,new_coach_diff,ret_min_diff_x_early,o_3par_diff,o_3p_pct_diff,o_2p_pct_diff,o_ftr_diff,o_ft_pct_diff,o_tov_diff,o_orb_diff,o_ast_diff,d_3par_diff,d_3p_pct_diff,d_ftr_diff,d_tov_diff,d_orb_diff,d_stl_diff,d_blk_diff,d_foul_diff,x_3par,x_tov,x_orb,x_ftr
