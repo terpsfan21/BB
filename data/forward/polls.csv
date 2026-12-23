@@ -585,3 +585,5 @@ obs_ts_utc,source,events_checked,pre_tip_lines,note
 2026-12-23T00:48:15Z,kalshi,0,0,error: HTTP Error 429: Too Many Requests
 2026-12-23T00:50:32Z,espn,199,30,
 2026-12-23T00:50:32Z,kalshi,61,57,matched_to_games=55
+2026-12-23T01:48:27Z,espn,199,20,
+2026-12-23T01:48:27Z,kalshi,49,44,matched_to_games=43
