@@ -1,17 +1,17 @@
 # Actual results
 
-Judged December 23, 2026, 1:40 AM ET from final scores and DraftKings lines. Nothing here depends on the hub.
+Judged December 23, 2026, 9:28 AM ET from final scores and DraftKings lines. Nothing here depends on the hub.
 
 ## Spread v1
 
 | Record | Line used | W-L | Win rate | Units | Return | 95% range | Bets |
 |---|---|--:|--:|--:|--:|--:|--:|
-| Earliest prediction | First line seen after the prediction | 14-14 | 50.0% | -1.19 | -4.3% | -17.8 to +36.2% | 28 |
-| Earliest prediction | Opening line | 76-58 | 56.7% | +10.93 | +8.2% | -7.5 to +21.5% | 134 |
-| Earliest prediction | Closing line | 76-61 | 55.5% | +8.49 | +6.2% | -8.2 to +19.4% | 137 |
-| Game day | First line seen after the prediction | 12-13 | 48.0% | -2.16 | -8.6% | -26.1 to +36.2% | 25 |
-| Game day | Opening line | 61-52 | 54.0% | +3.21 | +2.8% | -15.7 to +19.0% | 113 |
-| Game day | Closing line | 62-53 | 53.9% | +3.75 | +3.3% | -15.5 to +18.7% | 115 |
+| Earliest prediction | First line seen after the prediction | 14-15 | 48.3% | -2.19 | -7.6% | -21.5 to +36.2% | 29 |
+| Earliest prediction | Opening line | 76-59 | 56.3% | +9.93 | +7.4% | -8.9 to +21.5% | 135 |
+| Earliest prediction | Closing line | 76-62 | 55.1% | +7.49 | +5.4% | -9.3 to +19.3% | 138 |
+| Game day | First line seen after the prediction | 12-14 | 46.2% | -3.16 | -12.1% | -30.0 to +36.2% | 26 |
+| Game day | Opening line | 61-53 | 53.5% | +2.21 | +1.9% | -17.1 to +19.0% | 114 |
+| Game day | Closing line | 62-54 | 53.4% | +2.75 | +2.4% | -16.5 to +18.6% | 116 |
 
 ## Totals v1
 
@@ -20,9 +20,9 @@ Judged December 23, 2026, 1:40 AM ET from final scores and DraftKings lines. Not
 | Earliest prediction | First line seen after the prediction | 135-129 | 51.1% | -5.92 | -2.2% | -13.0 to +9.4% | 264 |
 | Earliest prediction | Opening line | 137-129 | 51.5% | -4.92 | -1.8% | -13.0 to +9.9% | 266 |
 | Earliest prediction | Closing line | 130-136 | 48.9% | -18.21 | -6.8% | -17.7 to +4.7% | 266 |
-| Game day | First line seen after the prediction | 116-113 | 50.7% | -7.29 | -3.2% | -16.0 to +9.1% | 229 |
-| Game day | Opening line | 123-117 | 51.2% | -5.31 | -2.2% | -12.0 to +8.0% | 240 |
-| Game day | Closing line | 116-124 | 48.3% | -18.83 | -7.8% | -19.2 to +3.7% | 240 |
+| Game day | First line seen after the prediction | 116-114 | 50.4% | -8.29 | -3.6% | -16.3 to +8.6% | 230 |
+| Game day | Opening line | 123-118 | 51.0% | -6.31 | -2.6% | -12.4 to +7.6% | 241 |
+| Game day | Closing line | 116-125 | 48.1% | -19.83 | -8.2% | -19.7 to +3.5% | 241 |
 
 The two records of a model share most of their games, so never add them. One unit per bet at the listed price; no bet was necessarily placed.
 
@@ -31,6 +31,7 @@ The two records of a model share most of their games, so never add them. One uni
 | Game | Pick | Final | Closing line result | Units |
 |---|---|--:|---|--:|
 | Alabama A&M vs N.C. State | N.C. State -30.5 | 42-88 | Win | +0.95 |
+| Alabama St. vs Hawaii | Hawaii -22.5 | 67-79 | Loss | -1.00 |
 | Bethune Cookman vs Florida St. | Florida St. -21.5 | 73-76 | Loss | -1.00 |
 | Binghamton vs Syracuse | Syracuse -28.5 | 44-92 | Win | +0.91 |
 | Canisius vs DePaul | DePaul -35.5 | 44-81 | Win | +0.91 |
@@ -70,13 +71,13 @@ The two records of a model share most of their games, so never add them. One uni
 
 | Model | Finished games with a closing line | With verified inputs |
 |---|--:|--:|
-| Spread | 553 | 505 |
-| Totals | 1,438 | 518 |
+| Spread | 554 | 506 |
+| Totals | 1,439 | 519 |
 
 ## Checks
 
-- Final scores from both ESPN and Torvik: 1,370 predicted games. They disagree on 1.
+- Final scores from both ESPN and Torvik: 1,436 predicted games. They disagree on 1.
   - SouthernOregon12-16: ESPN 85-100, Torvik 84-100
-- Predicted games already played with no final score: 9. ValparaisoTroy11-21, Air ForceArmy11-23, LamarNew Mexico St.11-24, Loyola ChicagoMassachusetts11-26, Wake ForestMemphis11-27, Arizona St.Oregon St.12-13, FloridaGrand Canyon12-17, ColoradoPurdue12-18, Alabama St.Hawaii12-22
+- Predicted games already played with no final score: 8. ValparaisoTroy11-21, Air ForceArmy11-23, LamarNew Mexico St.11-24, Loyola ChicagoMassachusetts11-26, Wake ForestMemphis11-27, Arizona St.Oregon St.12-13, FloridaGrand Canyon12-17, ColoradoPurdue12-18
 - Opening spreads left out because they look reversed against the closing line: 10. AuburnMiddle Tennessee12-15, BYUSan Diego St.12-19, Boise St.Santa Clara12-21, ButlerGeorgia Tech12-19, Florida AtlanticVCU12-12, Iowa St.Missouri St.12-18, Kent St.Nebraska Omaha12-20, NJITNew Haven12-9, SamfordPresbyterian12-12, San FranciscoTulsa12-21
-- Bets still waiting on a past game: 1. Bets on games from today on: 3. Cancelled games: 1.
+- Bets still waiting on a past game: 0. Bets on games from today on: 3. Cancelled games: 1.
