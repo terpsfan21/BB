@@ -1,20 +1,20 @@
 # Frozen v1 forward test, season 2026-27
 
-Generated 2026-12-22 21:24 UTC. Log rows: 6799; prospective 6025, reconstruction 774.
+Generated 2026-12-23 10:24 UTC. Log rows: 6808; prospective 6034, reconstruction 774.
 
 ## Prospective predictions
 
-Settled games: 1371; with a DraftKings close: 1370; flagged bets (|signal| >= 1.5): 253; overtime games: 81.
+Settled games: 1437; with a DraftKings close: 1436; flagged bets (|signal| >= 1.5): 265; overtime games: 84.
 
 | line                                |   threshold |   bets |   win% | 95% CI    |   ROI% at actual price | ROI 95% CI    |
 |:------------------------------------|------------:|-------:|-------:|:----------|-----------------------:|:--------------|
-| DK open                             |         1.5 |    253 |   52.2 | 46.0-58.3 |                   -0.6 | -12.3 to 11.2 |
-| DK close                            |         1.5 |    253 |   49.8 | 43.7-55.9 |                   -5.1 | -16.9 to 6.7  |
-| first DK line seen after prediction |         1.5 |    249 |   51.8 | 45.6-57.9 |                   -1   | -12.9 to 10.9 |
+| DK open                             |         1.5 |    265 |   51.7 | 45.7-57.6 |                   -1.5 | -13.0 to 10.0 |
+| DK close                            |         1.5 |    265 |   49.1 | 43.1-55.0 |                   -6.5 | -18.0 to 5.0  |
+| first DK line seen after prediction |         1.5 |    261 |   51.3 | 45.3-57.3 |                   -1.9 | -13.5 to 9.8  |
 
-Closing-line value on flagged bets taken at the DK open: mean +1.00 pts; line moved toward the bet 57%, against 27%, unchanged 16%.
+Closing-line value on flagged bets taken at the DK open: mean +1.01 pts; line moved toward the bet 57%, against 26%, unchanged 17%.
 
-All lined games: MAE of the close 13.16; MAE of close + signal 13.21; corr(signal, actual - close) -0.014; corr(signal, close - open) +0.221; calibration slope of (actual - close) on signal -0.21 (1.0 = signal sized correctly).
+All lined games: MAE of the close 13.14; MAE of close + signal 13.20; corr(signal, actual - close) -0.022; corr(signal, close - open) +0.216; calibration slope of (actual - close) on signal -0.34 (1.0 = signal sized correctly).
 
 ## Reconstruction predictions
 
