@@ -1,0 +1,2 @@
+-r ../research_v2/requirements.txt
+pytest>=8,<10
