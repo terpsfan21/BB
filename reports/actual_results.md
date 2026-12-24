@@ -1,17 +1,17 @@
 # Actual results
 
-Judged December 23, 2026, 3:07 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
+Judged December 23, 2026, 7:35 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
 
 ## Spread v1
 
 | Record | Line used | W-L | Win rate | Units | Return | 95% range | Bets |
 |---|---|--:|--:|--:|--:|--:|--:|
-| Earliest prediction | First line seen after the prediction | 14-15 | 48.3% | -2.19 | -7.6% | -21.5 to +36.2% | 29 |
-| Earliest prediction | Opening line | 76-59 | 56.3% | +9.93 | +7.4% | -8.9 to +21.5% | 135 |
-| Earliest prediction | Closing line | 76-62 | 55.1% | +7.49 | +5.4% | -9.3 to +19.3% | 138 |
-| Game day | First line seen after the prediction | 12-14 | 46.2% | -3.16 | -12.1% | -30.0 to +36.2% | 26 |
-| Game day | Opening line | 61-53 | 53.5% | +2.21 | +1.9% | -17.1 to +19.0% | 114 |
-| Game day | Closing line | 62-54 | 53.4% | +2.75 | +2.4% | -16.5 to +18.6% | 116 |
+| Earliest prediction | First line seen after the prediction | 15-15 | 50.0% | -1.27 | -4.2% | -21.5 to +92.6% | 30 |
+| Earliest prediction | Opening line | 77-59 | 56.6% | +10.88 | +8.0% | -7.8 to +22.4% | 136 |
+| Earliest prediction | Closing line | 77-62 | 55.4% | +8.44 | +6.1% | -8.5 to +19.9% | 139 |
+| Game day | First line seen after the prediction | 13-14 | 48.1% | -2.21 | -8.2% | -30.0 to +95.2% | 27 |
+| Game day | Opening line | 62-53 | 53.9% | +3.17 | +2.8% | -16.1 to +19.9% | 115 |
+| Game day | Closing line | 63-54 | 53.8% | +3.70 | +3.2% | -15.1 to +19.4% | 117 |
 
 ## Totals v1
 
@@ -30,19 +30,20 @@ The two records of a model share most of their games, so never add them. One uni
 
 | Game | Pick | Final | Closing line result | Units |
 |---|---|--:|---|--:|
+| Georgetown vs Connecticut | Connecticut -13.5 | 63-87 | Win | +0.95 |
 | NJIT vs Wagner | Over 131.5 | 69-71 | Win | +0.91 |
 
 ## Data collected for the next model version
 
 | Model | Finished games with a closing line | With verified inputs |
 |---|--:|--:|
-| Spread | 555 | 507 |
-| Totals | 1,440 | 520 |
+| Spread | 558 | 510 |
+| Totals | 1,443 | 523 |
 
 ## Checks
 
-- Final scores from both ESPN and Torvik: 1,436 predicted games. They disagree on 1.
+- Final scores from both ESPN and Torvik: 1,438 predicted games. They disagree on 1.
   - SouthernOregon12-16: ESPN 85-100, Torvik 84-100
 - Predicted games already played with no final score: 8. ValparaisoTroy11-21, Air ForceArmy11-23, LamarNew Mexico St.11-24, Loyola ChicagoMassachusetts11-26, Wake ForestMemphis11-27, Arizona St.Oregon St.12-13, FloridaGrand Canyon12-17, ColoradoPurdue12-18
 - Opening spreads left out because they look reversed against the closing line: 10. AuburnMiddle Tennessee12-15, BYUSan Diego St.12-19, Boise St.Santa Clara12-21, ButlerGeorgia Tech12-19, Florida AtlanticVCU12-12, Iowa St.Missouri St.12-18, Kent St.Nebraska Omaha12-20, NJITNew Haven12-9, SamfordPresbyterian12-12, San FranciscoTulsa12-21
-- Bets still waiting on a past game: 0. Bets on games from today on: 2. Cancelled games: 1.
+- Bets still waiting on a past game: 0. Bets on games from today on: 1. Cancelled games: 1.

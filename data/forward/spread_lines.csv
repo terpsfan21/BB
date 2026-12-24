@@ -876,3 +876,7 @@ obs_ts_utc,espn_id,gid,observed,provider,home_point,home_price,away_point,away_p
 2026-12-23T20:07:10Z,401911194,Southeastern LouisianaDayton12-23,pre_tip,DraftKings,-16.5,-112.0,16.5,-108.0,-16.5,-17.5,-108.0,-112.0,,,
 2026-12-23T20:07:10Z,401920577,St. John'sSeton Hall12-23,pre_tip,DraftKings,7.5,-103.0,-7.5,-117.0,7.5,8.5,-116.0,-104.0,,,
 2026-12-23T20:07:10Z,401920874,NJITWagner12-23,post_game,DraftKings,-4.5,-117.0,4.5,-103.0,-4.5,-1.5,-116.0,-104.0,-4.5,-117.0,-103.0
+2026-12-24T00:35:37Z,401929173,Boise St.New Mexico12-23,post_game,DraftKings,-3.5,-103.0,3.5,-118.0,-3.5,-2.5,-107.0,-113.0,-3.5,-103.0,-118.0
+2026-12-24T00:35:37Z,401928827,OhioRobert Morris12-23,post_game,DraftKings,6.5,-111.0,-6.5,-109.0,6.5,6.5,-110.0,-110.0,6.5,-111.0,-109.0
+2026-12-24T00:35:37Z,401920578,GeorgetownConnecticut12-23,post_game,DraftKings,-13.5,-105.0,13.5,-115.0,-13.5,-14.5,-105.0,-115.0,-13.5,-105.0,-115.0
+2026-12-24T00:35:37Z,401920577,St. John'sSeton Hall12-23,pre_tip,DraftKings,8.5,-119.0,-8.5,-101.0,8.5,8.5,-116.0,-104.0,,,
