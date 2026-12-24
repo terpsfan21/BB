@@ -1,0 +1,19 @@
+{
+  "data/forward/box_scores.csv": "6042e1ac43ff5e7708b14810c73c7d120ebf2d982f8fc708a64855afbd215596",
+  "data/forward/finals_espn.csv": "c9a8652bc5e03f9edae31c1d18bfc845e210258ca8f574ba7eb931075787dfc6",
+  "data/forward/lines.csv": "ed00d38913edb2f47f5a74c2070f124bed5b2b4e7150a9275c672c05f163f0ac",
+  "data/forward/predictions.csv": "abe17f5464207998bf5e4afce9bd51e4d1c5a6b39941b8e7e86dc4d96c50864a",
+  "data/forward/rating_history.csv": "6e5f63420b4ee9cf5bca651a171e6a7b2f276b2bfdd076de7ad3bdc7e068ae14",
+  "data/forward/ratings_current/20261223T1023Z.json.gz": "f1df19b443dd919f002c3ba0674618ce59a4eeb0ce77424750bdf696c5c47923",
+  "data/processed/games.parquet": "1d70f3376e161f7e69202ed029a381cf3af5c3d8d62db077bd1f5bdf6091f499",
+  "data/processed/odds_books.parquet": "ee32ed3a90c265d79e88d730b37e3b6bbf1be0ba5480c71b2cb5c3828b7dca8f",
+  "data/processed/p2_games.parquet": "4dbf2db5920ab4723c25c27b3a28d2addbb71090d1b4e38b3be7095b56d2e1f8",
+  "data/processed/pbp_features_discovery.parquet": "aa41de21b365f6e6a3a6d65bb31bf89b5a63420e504c9c6dc9790171cd8594f7",
+  "data/processed/team_map.csv": "6a3a1366b57e31eaaacea3a7bd365fa7a8eaf69bd50eb81a1ab8a6d67cbe0573",
+  "frozen/v1/MODEL_CARD.md": "31deef70b2c26b81e0ae3c7ea0aaed0add030ac70a44f070f0b24e03f2404015",
+  "frozen/v1/check.py": "60d4652554f306a912f3af07bc8a04549f6c6869ec096b47ec289a8e14ce41f9",
+  "frozen/v1/features.py": "e5da1fb7f55dd493d9a5b5642627ae0d6edf3a1d26c34c77535d6a4ca528fbc5",
+  "frozen/v1/model.json": "885ab639378fb3e7e2fe065ca2ef7aa967009b9d1df69823196939ac4271a120",
+  "frozen/v1/predict.py": "617aa04da8dbea125ffcfb4b362b5956391ee38b58646ad701fc4ad63eb372e5",
+  "frozen/v1/train_signals.parquet": "7fa8574741878d91d2295d81c70833bb5fca328ab2a597569a694f4f5547a89f"
+}
