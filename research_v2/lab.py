@@ -173,4 +173,3 @@ def run_lab(folder,root=ROOT):
 
 if __name__=="__main__":
     run_lab("work/lab")
-

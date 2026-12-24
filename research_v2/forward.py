@@ -81,7 +81,7 @@ def forward_frame(folder, p, cutoff=None):
     ratings["snapshot"] = pd.to_datetime(ratings.snapshot)
     unique(ratings,["snapshot","team"])
     for i in (1,2):
-        
+
         name = f"team{i}"
         asof = f"t{i}_tm_asof"
         games[asof] = games.date-pd.Timedelta(days=1)
@@ -119,4 +119,3 @@ def replay(folder, morning, p, model):
     pool["open_over"], pool["open_under"] = pool.seen_over, pool.seen_under
     return pd.concat([pool,pred],axis=1), dict(merged_boxes=len(games), invalid_box_updates=int((~valid).sum()),
                                               morning_quotes=int(morning.entry.notna().sum()), replay_rows=len(pool))
-

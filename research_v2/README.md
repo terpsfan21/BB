@@ -4,7 +4,7 @@
 
 ## Rebuild
 
-Use a checkout of the research branch based on BB commit `cfcd45b71e54f4f51807a8f05c77208ecd06a688`. Run from the repository root on Linux with Python 3.12. The supplied ZIP is an overlay, so its research_v2 directory also works beside the data and frozen directories of that commit. The core numerical libraries, tree models and city gazetteer are pinned. The xgboost-cpu wheel targets Linux x86-64. The existing BB suite has its own requirements.
+Use a checkout of the research branch based on BB commit `cfcd45b71e54f4f51807a8f05c77208ecd06a688`. Run from the repository root on Linux with Python 3.12. When using the results ZIP with a clean copy of the base commit, apply its research_v2.patch once from the BB root. Skip the patch on the research branch. The core numerical libraries, tree models and city gazetteer are pinned. The xgboost-cpu wheel targets Linux x86-64. The existing BB suite has its own requirements.
 
 ```bash
 python -m venv .venv

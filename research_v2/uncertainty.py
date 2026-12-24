@@ -27,4 +27,3 @@ def uncertainty(d,model):
         out[kind]=offsets(d,kind)
         out[kind]["calibration_cov"]=(inv@z.T@z@inv).tolist()
     return out
-

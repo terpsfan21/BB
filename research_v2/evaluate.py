@@ -189,4 +189,3 @@ def assess(ans,live,replay,folder,root=ROOT):
     for name,t in dict(forecasts=forecasts,returns=returns,paired=diffs,subgroups=groups,sensitivity=sensitivity,
                        reliability=rel,movement=moves,intervals=intervals,logged_v1=live_rows).items():
         pd.DataFrame(t).to_csv(folder/(name+".csv"),index=False)
-

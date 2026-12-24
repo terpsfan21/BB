@@ -89,4 +89,3 @@ def release(c, root):
         c.execute("INSERT INTO runs(stamp,audit,attempts) VALUES(?,?,?)",
                   (now.isoformat(),json.dumps({"release_results":result},allow_nan=False),"[]"))
     return result
-

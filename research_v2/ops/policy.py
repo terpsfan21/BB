@@ -109,4 +109,3 @@ def evaluate(p,x,model,now,received):
         rec.update(risk(model,pred,row))
         rows.append(rec)
     return rows
-

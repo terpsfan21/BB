@@ -156,7 +156,6 @@ def assemble(root, now):
     q = offers(read(folder/"lines.csv",hashes), now)
     p = p.merge(q,how="left",on="espn_id",validate="1:1")
     audit = dict(files=hashes, box_games=len(b), valid_boxes=len(valid_b),
-                 ratings_sha256=digest, request_minute=stamp.isoformat(), 
+                 ratings_sha256=digest, request_minute=stamp.isoformat(),
                  deadline_utc=deadline.isoformat(), source_date=str(day.date()))
     return p, x, audit
-

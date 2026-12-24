@@ -99,4 +99,3 @@ def extra(g):
     x["conf"]=g.game_type.eq("conf").astype(float)
     x["tourney"]=g.game_type.isin(["postseason","conf_tourney"]).astype(float)
     return pd.concat([x,elo(g),travel(g)],axis=1)
-

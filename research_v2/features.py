@@ -110,4 +110,3 @@ def movement_design(x, line):
     out["opener"] = line
     out["pace_adjusted_gap"] = line - x.league_total - 2.05*x.tempo - .69*x.efficiency
     return out
-

@@ -79,4 +79,3 @@ if __name__=="__main__":
     parser.add_argument("--core",action="store_true",help="Skip architecture and context sweep")
     args=parser.parse_args()
     run(args.out,not args.core)
-

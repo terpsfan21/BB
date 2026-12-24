@@ -13,7 +13,7 @@ python -m research_v2.ops replay --asof 2026-12-23T16:49:00Z
 
 The replay accepts only pre-holdout dates through December 23, 2026 ET. It cannot append to the journal. The original Torvik filename identifies a request minute, so replay **assumes** a five-minute delivery lag. Outcomes are never read by the scorer.
 
-At the pinned BB snapshot, this check yielded 9 pre-tip events and 6 current two-sided DraftKings observations. All six lines had moved from the advertised opener. Two observations were too old and one lacked a quote after the assumed receipt. All nine abstained. A separate clock-controlled integration test using 10:31 and 16:49 UTC as the replayed polling times locked 6 forecasts, then locked 0 on a repeat run. These are functional checks only. Prospective evidence begins after a real freeze.
+At the pinned BB snapshot, this check yielded 9 pre-tip events and 6 current two-sided DraftKings observations. All six lines had moved from the advertised opener. One observation was too old and two lacked a quote after the assumed receipt. All nine abstained. A separate clock-controlled integration test using 10:31 and 16:49 UTC as the replayed polling times locked 6 forecasts, then locked 0 on a repeat run. These are functional checks only. Prospective evidence begins after a real freeze.
 
 ## Optional forward run after review
 

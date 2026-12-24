@@ -60,4 +60,3 @@ def evaluate_timing(folder,out):
     t["bh_q"]=bh(t.p)
     t.to_csv(out/"timing.csv",index=False)
     return t
-

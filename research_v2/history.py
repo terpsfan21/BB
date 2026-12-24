@@ -76,4 +76,3 @@ def backtest(root=ROOT):
     audit.update(history=len(g), dropped_box_updates=int((~valid).sum()), sha256=digest,
                  target_mismatch=int(((g.total-g.close_total)!=g.err_close).where(g.close_total.notna(),False).sum()))
     return ans.merge(v1, on=KEY, how="left", validate="1:1"), model, choices, audit
-

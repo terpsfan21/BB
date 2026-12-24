@@ -98,4 +98,3 @@ class ResearchTests(unittest.TestCase):
     def test_resampling_keeps_week_together(self):
         z=boot([1.,-1.]*6,pd.to_datetime(["2026-01-01","2026-01-02"]*6),B=100)
         np.testing.assert_allclose(z,[0.,0.])
-

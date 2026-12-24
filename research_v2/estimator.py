@@ -111,4 +111,3 @@ def score(model, x, line=None):
         out["predicted_close"] = line+out.move
         out["predicted_total"] = line+out.open_mean
     return out
-

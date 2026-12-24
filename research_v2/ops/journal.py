@@ -131,4 +131,3 @@ def run(c, root, path):
             c.execute("INSERT INTO runs(stamp,audit,attempts) VALUES(?,?,?)",
                       (t0.isoformat(),canonical(dict(failure=str(exc))),"[]"))
         raise
-
