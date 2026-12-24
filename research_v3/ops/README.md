@@ -1,0 +1,25 @@
+# Private offline research desk
+
+From the repository root after building the historical panel and model outputs, run the following commands. These commands neither register a study nor start a service.
+
+```bash
+python -m research_v3.ops.desk
+python -m research_v3.ops.journal
+python -m pytest -q -p no:cacheprovider research_v3/ops
+```
+
+Open `work3/ops/CBB-V3-Desk.html` locally. This standalone HTML uses no external libraries, scripts or network calls. Keep the file private. It shows a capped chronological sample from the December 2026 development window plus aggregate coverage. Each lead time gets the latest eligible card. First and 60 minutes also get an early and middle example. When available, first cards prioritize coverage of the dedicated opening forecast. There is no outcome-based ranking. The table under the cards compares the secondary V3B fit to unchanged, on paired games. A blank estimate is unavailable.
+
+The desk requires `work3/scored.parquet`, `work3/health.json`, `work3/opportunities.csv` and `data/forward/lines.csv` from the pinned development snapshots. It displays an ESPN reported opening number only if already present on an earlier or simultaneous pre-tip receipt. Quote ages include time elapsed from receipt until decision. A same-poll consensus excludes the target book and requires two peers. Odds and total differences enter a no-vig rounded normal estimate with 17-point standard deviation. The “highest modeled return” uses that estimate on both sides across available books. It does not assert acceptance or recommend action.
+
+The optional `work3/speed/predictions.csv` uses one row per ESPN event. Columns are `espn_id,opening,expected_move,p_up,p_flat,p_down,p_60,pre_model,asof,observed`. The desk rejects duplicate IDs or out-of-window rows. It displays only forecasts with a first observation no later than the illustrated decision. The independent basketball input has a separate as-of time. The opening model uses the receipt itself. Neither timestamp establishes the sportsbook's release time. An expected change can disagree with the most likely direction since the size of upward and downward changes can differ. The fallback panel shows remaining movement, clearly labeled. The amended primary test is specified in [OPENING.md](../OPENING.md).
+
+## Journals and restrictions
+
+Only `v3` and `propline` are supported. They are separate from the V2 journal. No active study or signed manifest ships here. The health command is read-only. Its default output is unregistered with zero records when the private databases do not exist. It verifies the chain and exposes counts, receipt time and integrity identifiers. The dashboard renders only status, counts and receipt time for these cohorts. Neither tool exposes journal performance or includes an unblinding command.
+
+Registration and append are **inactive library interfaces** for future custodial integration. A custodian must independently verify the approved policy, event denominator, power and coverage plan, pinned inputs and code, artifact hashes, evaluation gate, receipt timestamps and immutable storage. A digest field alone cannot authenticate approvals. Local database administrators can bypass triggers or rewrite a chain, so archive digest checkpoints independently. The system has no scheduling, collector or grading client. Do not treat these templates as a complete live recording system.
+
+- `register(cohort, manifest)` permits one exclusive file creation before the reserved November 1, 2027 05:00 UTC start. The required fields are cohort, policy and model SHA-256 hashes, a custodian receipt digest, minimum event count, minimum coverage and primary endpoint. Preserve the returned manifest digest separately. Registration was exercised only with temporary synthetic tests.
+- `append(cohort, row, approved_manifest)` locks one event per cohort with a zero stake and PASS status. Enforce externally that this is the earliest observation, the IDs and market are correct, the actual artifact bytes match the manifest and the denominator includes omissions. The paired PropLine comparator is restricted to DraftKings. The journal retains reasons for missed events without treating them as offers. Submissions must be strictly pre-tip, within 30 seconds of the decision and at most 180 seconds from provider delivery on an open quote. An independent model projection `mu` and predictive `sd` must have an as-of time earlier than the observation when both are present. Opening move, direction and speed probabilities are recorded separately for an open matched quote with a model. Consult `journal.KEYS`, `journal.OPENING` and the synthetic fixtures in `test_ops.py` for exact fields.
+- The V3 comparison reserve ends after April 14, 2028 Eastern. No review before April 15, 2028 05:00 UTC. These dates do not change the 2027 V2 protocol. No outcomes are supplied to either journal. Approval, an external immutable archive and an independently controlled evaluator remain outstanding.

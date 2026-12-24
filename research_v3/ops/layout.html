@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src 'none';form-action 'none';base-uri 'none'">
+<title>CBB totals | Opening market research</title>
+<style>
+:root{--navy:#102b3b;--teal:#006858;--line:#d1dfe1;--muted:#476374;--paper:#eff4f4}
+*{box-sizing:border-box}
+body{margin:0;color:var(--navy);background:var(--paper);font:15px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:24px 18px}
+.mast{background:var(--navy);color:white;border-bottom:4px solid #149b86}
+.mast div{max-width:1120px;margin:auto;padding:28px 18px}
+.mast small{color:#9ee6d9}.mast p{color:#c1d9df}
+h1,h2,h3,p{margin:.3em 0 .5em}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}
+h2{font-size:22px;letter-spacing:-.02em}h3{font-size:17px}
+small{font-size:12px;font-weight:640;letter-spacing:.025em}
+p,span,small{color:var(--muted)}
+span{font-weight:400;font-size:85%}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+section,article{background:white;border:1px solid var(--line);border-radius:10px;margin:12px 0 22px;padding:20px}
+section{display:none}
+label{display:inline-block;background:white;border:1px solid var(--line);border-radius:16px;font-size:12px;font-weight:620;padding:6px 11px;margin:3px;cursor:pointer}
+input{width:1px;height:1px;position:absolute;opacity:0}
+input:focus-visible+label{outline:3px solid #b16800}
+label:hover{border-color:var(--teal)}
+input:checked+label{background:var(--navy);color:white;border-color:var(--navy)}
+.pass{font-weight:750;text-align:right;color:#853c18;font-size:17px}
+.pass small{color:#853c18;letter-spacing:0}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;padding:8px 0 12px}
+.models div,.forecast{border-radius:7px;padding:10px;background:var(--paper)}
+.models b{display:block;font-size:20px;font-weight:660}
+.forecast{background:#e0f5ef;padding:13px 15px;margin:12px 0}
+.forecast strong{color:var(--teal);font-size:17px}
+.forecast p{color:#235d57;margin:4px 0}
+.band{border-left:3px solid var(--teal);background:var(--paper);padding:10px 12px;margin:12px 0}
+.band strong{color:var(--teal)}
+.scroll{overflow:auto;margin:7px 0 14px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+thead{background:var(--navy);color:white}
+th{text-align:left}
+th,td{padding:9px 11px}
+td,thead th:not(:first-child){text-align:right}
+tbody tr:nth-child(even){background:#f3f7f7}
+meter{accent-color:var(--teal);margin-right:8px}
+footer{font-size:13px;line-height:1.6}
+@media(max-width:620px){main{padding:13px 8px}section,article{padding:14px}.pass{text-align:left}label{font-size:11px}th,td{font-size:13px}}
+@@rules@@
+</style></head>
+<body>
+<div class="mast"><div>
+<small>COLLEGE BASKETBALL &nbsp; / &nbsp; V3 RESEARCH &nbsp; / &nbsp; PRIVATE &nbsp; / &nbsp; 09–21 DEC 2026</small>
+<h1>Will the opening total move?</h1>
+<p>@@panel@@</p>
+</div></div>
+<main>
+<h2>Archived decisions</h2>
+<p>Choose a matchup and lead time. Each card shows what a researcher could reconstruct at the displayed decision time. Times are Eastern. All decisions are paper passes with zero stake.</p>
+@@controls@@
+@@cards@@
+<article><h2>Remaining movement at DraftKings</h2>
+<p>Each row compares V3B against carrying the same total forward on identical eligible games. Smaller errors are better. The close proxy is the last fresh same-book observation in the final five minutes before scheduled tip.</p>
+<div class="scroll"><table><thead><tr><th>Lead</th><th>DK / scheduled</th><th>Coverage</th><th>Four fresh</th><th>Paired</th><th>Carry MAE</th><th>V3B MAE</th></tr></thead><tbody>@@coverage@@</tbody></table></div>
+<p>First means the earliest eligible archive observation. A forecast earlier than the observation can still be later than the actual release. Horizon rows overlap and each has its own availability filter. Gaps and rejected observations remain in the audit.</p></article>
+<article><h2>Blinded journals</h2>
+<p>Operational counts only for the separate 2027–28 reserve. This view reads no V2 journal.</p>
+@@journals@@
+</article>
+<footer><h3>Reading the estimates</h3>
+<p>V1 adds its recorded signal to this DraftKings line. V2 is a retrospective forecast with revised boxes. V3A uses the most recent reconstructed rating vintage at the decision. The opening forecast keeps the earliest available independent estimate fixed. V3B predicts a near-tip total. V3C and V3E (*) assume scores reached training 48 hours after tip. The available receipt log cannot confirm that assumption. Unavailable model runs are marked with a dash.</p>
+<p>Peer fair totals convert two-sided prices to no-vig probabilities under a rounded normal model with 17-point spread. Each row averages at least two other fresh books and excludes the target. Pushes refund the stake. EV uses the displayed side’s quoted payout. The highest estimate can reflect data errors or vanish before a second observation. The four-book +2% screen only explains passes and differs from the exploratory positive-EV test.</p>
+<p>Private historical sample. No live prices, orders, notifications or network access. The cards are selected by time and input coverage without filtering on outcomes.</p></footer>
+</main></body></html>
