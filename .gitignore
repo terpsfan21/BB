@@ -5,3 +5,7 @@ __pycache__/
 # play-by-play possession tables from the CollegeBasketballData API: kept out of this public repo
 data/processed/pbp_poss_*.parquet
 data/processed/pbp_games_*.parquet
+
+# Private opening-total experiments and local evidence stores
+/work5/
+**/pregame_receipts_v5.sqlite3*

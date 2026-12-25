@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>CBB | Opening totals • V5</title>
+<style>
+:root{--ink:#132f39;--teal:#076e65;--line:#d7e1df;--gray:#49636a;--paper:#f3f6f5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#10353c;color:white;border-top:5px solid #42c7a4;padding:22px 0 0}
+main,.wrap{width:min(1140px,94%);margin:auto}
+main{padding:22px 0 30px}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;line-height:1.25;margin:7px 0}
+h2{font-size:21px;letter-spacing:-.03em;margin-bottom:6px}p{max-width:84ch;color:var(--gray);margin:6px 0 15px}
+.top,.row,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.top{justify-content:space-between;color:#a1e4d4;letter-spacing:.09em;font-size:12px;font-weight:700}.tag{border-radius:6px;color:#ffe0a7;background:#554735;padding:5px 10px;letter-spacing:0}
+nav{gap:0;margin-top:17px}button,select{font:inherit;cursor:pointer;font-weight:600}button{font-size:14px;border:none;background:none;color:#c9dedd;padding:12px 16px;border-bottom:4px solid transparent}
+button[aria-pressed=true]{color:white;border-bottom-color:#6cdbb9}button:hover{background:#214950}
+label{font-weight:600;color:var(--gray);font-size:13px;display:flex;flex-direction:column;gap:4px}
+select{min-height:38px;background:white;border:1px solid #b3c5c3;border-radius:6px;padding:6px 10px;color:var(--ink)}
+.panel,.tile{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tile{padding:15px}
+.tile b{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;display:block;color:var(--teal)}small{font-size:13px;color:var(--gray)}
+.scroll{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}
+td,th{padding:10px 11px;border-bottom:1px solid var(--line)}th{font-size:12px;text-transform:uppercase;color:var(--gray);letter-spacing:.045em;background:#f3f7f6}
+td:first-child,th:first-child{font-weight:650;text-align:left;position:sticky;left:0;background:white}
+tr.selected td{background:#def4ea;color:#105548;font-weight:700}
+.track{width:100%;background:#e1ebe9;height:8px;border-radius:6px;overflow:hidden}.fill{height:100%;background:#0d8a78}
+.note{padding:13px 17px;border-left:4px solid #168470;background:#e6f4ee;margin-top:18px;font-size:14px}.note.caution{background:#fff5dc;border-color:#d18d1d}
+footer{margin:20px 0;color:var(--gray);font-size:13px}li{padding:4px 0}code{overflow-wrap:anywhere}
+@media(max-width:680px){.tiles{grid-template-columns:1fr 1fr;gap:7px}.tile{padding:11px;margin-top:7px}main{padding-top:13px}.panel{padding:14px}nav{display:grid;grid-template-columns:1fr 1fr}button{padding:10px 4px}.top{font-size:11px}select{font-size:14px;max-width:100%}.row{gap:8px}label{max-width:100%}td,th{padding:9px}body{font-size:14px}.wrap,main{width:94%}}
+</style></head>
+<body><header><div class="wrap"><div class="top"><span>CBB RESEARCH &nbsp; / &nbsp; PHASE 5 &nbsp; · &nbsp; DEC 25, 2026</span><span class="tag">Pilot inactive · $0 stake</span></div>
+<h1>Opening totals</h1><div>Historical study &nbsp; / &nbsp; Where will the line close?</div>
+<nav aria-label="Research views"><button data-view="compare">Model comparison</button><button data-view="tier">Confidence tiers</button><button data-view="time">Quote timing</button><button data-view="ops">Pilot status</button></nav></div></header>
+<main><div id="controls" class="row"></div><div id="results" aria-live="polite"></div>
+<footer>Private offline snapshot &nbsp; · &nbsp; The research tables contain historical simulations. This file has no live connection, account access or order functionality.</footer></main>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id),fmt=(x,n=2)=>x==null?'—':x.toFixed(n),pct=x=>x==null?'—':fmt(x*100,1)+'%',num=x=>x.toLocaleString('en-US');
+const state={view:'compare',panel:'DraftKings / 2026',model:'V5C',price:'listed',drift:0,method:'previous'};
+function dropdown(label,key,opts){
+return '<label>'+label+'<select aria-label="'+label+'" data-key="'+key+'">'+opts.map(([v,t])=>'<option value="'+v+'" '+(v==state[key]?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'}
+function tile(a,b,c){return '<div class="tile">'+a+'<b>'+b+'</b><small>'+c+'</small></div>'}
+function table(head,rows){return '<div class="scroll"><table><thead><tr>'+head.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row[0]===state.model?'selected':'')+'">'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function bar(x){return '<div class="track"><div class="fill" style="width:'+100*x+'%"></div></div>'}
+function render(){
+const view=state.view,panel=x=>x.book+' / '+x.season, ok=x=>panel(x)===state.panel;
+document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(view===b.dataset.view)));
+const opts=[...new Set((view==='tier'?D.tiers:D.estimates).map(panel))];
+if(!opts.includes(state.panel))state.panel=opts[0];
+let c='',h='';
+if(view==='compare'||view==='tier')c=dropdown('Book / season ending','panel',opts.map(t=>[t,t]));
+if(view==='compare'){
+c+=dropdown('Model','model',Object.entries(D.models).map(([k,v])=>[k,k+' · '+v]))+dropdown('Points lost at entry','drift',[0,.5,1,1.5,2].map(v=>[v,v.toFixed(1)]))+dropdown('Price','price',['listed','-110','-115','-120'].map(v=>[v,v==='listed'?'Listed odds':v]));
+const rows=D.estimates.filter(ok),r=rows.find(x=>x.model===state.model);
+const s=D.stress.filter(x=>ok(x)&&x.drift==state.drift&&x.price==state.price),stress=k=>s.find(x=>x.model===k);
+const a=stress(state.model);
+h='<div class="tiles">'+tile('All-game error',fmt(r.mae,3),'Mean absolute points')+tile('Signals',num(r.n),pct(r.share)+' of '+num(r.games)+' openings')+tile('Closing advantage',fmt(a.clv)+' pts','Per signal at this entry')+tile('Simulated ROI',pct(a.roi),fmt(a.net,1)+' hypothetical units')+'</div>';
+h+='<section class="panel"><h2>'+r.model+' · '+D.models[r.model]+'</h2><p>Direction counts only lines that moved. The last three columns describe selected games. Changing the entry or price leaves the original selections fixed.</p>';
+h+=table(['Model','All MAE','All direction','Signals','Per week','Signal direction','Edge (pt)','ROI'],rows.map(x=>[x.model,fmt(x.mae,3),pct(x.sign),num(x.n),fmt(x.per_week,1),pct(x.accuracy),fmt(stress(x.model).clv),pct(stress(x.model).roi)]));
+h+='<div class="note">At the recorded opener, '+r.model+' had a 95% weekly bootstrap interval of '+fmt(r.clv_lo)+' to '+fmt(r.clv_hi)+' points for its closing advantage and '+pct(r.roi_lo)+' to '+pct(r.roi_hi)+' for its simulated return. These intervals apply only to the original line and listed price.</div></section>';
+h+='<section class="panel"><h2>How to read the comparison</h2><p>V3 is the benchmark for a future paper test. V4 corrects recent team errors. V5C requires both forecasts to agree and each to reach one point. V5D and V5E require only the named model to reach one point. V5I filters the average by disagreement.</p><small>V5A, V5C and V5I use the same point forecast. V5D inherits V3 and V5E inherits V4. The selection rules differ. A lower mean absolute error (MAE) is better. One hypothetical unit is risked per signal and pushes are refunded.</small></section>';
+}else if(view==='tier'){
+const a=D.tiers.filter(ok);
+h='<section class="panel"><h2>Does stronger confidence travel?</h2><p>The V5J score estimates the chance the total moves in the called direction, including unchanged games in the denominator. Earlier seasons set each book’s cutoffs. The pass row is graded for comparison only.</p>';
+h+=table(['Tier','Games','Forecast','Favorable / all','Right / moved','Avg. edge','ROI'],a.map(x=>[x.tier,num(x.n),pct(x.predicted),pct(x.ahead)+bar(x.ahead),num(x.correct)+' / '+num(x.moved),fmt(x.clv)+' pts',pct(x.roi)]));
+h+='<div class="note caution">Research only. A simple V4 cutoff picked '+D.tail.find(ok).n+' games in this sample, including '+D.tail.find(ok).overlap_j+' of V5J’s highest tier. Tier rankings can change by season and book. There is no independent prospective confirmation.</div></section>';
+}else if(view==='time'){
+c=dropdown('Other books observed','method',[['previous','In the previous poll'],['concurrent','In the same poll']]);
+const a=D.timing.filter(x=>x.method===state.method),f=a[0];
+h='<section class="panel"><h2>How long did the quote hold?</h2><p>December 9–21, 2026. Of '+f.universe+' eligible first DraftKings listings, '+f.calls+' were at least a point away from the median of available competitors. This separate timing test uses no basketball model.</p>';
+h+=table(['Delay','Same line & price','Changed','Unknown','Held + close','First move right','First move wrong'],a.map(x=>[x.minutes+' min',x.held+' / '+x.calls+bar(x.held/x.calls),x.lost,x.unknown,x.held_paired,x.first_right,x.first_wrong]));
+h+='<div class="note">Of '+f.paired+' with a close, '+f.ahead+' moved toward the competing quotes, '+f.behind+' went against them and '+f.flat+' stayed flat. A gap or invalid quote breaks tracking. First move counts run through the first poll at or after each horizon.</div></section>';
+h+='<section class="panel"><h2>Coverage by book</h2>'+table(['Book','First sightings','Valid & linked','Recent, bracketed','With close'],D.coverage.map(x=>[x.book,x.first,x.eligible,x.bracketed,x.paired]))+'<p>A qualifying previous poll was 105–135 seconds earlier. The first provider update must be newer than that poll. A close is a later valid observation within five minutes of scheduled tip. The archive cannot establish actual availability or acceptance.</p></section>';
+}else{
+h='<section class="panel"><h2>Collector status is unverified</h2><p>As of December 25, the latest verified private heartbeat is '+D.end+' UTC. Recent GitHub odds snapshots came from another service.</p>';
+h+=table(['Check','Last verified state'],[['Archive coverage',D.coverageText],['Longest gap',D.hours],['Original host and billing cap','Unverified'],['Pre-opening basketball states',D.availability],['V3 paper and V4 shadow','No verified activation'],['Pilot close','April 14, 2027 · end of day ET']]);
+h+='<div class="note caution">Prospective outcomes stay sealed until at least April 15, 2027 and a reconciled data lock. This view only reports operational evidence.</div><h2 style="margin-top:20px">First host check</h2><p>Run from the V5 research checkout inside the existing service environment. Share only the sanitized result.</p><code>python3 -B -m research_v5.ops host /home/user/BB/data/raw/propline</code><ol><li>Verify one writer, an included quota with a hard $0 overage limit, durable storage, clock and restart recovery.</li><li>Reconcile an independent restore. Confirm 99% two-minute coverage and usable quotes.</li><li>Seal the pre-opening inputs, approve the trailing history for V4 and register a separate blind pilot before enrolling any new listings.</li></ol></section>';
+}
+$('controls').innerHTML=c;$('results').innerHTML=h;
+}
+$('controls').addEventListener('change',e=>{const key=e.target.dataset.key;state[key]=e.target.value;render();document.querySelector('[data-key="'+key+'"]').focus()});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;render()}));render()
+</script></body></html>
