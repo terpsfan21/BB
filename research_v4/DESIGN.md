@@ -1,0 +1,11 @@
+# Opening totals • V4 research charter • December 24, 2026
+
+Development extends the verified V3 branch at 666183cc. V1, V2 and V3 remain fixed. No prospective data enter development. Every action is offline with zero capital. All tests of archive methodology are exploratory because these years were inspected previously.
+
+## Endpoints and negative controls
+
+- Primary target is same-book later total less opening total. Require explicit close fields on the inherited archive. CBBD schedule-based later totals are separate proxy tests. A true publication time requires provider evidence. A previous heartbeat bounds our first observation only.
+- Primary contrast for eventual validation is MAE versus the unchanged quote. Report direction conditional on nonflat movement and use all pairs for error. Test unconditioned occurrence, both signs, calibrated tails and a one-point decision rule. A sign winner is not a price winner. Separate pushes and missing offers from losses. The economic rule is one hypothetical unit at listed odds and >=1.0 forecast magnitude, with original terms still visible at or after two minutes. Other limits are development sensitivities.
+- Compare the same games within a source, book and season. Season folds exclude all quotes from all games of the evaluation season. Cutoff comparisons use fixed V3 prior-fold penalties to isolate the information window. No historical calendar embargo proves receipt. G remains the benchmark. K uses ten steps of Huber-weighted ridge with a 2.5-point residual cap in the weight function. It tests sensitivity to contaminated or extreme opening records. Compare two-part, ordinal, signed components and time weighting. No claim of superiority without independent repeated evidence.
+- For probability calibration use only out-of-fold movement scores and earlier years or completed date blocks remitted with an explicit seven-day embargo. Quantile and volatility checks are secondary. Repeated signals are dependent. Date and week intervals and Holm corrections are diagnostic. Production readiness depends on separately locked prospective testing.
+- No V2 changes, no paid data calls, no collector startup, no production update, no registration. The manifests in this branch are drafts only.
