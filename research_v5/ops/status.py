@@ -1,4 +1,7 @@
-"""One private status file: clocks, counts and failures. It never reads forecasts, closes or results."""
+"""Two private files for the dashboard: status.json (clocks, counts, failures) and monitor.json (first quotes of coming games).
+
+Blinded on purpose: neither holds a forecast, a later line, a close or a result. For V3, V4 and V5 the monitor says only
+whether a forecast was recorded."""
 import datetime as dt
 import json
 from pathlib import Path
@@ -69,8 +72,54 @@ def build(started=None):
     return out
 
 
+def monitor(ahead=3):
+    """First observed line of each coming game, next to the basketball projection that was sealed before it."""
+    from .ingest import schedule
+    t = now()
+    firsts, kinds, active = {}, {}, {}
+    for stream in ("opportunities", "v3", "v4", "v5"):
+        folder = OPS / "journal" / stream
+        for path in sorted(folder.glob("*.jsonl")) if folder.exists() else []:
+            for line in path.read_text().splitlines():
+                e = json.loads(line)
+                b = e["body"]
+                if e["kind"] == "first" and b["quote"]:
+                    firsts.setdefault(b["game_id"], []).append(b)
+                elif e["kind"] in ("forecast", "abstain"):
+                    kinds[stream, b["game_id"], b["book"]] = "recorded" if e["kind"] == "forecast" else "abstained: " + str(b["reason"])
+                elif e["kind"] == "registration":
+                    active[stream] = b["activated_utc"]
+    sealed = {}
+    for path in sorted((OPS / "states").glob("*/*.jsonl")):
+        if path.parent.name >= (t - dt.timedelta(days=1)).date().isoformat():
+            for line in path.read_text().splitlines():
+                x = json.loads(line)
+                sealed[str(x["game_id"])] = x
+    rows = []
+    for g in schedule():
+        tip = g.get("tip_utc")
+        if tip and not iso(t) < iso(dt.datetime.fromisoformat(tip.replace("Z", "+00:00"))) < iso(t + dt.timedelta(days=ahead)):
+            continue
+        x = sealed.get(g["game_id"])
+        quotes = [dict(book=b["book"], line=b["quote"]["point"], over=b["quote"]["price1"], under=b["quote"]["price2"], first_seen_utc=b["quote_receipt_utc"],
+                       book_time_utc=b["quote"]["book_ts_utc"], decision_seconds=round((dt.datetime.fromisoformat(b["decided_utc"].replace("Z", "+00:00")) - dt.datetime.fromisoformat(b["quote_receipt_utc"].replace("Z", "+00:00"))).total_seconds(), 1),
+                       eligible=b["eligible"], reason=b["reason"], **{m: kinds.get((m, g["game_id"], b["book"]), "not registered" if m not in active else "none") for m in ("v3", "v4", "v5")})
+                  for b in firsts.get(g["game_id"], [])]
+        rows.append(dict(game_id=g["game_id"], away=g["team1"], home=g["team2"], tip_utc=tip, quotes=quotes, state=x["status"] if x else "not built yet", state_reason=x["reason"] if x else None,
+                         state_sealed_utc=x["asof"] if x else None, projection=round(x["pre_model"], 1) if x and x["status"] == "ready" else None,
+                         ratings_dated=min(r["rated"] for r in x["ratings"]) if x and x["status"] == "ready" else None))
+    return dict(updated_utc=iso(t), models=active, games=sorted(rows, key=lambda r: (r["tip_utc"] or "9", r["game_id"])))
+
+
 def write():
     data = build()
+    try:
+        m = monitor()
+        tmp = OPS / "monitor.json.part"
+        tmp.write_text(json.dumps(m))
+        tmp.replace(OPS / "monitor.json")
+    except ImportError as e:
+        data["monitor_error"] = str(e)[:200]
     tmp = OPS / "status.json.part"
     tmp.write_text(json.dumps(data, indent=1))
     tmp.replace(OPS / "status.json")

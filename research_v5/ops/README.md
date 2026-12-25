@@ -1,0 +1,63 @@
+# Paper-trading host
+
+Zero stake. It watches DraftKings opening totals for college basketball, records what V3, V4 and V5 forecast at the first
+quote, and saves the closing quote. It has no betting account, order code or paid service. Until April 15, 2027 05:00 UTC
+only counts, clocks and failures may be looked at.
+
+## Start, stop, restart
+
+Run from the repository root. Both repositories must be cloned side by side: `BB-v5` (or `BB`) and `bb-private-data`,
+each on branch `claude/blissful-albattani-l3tll5`.
+
+```bash
+python3 scripts/backup_private.py --restore                         # a new machine only: bring the private files back
+uv venv -q --python 3.12 .venv && uv pip install -q --python .venv/bin/python -r research_v3/requirements.txt
+.venv/bin/python -m research_v5.ops.supervise --max-seconds 3300                 # the working shift
+.venv/bin/python -m research_v5.ops.supervise --max-seconds 3300 --wait 3600     # the standby, takes over by itself
+```
+
+* **Stop:** send SIGTERM to `research_v5.ops.supervise` (or stop its background task). The collector and engine stop with
+  it. To stop for good, also switch off the scheduled task and end the standby first.
+* **Restart:** start the two commands again. A second supervisor on one machine waits or exits. A supervisor on another
+  machine refuses while the first machine's lease (in the private repository) is under 100 minutes old. Use
+  `--take-over` only when the old machine is known to be stopped.
+* **Look:** `.venv/bin/python -m research_v5.ops.status`. Logs are in `data/raw/v5_ops/*.log`.
+
+A gap in polling is recorded and never filled in. A first quote after a gap is marked and is not a signal.
+
+## What runs
+
+| Part | When | What it does |
+|---|---|---|
+| Collector (`src/poll_propline.py`) | every 2 minutes, availability every 15 | The only program that calls PropLine. About 816 of 1,000 daily requests; it stops at 40 left |
+| Engine (`engine.py`) | within a second or two of each poll | First quotes, forecasts, two-minute price check, closing quote |
+| Ingestion (`ingest/`) | hourly | Scores, box scores, ratings, schedule; sealed inputs and V3 states for the next days |
+| V4 update (`v4_weekly.py`) | checked every 6 hours | Seals the coefficients of each game week once. Blind: prints dates and counts |
+| Backup (`scripts/backup_private.py`) | every 25 minutes | Pushes private files and compares the remote commit. Any failure is a nonzero exit |
+| Restore check (`restore_check.py`) | every 12 hours | Clones the backup afresh, compares every file, checks the journal chains |
+| V1 forward test | 10:23 and 21:23 UTC | The unchanged production model; its logs are pushed to the working branch |
+
+Only the first two need to be alive all the time. Everything is a child of the supervisor.
+
+## Records
+
+`data/raw/v5_ops/journal/<stream>/<month>.jsonl`, private. Every line carries the hash of the line before it, so an edit,
+a removal or a reordering breaks the chain. `opportunities` has the first listing of every game and book, with the rule it
+broke if any; games that never got a DraftKings total are entered at tip. `v3`, `v4` and `v5` start with a registration
+(time, rules, code and model hashes) and hold only their own forecasts. `closes` is separate and is not joined to
+forecasts by anything except `evaluate.py`. The rules are in `policy.json` and are copied into each registration.
+
+`activate.py` registers a model. It runs the tests and live checks first and refuses if one fails. The time it writes is
+the time it ran.
+
+## April 2027
+
+1. The window closes at the end of April 14, Eastern. Leave the host running until the last game's close is saved.
+2. On or after April 15, 05:00 UTC, run `.venv/bin/python -m research_v5.ops.evaluate`. It refuses earlier.
+3. Read coverage and missing closes first, then the primary measure: how much smaller the error of the predicted close is
+   than that of an unchanged opener, on every eligible game with a close, with an interval that resamples whole weeks.
+4. Then direction, closing value, the V5 agreement tests and the paper return of prices that lasted two minutes.
+5. About 4,500 graded games are needed to detect a 0.10-point gain with 80% power. Fewer than that is a pilot.
+6. Keep the first output file. Any other cut of the data is exploratory and should say so.
+
+The V2 holdout and the 2027-28 V3 registration are separate. Nothing here reads or changes them.
