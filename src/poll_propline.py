@@ -48,7 +48,7 @@ def save_state(path, state):
     tmp.replace(path)
 
 
-def run_due_jobs(directory, state_file, state, jobs):
+def run_due_jobs(directory, state_file, state, jobs, audit=None):
     for name, interval, fetch, destination in jobs:
         now = time.time()
         if now < state.get("pause_until", 0):
@@ -60,7 +60,10 @@ def run_due_jobs(directory, state_file, state, jobs):
         state[key] = slot
         save_state(state_file, state)
         try:
-            count, headers = fetch(directory / destination)
+            if audit is None:
+                count, headers = fetch(directory / destination)
+            else:
+                count, headers = audit.fetch(name, slot, interval, fetch, directory / destination)
             state["pause_until"] = pause_until(headers, time.time())
             print(f"PropLine {name}: {count} rows, {headers.get('X-Daily-Remaining', '?')} requests left", flush=True)
         except HTTPError as error:
@@ -70,10 +73,14 @@ def run_due_jobs(directory, state_file, state, jobs):
             print(f"PropLine {name} HTTP {error.code}; preserving the last snapshot", flush=True)
         except (URLError, TimeoutError, ValueError) as error:
             print(f"PropLine {name} poll failed ({type(error).__name__}); preserving the last snapshot", flush=True)
+        if audit is not None:
+            state["pause_until"] = max(state.get("pause_until", 0), audit.hold)
         save_state(state_file, state)
 
 
-def run(directory, once):
+def run(directory, once, max_seconds=None):
+    """max_seconds ends a shift between polls, so a successor can take the lock without losing a slot."""
+    began = time.monotonic()
     directory.mkdir(parents=True, exist_ok=True)
     state_file = directory / "collector_state.json"
     jobs = (("odds", INTERVAL, fetch_propline, "daily"),
@@ -84,20 +91,35 @@ def run(directory, once):
         except BlockingIOError:
             raise SystemExit("A PropLine collector is already running")
         state = json.loads(state_file.read_text()) if state_file.exists() else {}
-        while True:
-            run_due_jobs(directory, state_file, state, jobs)
-            if once:
-                return
-            now = time.time()
-            next_job = min((int(now) // interval + 1) * interval for _, interval, _, _ in jobs)
-            wake = max(next_job, state.get("pause_until", 0))
-            time.sleep(max(0.1, wake - now))
+        audit = None
+        if os.environ.get("CBB_AUDIT_V4") == "1":
+            import sys
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            from research_v4.collector.telemetry import Audit
+            audit = Audit(directory.parent / "private_collector_v4", pause_until)
+            state["pause_until"] = max(state.get("pause_until", 0), audit.hold)
+        try:
+            while True:
+                run_due_jobs(directory, state_file, state, jobs, audit)
+                if once:
+                    return
+                now = time.time()
+                next_job = min((int(now) // interval + 1) * interval for _, interval, _, _ in jobs)
+                wake = max(next_job, state.get("pause_until", 0))
+                if max_seconds and time.monotonic() - began >= max_seconds:
+                    print("PropLine shift complete", flush=True)
+                    return
+                time.sleep(max(0.1, wake - now))
+        finally:
+            if audit is not None:
+                audit.close()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Attempt each job that is due, then exit")
+    parser.add_argument("--max-seconds", type=int, help="End the shift cleanly after this many seconds")
     args = parser.parse_args()
     if not os.environ.get("PROPLINE_API_KEY"):
         raise SystemExit("Set PROPLINE_API_KEY in this host's environment before starting the collector")
-    run(Path(PL_DIR), args.once)
+    run(Path(PL_DIR), args.once, args.max_seconds)

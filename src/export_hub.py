@@ -76,12 +76,14 @@ def http(url, headers=None, timeout=120):
 
 
 # ----------------------------------------------------------------------------- PropLine snapshot
-def fetch_propline(quote_directory=None):
+def fetch_propline(quote_directory=None, *, audit=None):
     """Append one pregame quote snapshot and return the row count and quota headers."""
     h = {"User-Agent": "cbb-hub-export", "Accept": "application/json", "X-API-Key": os.environ.get("PROPLINE_API_KEY", "proxy-injected")}
+    if audit is not None:
+        audit.requesting(45)
     with urllib.request.urlopen(urllib.request.Request(PL_URL, headers=h), timeout=45) as r:
         quota = r.headers
-        events = json.load(r)
+        events = json.load(r) if audit is None else audit.decode(r)
     now = utc_now()
     rows, odd = [], []                     # odd: quotes that never reach the archive, kept so they can be audited
     for e in events:

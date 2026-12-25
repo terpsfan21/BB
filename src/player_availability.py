@@ -53,13 +53,15 @@ def normalize_snapshot(report, previous, captured):
     return {"captured_utc": captured, "players": list(players.values())}
 
 
-def fetch_availability(directory):
+def fetch_availability(directory, *, audit=None):
     request = urllib.request.Request(URL, headers={
         "User-Agent": "cbb-hub-collector", "Accept": "application/json",
         "X-API-Key": os.environ["PROPLINE_API_KEY"],
     })
+    if audit is not None:
+        audit.requesting(45)
     with urllib.request.urlopen(request, timeout=45) as response:
-        data = json.load(response)
+        data = json.load(response) if audit is None else audit.decode(response)
         quota = response.headers
     captured = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     snapshot = normalize_snapshot(data, read_snapshot(directory), captured)

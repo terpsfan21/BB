@@ -154,7 +154,8 @@ class Collector(unittest.TestCase):
         src.mkdir()
         for module in files:
             shutil.copyfile(Path('src')/(module+'.py'),src/(module+'.py'))
-        subprocess.run(['git','apply',str(Path(__file__).resolve().with_name('integration.patch'))],cwd=self.base,check=True)
+        if 'CBB_AUDIT_V4' not in (src/'poll_propline.py').read_text():  # src has carried the patch since 2026-12-25
+            subprocess.run(['git','apply',str(Path(__file__).resolve().with_name('integration.patch'))],cwd=self.base,check=True)
         for path in src.glob('*.py'):
             compile(path.read_text(),path.name,'exec')
         def imported(name):
