@@ -90,7 +90,8 @@ def recent_hour():
 def tests():
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "research_v5/ops", "research_v4/collector", "research_v4/pregame", "research_v4/test_shadow.py"],
                        cwd=ROOT, capture_output=True, text=True)
-    return r.returncode == 0, (r.stdout.strip().splitlines() or ["no output"])[-1]
+    last = (r.stdout.strip().splitlines() or ["no output"])[-1]
+    return r.returncode == 0 and "skipped" not in last, last       # a skipped test has not passed
 
 
 def main():
@@ -100,7 +101,7 @@ def main():
     a = parser.parse_args()
     result = checks(a.models)
     passed, line = tests()
-    result[f"tests pass ({line})"] = passed
+    result[f"tests pass, none skipped ({line})"] = passed
     for k, v in result.items():
         print("PASS" if v else "FAIL", k)
     if not all(result.values()):
