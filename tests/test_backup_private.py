@@ -126,6 +126,11 @@ def test_restore_keeps_newer_local_rows_and_verify_checks_a_fresh_clone(world):
     sh("git", "pull", "-q", cwd=b.repo)
     assert b.run("--restore").returncode == 0
     assert (b.root / DAY).read_bytes() == member("one\n")
+    import os
+    a.write("data/raw/v5_ops/status.json", b"later")
+    assert a.run("--verify").returncode == 0                    # written after the backup
+    os.utime(a.root / "data/raw/v5_ops/status.json", (1, 1))
+    assert a.run("--verify").returncode == 4                    # older than the backup, and not in it
     # A rewritten table: an old version is replaced on restore, one that was never backed up is not.
     table = "data/raw/leans/table.csv"
     for text in (b"old\n", b"new\n"):
@@ -146,9 +151,9 @@ def test_collector_database_is_exported_once_as_added_rows(world):
     folder.mkdir(parents=True)
     db = sqlite3.connect(folder / "collector_v4.sqlite3")
     db.executescript("CREATE TABLE polls(poll_id TEXT PRIMARY KEY, started_utc TEXT, completed_utc TEXT);"
-                     "CREATE TABLE quotes(poll_id TEXT, point REAL); CREATE TABLE rejects(poll_id TEXT, reason TEXT);")
+                     "CREATE TABLE quotes(poll_id TEXT, point REAL, market TEXT, valid INT); CREATE TABLE rejects(poll_id TEXT, book TEXT, market TEXT, reason TEXT);")
     db.execute("INSERT INTO polls VALUES('p1','2027-01-01T00:00:00Z','2027-01-01T00:00:01Z')")
-    db.execute("INSERT INTO quotes VALUES('p1',140.5)")
+    db.execute("INSERT INTO quotes VALUES('p1',140.5,'total',1)")
     db.execute("INSERT INTO polls VALUES('p2','2027-01-01T00:02:00Z',NULL)")
     db.commit()
     assert a.run().returncode == 0
@@ -166,7 +171,7 @@ def test_collector_database_is_exported_once_as_added_rows(world):
     folder = b.root / "data/raw/private_collector_v4"
     db = sqlite3.connect(folder / "collector_v4.sqlite3")
     db.executescript("CREATE TABLE polls(poll_id TEXT PRIMARY KEY, started_utc TEXT, completed_utc TEXT);"
-                     "CREATE TABLE quotes(poll_id TEXT, point REAL); CREATE TABLE rejects(poll_id TEXT, reason TEXT);"
+                     "CREATE TABLE quotes(poll_id TEXT, point REAL, market TEXT, valid INT); CREATE TABLE rejects(poll_id TEXT, book TEXT, market TEXT, reason TEXT);"
                      "INSERT INTO polls VALUES('p3','2027-01-01T01:00:00Z','x');")
     db.commit()
     r = b.run()

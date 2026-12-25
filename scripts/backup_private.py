@@ -31,9 +31,13 @@ FOLDERS = ("spreads parlay leans bookiebeats player_impact shootyhoops propline 
            "torvik_prior wagers independent_audit private_collector_v4 v5_ops").split()
 SKIP_NAMES = {"collector.lock"}
 SKIP_SUFFIX = (".sqlite3", ".sqlite3-wal", ".sqlite3-shm", ".sqlite3-journal", ".tmp", ".part", ".lock")
+SKIP_FOLDERS = ("data/raw/v5_ops/raw/",)                    # downloads that can be fetched again
 APPEND_ONLY = ("propline/daily/", "propline/quote_polls.txt", "propline/availability/daily/", "v5_ops/journal/",
                "private_collector_v4/export/")
-TABLES = ("polls", "quotes", "rejects")
+# Spreads and moneylines are already in propline/daily. Rejections are kept as counts, they would be 500,000 rows a day.
+TABLES = {"polls": "SELECT * FROM polls WHERE poll_id=? ORDER BY rowid",
+          "quotes": "SELECT * FROM quotes WHERE poll_id=? AND (market='total' OR valid=0) ORDER BY rowid",
+          "reject_counts": "SELECT poll_id,book,market,reason,COUNT(*) n FROM rejects WHERE poll_id=? GROUP BY 1,2,3,4 ORDER BY 2,3,4"}
 
 
 class Failure(Exception):
@@ -106,8 +110,9 @@ def local_files(root):
     for folder in FOLDERS:
         base = root / "data/raw" / folder
         for p in sorted(base.rglob("*")) if base.is_dir() else []:
-            if p.is_file() and p.name not in SKIP_NAMES and not p.name.endswith(SKIP_SUFFIX):
-                yield p, str(p.relative_to(root))
+            rel = str(p.relative_to(root))
+            if p.is_file() and p.name not in SKIP_NAMES and not p.name.endswith(SKIP_SUFFIX) and not rel.startswith(SKIP_FOLDERS):
+                yield p, rel
 
 
 def write(path, data):
@@ -144,18 +149,18 @@ def export_telemetry(root):
         for _, pid, started in ids:
             days.setdefault(started[:10], []).append(pid)
         for day, pids in days.items():
-            for table in TABLES:
+            for table, sql in TABLES.items():
                 text = io.StringIO()
                 w = csv.writer(text, lineterminator="\n")
                 n = 0
                 for pid in pids:
-                    for row in db.execute(f"SELECT * FROM {table} WHERE poll_id=? ORDER BY rowid", (pid,)):
+                    for row in db.execute(sql, (pid,)):
                         w.writerow(row)
                         n += 1
                 path = out / f"{day}_{table}.csv.gz"
                 if not path.exists():
                     header = io.StringIO()
-                    csv.writer(header, lineterminator="\n").writerow([c[1] for c in db.execute(f"PRAGMA table_info({table})")])
+                    csv.writer(header, lineterminator="\n").writerow([c[0] for c in db.execute(sql, ("",)).description])
                     path.write_bytes(gzip.compress(header.getvalue().encode(), 6, mtime=0))
                 if n:
                     with path.open("ab") as f:
@@ -259,13 +264,16 @@ def verify(root, repo):
     """Independent proof: a new clone from the remote, checked file by file against this host."""
     branch = branch_of(repo)
     url = git(repo, "remote", "get-url", "origin").stdout.strip()
+    status = root / "data/raw/private_backup_status.json"
+    last = json.loads(status.read_text()).get("last_ok_utc") if status.exists() else None
+    last = dt.datetime.fromisoformat(last).timestamp() if last else float("inf")
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", branch, url, tmp + "/c"], capture_output=True, text=True)
         if r.returncode:
             raise Failure(4, "could not clone the remote: " + r.stderr.strip()[-300:])
         fresh = Path(tmp) / "c"
         head = git(fresh, "rev-parse", "HEAD").stdout.strip()
-        same = behind = 0
+        same = behind = later = 0
         bad = []
         for p, rel in local_files(root):
             data, there = p.read_bytes(), fresh / rel
@@ -273,13 +281,15 @@ def verify(root, repo):
                 same += 1
             elif there.exists() and data.startswith(there.read_bytes()):
                 behind += 1                                 # rows written since the last backup
+            elif p.stat().st_mtime > last - 60 and not any(rel.startswith("data/raw/" + a) for a in APPEND_ONLY):
+                later += 1                                  # a file that is rewritten all the time, such as a status
             else:
                 bad.append(rel)
         rows = 0
         for p in sorted((fresh / "data/raw/propline/daily").glob("*.gz")):
             with gzip.open(p, "rt") as f:                   # raises on a damaged file
                 rows += sum(1 for _ in f)
-    print(json.dumps(dict(remote=head, identical=same, behind_by_new_rows=behind, different=bad, odds_lines_readable=rows)))
+    print(json.dumps(dict(remote=head, identical=same, behind_by_new_rows=behind, changed_since_backup=later, different=bad, odds_lines_readable=rows)))
     return not bad
 
 

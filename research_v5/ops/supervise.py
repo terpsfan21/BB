@@ -1,0 +1,287 @@
+"""Run one shift of the whole paper-trading host in the foreground.
+
+    python -m research_v5.ops.supervise --max-seconds 3300 --wait 3600
+
+One supervisor works and one may wait. The waiting one takes over the moment the working one ends its shift, which
+happens right after a poll, so no two-minute slot is lost. It starts and watches the collector and the engine, and runs
+the timed jobs: basketball ingestion, private backup, restore check, V4 weekly coefficients, V1 forward predictions.
+Children end with the supervisor. Nothing keeps running outside it.
+"""
+import argparse
+import ctypes
+import datetime as dt
+import fcntl
+import json
+import os
+from pathlib import Path
+import signal
+import socket
+import sqlite3
+import subprocess
+import sys
+import time
+import uuid
+
+from .journal import OPS, ROOT, iso, now
+from . import status
+
+LEASE_SECONDS = 100 * 60
+REPO = Path(os.environ.get("BB_PRIVATE_BACKUP", ROOT.parent / "bb-private-data"))
+ONE = {k: "1" for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")}
+STATE = OPS / "supervisor_state.json"
+
+
+def say(*text):
+    print(iso(now())[:19] + "Z", *text, flush=True)
+
+
+def with_parent():
+    """The kernel stops this child if the supervisor dies."""
+    ctypes.CDLL("libc.so.6").prctl(1, signal.SIGTERM)
+
+
+def spawn(args, log, env=None):
+    with open(log, "ab") as f:
+        return subprocess.Popen(args, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT, preexec_fn=with_parent, env={**os.environ, **ONE, **(env or {})})
+
+
+def host_id():
+    path = OPS / "host_id.lock"                             # this name is never backed up
+    if not path.exists():
+        path.write_text(f"{socket.gethostname()}-{uuid.uuid4().hex[:8]}")
+    return path.read_text().strip()
+
+
+def lease_holder():
+    """Another machine that renewed its lease recently, according to the private repository."""
+    r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
+    branch = r.stdout.strip()
+    f = subprocess.run(["git", "-C", str(REPO), "fetch", "-q", "origin", branch], capture_output=True, text=True, timeout=120)
+    if f.returncode:
+        raise SystemExit("cannot read the lease on the private repository: " + f.stderr.strip()[-200:])
+    r = subprocess.run(["git", "-C", str(REPO), "show", "FETCH_HEAD:data/raw/v5_ops/lease.json"], capture_output=True, text=True)
+    if r.returncode:
+        return None
+    lease = json.loads(r.stdout)
+    age = (now() - dt.datetime.fromisoformat(lease["renewed_utc"].replace("Z", "+00:00"))).total_seconds()
+    return lease if lease["host"] != host_id() and lease.get("released") is not True and age < LEASE_SECONDS else None
+
+
+def write_lease(released=False):
+    tmp = OPS / "lease.json.part"
+    tmp.write_text(json.dumps(dict(host=host_id(), renewed_utc=iso(now()), released=released)))
+    tmp.replace(OPS / "lease.json")
+
+
+class Child:
+    """A long-running process, restarted with growing pauses."""
+
+    def __init__(self, name, args, env=None, log=None):
+        self.name, self.args, self.env, self.log = name, args, env, log or OPS / f"{name}.log"
+        self.p, self.pause, self.at, self.restarts, self.began = None, 2, 0, 0, 0
+
+    def watch(self):
+        """Returns the exit code once when the process ends."""
+        if self.p is None:
+            if time.monotonic() >= self.at:
+                self.p, self.began = spawn(self.args(), self.log, self.env), time.monotonic()
+            return None
+        code = self.p.poll()
+        if code is not None:
+            self.p = None
+            self.pause = 2 if time.monotonic() - self.began > 300 else min(300, self.pause * 2)
+            self.at = time.monotonic() + self.pause
+            self.restarts += 1
+            say(f"{self.name} ended with {code}, next start in {self.pause}s")
+        return code
+
+    def stop(self, wait=15):
+        if self.p and self.p.poll() is None:
+            self.p.terminate()
+            try:
+                self.p.wait(wait)
+            except subprocess.TimeoutExpired:
+                self.p.kill()
+                self.p.wait()
+        self.p = None
+
+
+class Job:
+    """A timed command. One copy at a time, a limit on its run time, and the last result kept."""
+
+    def __init__(self, name, args, due, limit=1200, ok=(0,)):
+        self.name, self.args, self.due, self.limit, self.ok = name, args, due, limit, ok
+        self.p = None
+
+    def watch(self, book, start=True):
+        r = book.setdefault(self.name, {})
+        if self.p is None:
+            if start and self.due(r):
+                say("start", self.name)
+                r["started_utc"] = iso(now())
+                self.p, self.began = spawn(self.args, OPS / f"job_{self.name}.log"), time.monotonic()
+            return
+        code = self.p.poll()
+        if code is None and time.monotonic() - self.began > self.limit:
+            self.p.kill()
+            code = self.p.wait()
+        if code is not None:
+            self.p = None
+            r.update(finished_utc=iso(now()), code=code, seconds=round(time.monotonic() - self.began, 1), failures=0 if code in self.ok else r.get("failures", 0) + 1)
+            if code in self.ok:
+                r["last_ok_utc"] = r["finished_utc"]
+            say("done" if code in self.ok else "FAILED", self.name, f"code {code} in {r['seconds']}s")
+
+
+def since(value):
+    return (now() - dt.datetime.fromisoformat(value.replace("Z", "+00:00"))).total_seconds() if value else 1e9
+
+
+def every(seconds, retry=300):
+    """Due `seconds` after the last good run; after a failure, wait `retry` first."""
+    return lambda r: since(r.get("last_ok_utc")) >= seconds and since(r.get("finished_utc")) >= (retry if r.get("failures") else 0)
+
+
+def at_times(*times, late=3600 * 3):
+    """Due once after each UTC time of day, and dropped when more than `late` seconds have passed."""
+    def due(r):
+        t = now()
+        for h, m in times:
+            slot = t.replace(hour=h, minute=m, second=0, microsecond=0)
+            if 0 <= (t - slot).total_seconds() < late and since(r.get("started_utc")) > (t - slot).total_seconds():
+                return True
+        return False
+    return due
+
+
+def jobs(only=None):
+    py = sys.executable
+    out = [Job("ingest", [py, "-m", "research_v5.ops.ingest", "run"], every(3300)),
+           Job("backup", [py, "scripts/backup_private.py"], every(1500, 120), limit=600),
+           Job("v4_weekly", [py, "-m", "research_v5.ops.v4_weekly"], every(6 * 3600, 1800), limit=3000),
+           Job("restore_check", [py, "-m", "research_v5.ops.restore_check"], every(12 * 3600, 1800), limit=900),
+           Job("v1_predict", ["python3", "src/forward_log.py", "predict"], at_times((10, 23), (21, 23))),
+           Job("v1_publish", [py, "-m", "research_v5.ops.publish_v1"], at_times((10, 45), (21, 45)), limit=300)]
+    return [j for j in out if only is None or j.name in only]
+
+
+def registered():
+    return any((OPS / "journal" / m).glob("*.jsonl") for m in ("v3", "v4", "v5") if (OPS / "journal" / m).exists()) and any(
+        '"kind":"registration"' in p.read_text() for m in ("v3", "v4", "v5") for p in (OPS / "journal" / m).glob("*.jsonl"))
+
+
+def last_poll_age():
+    try:
+        db = sqlite3.connect((OPS.parent / "private_collector_v4/collector_v4.sqlite3").resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
+        a, hold = db.execute("SELECT MAX(completed_utc),(SELECT pause_until_epoch FROM polls ORDER BY rowid DESC LIMIT 1) FROM polls").fetchone()
+        db.close()
+        return 0 if (hold or 0) > time.time() else since(a)
+    except sqlite3.Error:
+        return 0
+
+
+def prune():
+    """Drop quotes older than 4 days from the working database once they are in the private repository."""
+    path = OPS.parent / "private_collector_v4/collector_v4.sqlite3"
+    mark = path.parent / "export/position.json"
+    b = status.load(OPS.parent / "private_backup_status.json") or {}
+    if not path.exists() or not mark.exists() or not b.get("ok"):
+        return
+    db = sqlite3.connect(path, timeout=30)
+    try:
+        name = db.execute("SELECT poll_id FROM polls ORDER BY rowid LIMIT 1").fetchone()
+        saved = json.loads(mark.read_text()).get(name[0], 0) if name else 0
+        old = iso(now() - dt.timedelta(days=4))
+        with db:
+            for table in ("quotes", "rejects"):
+                db.execute(f"DELETE FROM {table} WHERE poll_id IN (SELECT poll_id FROM polls WHERE rowid<=? AND completed_utc<?)", (saved, old))
+    finally:
+        db.close()
+
+
+def shift(seconds, take_over=False):
+    other = lease_holder()
+    if other and not take_over:
+        raise SystemExit(f"another host holds the lease since {other['renewed_utc']}; not starting a second collector")
+    book = status.load(STATE) or {}
+    book.update(pid=os.getpid(), shift_started_utc=iso(now()), shift_seconds=seconds)
+    end = time.monotonic() + seconds
+    prune()
+    collector = Child("collector", lambda: [sys.executable, "src/poll_propline.py", "--max-seconds", str(max(1, int(end - time.monotonic())))],
+                      dict(PROPLINE_API_KEY=os.environ.get("PROPLINE_API_KEY", "proxy-injected"), CBB_AUDIT_V4="1"), OPS.parent / "propline/collector.log")
+    engine = Child("engine", lambda: [sys.executable, "-m", "research_v5.ops.engine"])
+    timed, wrote = jobs(), 0
+    stop = []
+    signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
+    say(f"shift of {seconds}s started, host {host_id()}")
+    write_lease()
+    while not stop:
+        code = collector.watch()
+        if code == 0 and time.monotonic() >= end:
+            break
+        if time.monotonic() >= end + 400:
+            say("the collector did not end its shift in time")
+            break
+        if collector.p and time.monotonic() - collector.began > 400 and last_poll_age() > 400:
+            say("no completed poll for 400 seconds, restarting the collector")
+            collector.stop()
+        if registered() and not (OPS / "engine.pause").exists():
+            engine.watch()
+            e = status.load(OPS / "engine_status.json") or {}
+            if engine.p and time.monotonic() - engine.began > 300 and since(e.get("updated_utc")) > 300:
+                say("the engine is not writing its status, restarting it")
+                engine.stop()
+        for j in timed:
+            j.watch(book, start=time.monotonic() < end - 60)
+        if time.monotonic() - wrote > 30:
+            wrote = time.monotonic()
+            write_lease()
+            book.update(updated_utc=iso(now()), collector_restarts=collector.restarts, engine_restarts=engine.restarts)
+            tmp = STATE.with_suffix(".json.part")
+            tmp.write_text(json.dumps(book))
+            tmp.replace(STATE)
+            try:
+                status.write()
+            except Exception as e:                          # a report must never stop collection
+                say("status failed", type(e).__name__, str(e)[:100])
+        time.sleep(0.5)
+    time.sleep(0 if stop else 4)                            # the engine reads the last poll
+    collector.stop()
+    engine.stop()
+    return timed, book
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--max-seconds", type=int, default=3300)
+    parser.add_argument("--wait", type=int, default=0, help="seconds to stand by for a working supervisor to finish")
+    parser.add_argument("--take-over", action="store_true", help="ignore another host's lease; only when that host is known to be stopped")
+    a = parser.parse_args()
+    OPS.mkdir(parents=True, exist_ok=True)
+    os.environ["CBB_ROLE"] = "supervisor"
+    lock = (OPS / "supervisor.lock").open("a")
+    began = time.monotonic()
+    waiting = False
+    while True:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except BlockingIOError:
+            if time.monotonic() - began >= a.wait:
+                raise SystemExit("a supervisor is already working" + (", standby time is over" if waiting else ""))
+            if not waiting:
+                say("standing by")
+                waiting = True
+            time.sleep(0.5)
+    timed, book = shift(a.max_seconds, a.take_over)
+    lock.close()                                            # the standby starts here
+    say("shift complete")
+    deadline = time.monotonic() + 600
+    while any(j.p for j in timed) and time.monotonic() < deadline:
+        for j in timed:
+            j.watch(book, start=False)
+        time.sleep(0.5)
+
+
+if __name__ == "__main__":
+    main()
