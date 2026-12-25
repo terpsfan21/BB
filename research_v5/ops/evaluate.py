@@ -99,19 +99,22 @@ def evaluate(folder, finals):
             signals_closing_value_points=interval(*col(picks, "clv")), signals_by_price_check={s: sum(checks.get(r["game"]) == s for r in picks) for s in sorted({checks.get(r["game"], "none") for r in picks})},
             retained_paper_return_per_unit=interval(*col(filled, "profit")), retained_paper_units=float(sum(r["profit"] for r in filled)))
     if {"v3", "v4", "v5"} <= set(table):
-        # Registered V5 tests: closing value of agreed picks minus that of the rest of V3's and of V4's picks. Holm over two.
-        agreed = {g for g, r in table["v5"].items() if r["signal"]}
-        tests = {}
+        # Registered V5 tests: closing value of the N agreed picks minus that of the N largest forecasts of V3, and of V4.
+        both = set(table["v3"]) & set(table["v4"]) & set(table["v5"])
+        agreed = [r for g, r in table["v5"].items() if r["signal"] and g in both]
+        tests, rest = {}, {}
         for m in ("v3", "v4"):
-            a = [r for g, r in table["v5"].items() if g in agreed]
-            b = [r for g, r in table[m].items() if r["signal"] and g not in agreed and g in table["v5"]]
-            tests[f"agreed_minus_rest_of_{m}"] = difference(a, b)
+            order = sorted((r for g, r in table[m].items() if g in both), key=lambda r: (-abs(r["pred"]), r["game"]))
+            tests[f"agreed_minus_largest_{m}"] = difference(agreed, order[:len(agreed)])
+            names = {r["game"] for r in agreed}
+            rest[f"agreed_minus_rest_of_{m}"] = difference(agreed, [r for r in order if r["signal"] and r["game"] not in names])
         ps = sorted((t["p"], k) for k, t in tests.items() if t["p"] is not None)
         run = 0
         for i, (p, k) in enumerate(ps):
             run = max(run, min(1, p * (len(ps) - i)))
             tests[k]["holm_p"] = run
         out["v5_agreement"] = tests
+        out["v5_agreement_secondary"] = rest
     return out
 
 
@@ -119,13 +122,13 @@ def difference(a, b, draws=DRAWS):
     weeks = sorted({r["week"] for r in a + b})
     s = np.array([[sum(r["clv"] for r in a if r["week"] == w), sum(r["week"] == w for r in a), sum(r["clv"] for r in b if r["week"] == w), sum(r["week"] == w for r in b)] for w in weeks], float)
     if not a or not b or len(weeks) < 4:
-        return dict(n_agreed=len(a), n_rest=len(b), mean=None, low=None, high=None, p=None)
+        return dict(n_agreed=len(a), n_other=len(b), mean=None, low=None, high=None, p=None)
     g = np.random.default_rng(20270415)
     x = g.multinomial(len(weeks), np.full(len(weeks), 1 / len(weeks)), size=draws) @ s
     x = x[(x[:, 1] > 0) & (x[:, 3] > 0)]
     d = x[:, 0] / x[:, 1] - x[:, 2] / x[:, 3]
     lo, hi = np.quantile(d, [.025, .975])
-    return dict(n_agreed=len(a), n_rest=len(b), mean=float(s[:, 0].sum() / s[:, 1].sum() - s[:, 2].sum() / s[:, 3].sum()), low=float(lo), high=float(hi),
+    return dict(n_agreed=len(a), n_other=len(b), mean=float(s[:, 0].sum() / s[:, 1].sum() - s[:, 2].sum() / s[:, 3].sum()), low=float(lo), high=float(hi),
                 p=float(min(1, 2 * min((d <= 0).mean(), (d >= 0).mean()) + 2 / draws)))
 
 

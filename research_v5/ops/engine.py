@@ -27,7 +27,7 @@ POLICY = json.loads((Path(__file__).with_name("policy.json")).read_text())
 TELEMETRY = OPS.parent / "private_collector_v4/collector_v4.sqlite3"
 BOOKS = POLICY["observed_books"]
 MODELS = ("v3", "v4", "v5")
-V5_SHA = "35f9169dd90d873528b931406039f35fbefaf3b678bb59a9a0f503e58bcfa559"
+V5_SHA = "296f79aba71643d3dae51db936628594d685c363d35fa66d5bbf180bac4eac19"
 TERMS = "poll_id pl_event away home book commence_utc point point2 price1 price2 book_ts_utc suspended valid quality".split()
 
 

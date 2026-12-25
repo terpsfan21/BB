@@ -56,4 +56,7 @@ def test_known_answers_and_missing_closes_reported(tmp_path):
     assert m["primary_error_reduction_vs_unchanged"]["mean"] == pytest.approx(np.mean(want["gain"])) and m["primary_error_reduction_vs_unchanged"]["n"] == len(want["gain"])
     assert m["signals_closing_value_points"]["mean"] == pytest.approx(np.mean(want["clv"]))
     assert m["retained_paper_return_per_unit"]["mean"] == pytest.approx(np.mean(want["profit"]))
-    assert set(r["v5_agreement"]) == {"agreed_minus_rest_of_v3", "agreed_minus_rest_of_v4"} and r["v5_agreement"]["agreed_minus_rest_of_v3"]["holm_p"] <= 1
+    t = r["v5_agreement"]
+    assert set(t) == {"agreed_minus_largest_v3", "agreed_minus_largest_v4"}
+    assert all(x["n_agreed"] == x["n_other"] > 50 and x["p"] <= x["holm_p"] <= 1 for x in t.values())
+    assert set(r["v5_agreement_secondary"]) == {"agreed_minus_rest_of_v3", "agreed_minus_rest_of_v4"}

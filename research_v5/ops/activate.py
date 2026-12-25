@@ -45,9 +45,12 @@ def checks(models):
     out["last hour of polls complete"] = recent_hour() >= 0.99
     out["request limit has room"] = bool(c.get("last_poll")) and (c["last_poll"]["remaining"] or 0) > 40
     out["V3 weights match the frozen hashes"] = (file_sha(ROOT / "work3/openers/expanded.json"), file_sha(ROOT / "work3/basket/v3a.json")) == (MODEL_SHA, PRE_SHA)
-    tomorrow = [t.astimezone(EAST).date() + dt.timedelta(days=k) for k in (1, 2)]
-    slates = [ready_states(d.isoformat()) for d in tomorrow]
-    out["sealed states ready for the next two days"] = all(g == 0 or r / g >= 0.8 for g, r in slates) and sum(r for _, r in slates) > 0
+    today = t.astimezone(EAST).date()
+    slates = {d: ready_states(d.isoformat()) for d in (today + dt.timedelta(days=k) for k in range(4))}
+    built = {d: x for d, x in slates.items() if x[0]}
+    out["sealed states ready for the coming slates (" + ", ".join(f"{d:%b %d} {r}/{g}" for d, (g, r) in built.items()) + ")"] = bool(built) and all(r / g >= 0.8 for g, r in built.values())
+    i = s.get("ingest") or {}
+    out["basketball inputs refreshed in the last 2 hours"] = bool(i.get("started_utc")) and (t - dt.datetime.fromisoformat(i["started_utc"].replace("Z", "+00:00"))).total_seconds() < 7200
     b = s.get("backup") or {}
     out["private backup confirmed in the last hour"] = bool(b.get("ok")) and (t - dt.datetime.fromisoformat(b["last_ok_utc"])).total_seconds() < 3600
     out["fresh-clone restore check passed today"] = bool((s.get("verify") or {}).get("ok")) and (t - dt.datetime.fromisoformat(s["verify"]["checked_utc"].replace("Z", "+00:00"))).total_seconds() < 86400
