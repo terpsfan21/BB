@@ -13,7 +13,7 @@ each on branch `claude/blissful-albattani-l3tll5`.
 python3 scripts/backup_private.py --restore                         # a new machine only: bring the private files back
 uv venv -q --python 3.12 .venv && uv pip install -q --python .venv/bin/python -r research_v3/requirements.txt
 .venv/bin/python -m research_v5.ops.supervise --max-seconds 3300                 # the working shift
-.venv/bin/python -m research_v5.ops.supervise --max-seconds 3300 --wait 3600     # the standby, takes over by itself
+.venv/bin/python -m research_v5.ops.supervise --max-seconds 3300 --wait 3900     # the standby, takes over by itself
 ```
 
 * **Stop:** send SIGTERM to `research_v5.ops.supervise` (or stop its background task). The collector and engine stop with
@@ -49,6 +49,28 @@ forecasts by anything except `evaluate.py`. The rules are in `policy.json` and a
 
 `activate.py` registers a model. It runs the tests and live checks first and refuses if one fails. The time it writes is
 the time it ran.
+
+The last hash of every journal is written to `anchors.csv` in the public repository twice a day. The hashes show nothing of
+the forecasts; they prove that nothing was added, changed or cut off later. `evaluate.py` refuses journals that lost an anchor.
+
+**Not to be opened before the release:** anything under `journal/`, `v4/training.csv` and `v4/<week>.json` (the V4 inputs hold
+past line moves), and the quotes of finished games in the collector's database.
+
+## Changing code after registration
+
+* `policy.json` cannot change. The engine does not start with any other rules than the registered ones.
+* Five files decide a forecast (`CORE` in `engine.py`). The engine refuses to start when one of them differs from the
+  registered hash, and neither the hourly check nor the V1 job merges a branch that changes one.
+* To repair such a file: commit the fix with a test, then run `activate v3 v4 v5 --amend "what was wrong"`. The reason, the new
+  hashes and the time go into the journals. An amendment must never change a rule, a weight or a past entry.
+* Everything else (ingestion, backup, dashboard) may change; the hash of all running files is journaled at every engine start.
+
+## Known limits
+
+* V4 trains this season only on games since December 8, because earlier Torvik ratings can no longer be downloaded.
+* When DraftKings vanishes from the feed and returns, the games that are new in that poll are not eligible (`book_was_out`).
+* Polls missed while the engine was down are read afterwards; their first quotes are recorded and are not eligible.
+* The host is a Claude cloud session, not a server. The scheduled task looks at it once an hour and starts what is missing.
 
 ## April 2027
 

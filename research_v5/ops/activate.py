@@ -1,6 +1,7 @@
 """Register models for zero-stake paper trading. Refuses unless every check passes at that moment.
 
     python -m research_v5.ops.activate v3 v4 [--check]
+    python -m research_v5.ops.activate v3 v4 --amend "why the deciding code changed"
 
 The registration is the first entry in each model's journal. Its time is the time of this command and cannot be set.
 """
@@ -14,7 +15,7 @@ import sys
 import time
 
 from research_v4.pregame.pricing import MODEL_SHA, PRE_SHA, VERSION, digest
-from .engine import EAST, MODELS, POLICY, V5_SHA
+from .engine import EAST, MODELS, POLICY, V5_SHA, core_code
 from .journal import Journal, OPS, ROOT, iso, now, read
 from . import status
 
@@ -36,7 +37,7 @@ def ready_states(day):
     return len(s), sum(x["status"] == "ready" for x in s)
 
 
-def checks(models):
+def checks(models, amend=False):
     t = now()
     s = status.build()
     c, out = s.get("collector") or {}, {}
@@ -71,7 +72,11 @@ def checks(models):
             out["V5 parameters match the frozen hash"] = False
     out["before the end of the window"] = t < dt.datetime.fromisoformat(POLICY["window_end_utc"].replace("Z", "+00:00"))
     for m in models:
-        out[f"{m} not registered before"] = not any(e["kind"] == "registration" for e in read(OPS / "journal" / m)) if (OPS / "journal" / m).exists() else True
+        old = [e["body"] for e in read(OPS / "journal" / m) if e["kind"] == "registration"] if (OPS / "journal" / m).exists() else []
+        if amend:
+            out[f"{m} is registered with these rules"] = bool(old) and old[0]["policy_sha256"] == digest(POLICY)
+        else:
+            out[f"{m} not registered before"] = not old
     return out
 
 
@@ -98,8 +103,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("models", nargs="+", choices=MODELS)
     parser.add_argument("--check", action="store_true", help="run the checks and register nothing")
+    parser.add_argument("--amend", metavar="REASON", help="for registered models: record a change of the deciding code; the rules themselves cannot change")
     a = parser.parse_args()
-    result = checks(a.models)
+    result = checks(a.models, bool(a.amend))
     passed, line = tests()
     result[f"tests pass, none skipped ({line})"] = passed
     for k, v in result.items():
@@ -120,7 +126,12 @@ def main():
                 time.sleep(0.5)
         else:
             raise SystemExit("not registered: the engine did not release its lock")
-        register(a.models, list(result))
+        if a.amend:
+            for m in a.models:
+                e = Journal(OPS / "journal" / m).add("amendment", reason=a.amend, core_sha256=core_code(), source_commit=git("rev-parse", "HEAD"), checks=list(result), stake=0)
+                print(f"amended {m} at {e['recorded_utc']}")
+        else:
+            register(a.models, list(result))
     finally:
         lock.close()
         pause.unlink(missing_ok=True)
@@ -130,7 +141,7 @@ def register(models, passed):
     code = {str(p.relative_to(ROOT)): file_sha(p) for d in ("research_v5/ops", "research_v4/pregame", "research_v4/collector") for p in sorted((ROOT / d).rglob("*.py")) if not p.name.startswith("test_")}
     for m in models:
         j = Journal(OPS / "journal" / m)
-        body = dict(model=m, activated_utc=iso(now()), policy=POLICY, policy_sha256=digest(POLICY), source_commit=git("rev-parse", "HEAD"), code_sha256=code, checks=passed,
+        body = dict(model=m, activated_utc=iso(now()), policy=POLICY, policy_sha256=digest(POLICY), source_commit=git("rev-parse", "HEAD"), code_sha256=code, core_sha256=core_code(), checks=passed,
                     v3_version=VERSION, model_sha256=MODEL_SHA, pre_model_sha256=PRE_SHA, simulation=False, stake=0)
         if m == "v5":
             body["v5_sha256"] = V5_SHA

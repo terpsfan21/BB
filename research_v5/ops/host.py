@@ -34,6 +34,31 @@ def supervisors():
     return [pid for _, pid in sorted(out)]
 
 
+def frozen():
+    """The files that decide a forecast, as named in the newest registration or amendment. Empty before registration."""
+    names = set()
+    for path in (OPS / "journal").glob("v[345]/*.jsonl"):
+        for line in path.read_text().splitlines():
+            if '"kind":"registration"' in line or '"kind":"amendment"' in line:
+                names |= set(json.loads(line)["body"].get("core_sha256") or [])
+    return sorted(names | {"research_v5/ops/policy.json"}) if names else []
+
+
+def update():
+    """Merge the working branch into the running code. A change to the registered rules or deciding code is never merged by itself."""
+    git = lambda *a: sh("git", "-C", str(ROOT), *a)
+    f = git("fetch", "-q", "origin", BRANCH)
+    if f.returncode:
+        return "code update skipped: " + f.stderr.strip()[-200:]
+    names = frozen()
+    if names and (changed := git("diff", "--name-only", "HEAD...FETCH_HEAD", "--", *names).stdout.split()):
+        return f"code update REFUSED: the branch changes registered files {', '.join(changed)}; see 'Changing code after registration' in the README"
+    r = git("merge", "-q", "--no-edit", "FETCH_HEAD")
+    if r.returncode:
+        git("merge", "--abort")
+        return "code update skipped: " + (r.stderr or r.stdout).strip()[-200:]
+
+
 def prepare():
     if not (REPO / ".git").exists():
         print(f"MISSING {REPO}: clone terpsfan21/bb-private-data there on branch {BRANCH}, then run this again")
@@ -45,11 +70,8 @@ def prepare():
     if not (OPS / "journal").exists():
         r = sh("python3", str(ROOT / "scripts/backup_private.py"), "--restore")
         print((r.stdout + r.stderr).strip()[-300:])
-    sh("git", "-C", str(ROOT), "fetch", "-q", "origin", BRANCH)
-    r = sh("git", "-C", str(ROOT), "merge", "-q", "--no-edit", "FETCH_HEAD")
-    if r.returncode:
-        sh("git", "-C", str(ROOT), "merge", "--abort")
-        print("code update skipped:", (r.stderr or r.stdout).strip()[-200:])
+    if error := update():
+        print(error)
     print("code", sh("git", "-C", str(ROOT), "log", "-1", "--format=%h %s").stdout.strip())
     return True
 

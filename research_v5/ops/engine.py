@@ -20,7 +20,7 @@ import time
 from zoneinfo import ZoneInfo
 
 from research_v4.pregame.pricing import score_state, stamp, digest, MODEL_SHA, PRE_SHA, VERSION
-from .journal import Journal, OPS, ROOT, iso, now
+from .journal import Journal, OPS, ROOT, heads, iso, now
 
 EAST = ZoneInfo("America/New_York")
 POLICY = json.loads((Path(__file__).with_name("policy.json")).read_text())
@@ -28,6 +28,8 @@ TELEMETRY = OPS.parent / "private_collector_v4/collector_v4.sqlite3"
 BOOKS = POLICY["observed_books"]
 MODELS = ("v3", "v4", "v5")
 V5_SHA = "296f79aba71643d3dae51db936628594d685c363d35fa66d5bbf180bac4eac19"
+CORE = ("research_v5/ops/engine.py", "research_v5/ops/journal.py", "research_v5/ops/v4_weekly.py", "research_v5/study/scorer.py", "research_v4/pregame/pricing.py")
+BAD = (ValueError, KeyError, TypeError, OverflowError, AttributeError, IndexError)       # one bad record, not a broken machine
 TERMS = "poll_id pl_event away home book commence_utc point point2 price1 price2 book_ts_utc suspended valid quality".split()
 
 
@@ -67,7 +69,10 @@ class States:
             data = path.read_bytes()
             sha = sha256(data).hexdigest()
             entry = self.known.get(name)
-            states = [json.loads(line) for line in data.splitlines()]
+            try:
+                states = [json.loads(line) for line in data.splitlines()]
+            except ValueError:
+                continue                                    # not complete yet; looked at again at the next poll
             if entry is None:
                 entry = self.journal.add("states", file=name, sha256=sha, games=len(states),
                                          ready=sum(s["status"] == "ready" for s in states))
@@ -141,7 +146,8 @@ class Engine:
                 self.first[b["game_id"], b["book"]] = b
             elif e["kind"] == "unmapped":
                 self.stray.add((b["quote"]["pl_event"], b["quote"]["book"]))
-        self.closed = {(e["body"]["game_id"], e["body"]["book"]) for e in self.closes.entries if e["kind"] == "close"}
+        self.closed = {(e["body"]["game_id"], e["body"]["book"]): e["body"]["tip_utc"] for e in self.closes.entries if e["kind"] == "close"}
+        self.failed = set()
         self.pending = {}
         for m in MODELS:
             done = {e["body"]["game_id"] for e in self.model[m].entries if e["kind"] == "price_check"}
@@ -153,10 +159,41 @@ class Engine:
         self.db.row_factory = sqlite3.Row
         polls = self.db.execute("SELECT rowid r,* FROM polls WHERE job='odds' AND completed_utc IS NOT NULL ORDER BY rowid DESC LIMIT 2").fetchall()
         self.cursor = polls[0]["r"] - 1 if polls else 0
-        self.prev = None
-        good = self.db.execute("SELECT rowid r,* FROM polls WHERE job='odds' AND status='ok' AND rowid<=? ORDER BY rowid DESC LIMIT 1", (self.cursor,)).fetchone()
+        born = self.db.execute("SELECT poll_id FROM polls ORDER BY rowid LIMIT 1").fetchone()
+        self.born, self.mark = born and born[0], self.ops / "engine_cursor.json"
+        try:
+            m = json.loads(self.mark.read_text())
+            if m["born"] == self.born:
+                self.cursor = min(self.cursor, m["rowid"])  # polls missed while stopped are read in order; they are late, so never eligible
+        except (OSError, *BAD):
+            pass
+        self.prev, self.board = None, {}                    # board: book -> latest tip in the last poll that had any total from it
+        for book in BOOKS:
+            last = self.db.execute("SELECT q.poll_id FROM quotes q JOIN polls p USING(poll_id) WHERE q.book=? AND q.market='total' AND p.rowid<=? ORDER BY q.rowid DESC LIMIT 1", (book, self.cursor)).fetchone()
+            if last:
+                self.board[book] = max((q["commence_utc"] for q in self.quotes(last[0]) if q["book"] == book and q["commence_utc"]), default=None)
+        good = self.db.execute("SELECT rowid r,* FROM polls WHERE job='odds' AND status IN ('ok','empty') AND completed_utc IS NOT NULL AND clock_warning=0 AND rowid<=? ORDER BY rowid DESC LIMIT 1", (self.cursor,)).fetchone()
         if good:
-            self.prev = dict(receipt=good["receipt_utc"], listed=self.listed(self.quotes(good["poll_id"])), events=None)
+            self.remember(good, [q for q in self.quotes(good["poll_id"]) if q["book"] in BOOKS])
+        self.seen = {}                                      # (game, book) -> latest tip shown and every listing id it has had
+        for q in self.db.execute("SELECT away,home,book,pl_event,commence_utc FROM quotes WHERE market='total' AND commence_utc IS NOT NULL GROUP BY 1,2,3,4,5 ORDER BY MAX(rowid)").fetchall():
+            if q["book"] in BOOKS and self.match:
+                try:
+                    game = self.match(q["away"], q["home"], q["commence_utc"])
+                except Exception:
+                    game = None
+                if game:
+                    self.notice((game["game_id"], q["book"]), q)
+
+    def remember(self, poll, quotes):
+        for book in {q["book"] for q in quotes}:
+            self.board[book] = max((q["commence_utc"] for q in quotes if q["book"] == book and q["commence_utc"]), default=None)
+        self.prev = dict(receipt=poll["receipt_utc"], listed=self.listed(quotes), books={q["book"] for q in quotes})
+
+    def notice(self, key, q):
+        x = self.seen.setdefault(key, dict(tip=None, events=set()))
+        x["events"].add(q["pl_event"])
+        x["tip"] = q["commence_utc"] or x["tip"]
 
     def settle_unfinished(self):
         """An opportunity was saved but the process stopped before a model's own entry."""
@@ -184,6 +221,9 @@ class Engine:
         for poll in rows:
             self.consume(poll, self.quotes(poll["poll_id"]) if poll["status"] in ("ok", "empty") else [])
             self.cursor = poll["r"]
+            tmp = self.mark.with_suffix(".json.part")
+            tmp.write_text(json.dumps(dict(born=self.born, rowid=self.cursor)))
+            tmp.replace(self.mark)
         return len(rows)
 
     def consume(self, poll, quotes):
@@ -205,10 +245,26 @@ class Engine:
             board.setdefault((game["game_id"], q["book"]), []).append((q, game))
         self.check_prices(poll, board)
         for key, group in board.items():
-            if key not in self.first:
-                self.open(key, *group[0], poll, len(group))
-        if poll["status"] == "ok" and poll["clock_warning"] == 0:
-            self.prev = dict(receipt=poll["receipt_utc"], listed=self.listed(quotes))
+            self.notice(key, group[0][0])
+            try:
+                if key in self.closed and self.closed[key] and self.first[key]["quote"] and seconds(self.seen[key]["tip"], self.closed[key]) > 600 and stamp(poll["receipt_utc"]) < stamp(self.seen[key]["tip"]):
+                    del self.closed[key]                    # postponed after its first close was written; a later close entry replaces it
+                if key not in self.first:
+                    self.open(key, *group[0], poll, len(group))
+            except BAD as e:
+                self.trouble(key, e, poll)
+        if poll["status"] in ("ok", "empty") and poll["clock_warning"] == 0:
+            self.remember(poll, quotes)
+
+    def trouble(self, key, error, poll=None):
+        """One bad game must not stop the others. It is on record once and is never eligible."""
+        if key in self.failed:
+            return
+        self.failed.add(key)
+        self.opp.add("engine_error", game_id=key[0], book=key[1], error=f"{type(error).__name__}: {str(error)[:100]}", poll_id=poll and poll["poll_id"], stake=0)
+        if key not in self.first:
+            self.first[key] = o = dict(game_id=key[0], book=key[1], eligible=False, reason="engine_error", quote=None, quote_receipt_utc=poll and poll["receipt_utc"], tip_utc=None, stake=0)
+            self.opp.add("first", **o)
 
     def reason(self, q, game, poll, copies, decided):
         """The first rule this listing breaks, or None."""
@@ -220,11 +276,16 @@ class Engine:
             return "no_earlier_poll"
         if (q["pl_event"], q["book"]) in self.prev["listed"] or (q["away"], q["home"], q["book"]) in self.prev["listed"]:
             return "listed_before_activation" if stamp(self.prev["receipt"]) <= stamp(self.activated) else "listed_while_engine_was_down"
+        last = self.board.get(q["book"])
+        if q["book"] not in self.prev["books"] and last and stamp(last) > stamp(poll["receipt_utc"]):
+            return "book_was_out"                           # its other upcoming games had vanished too, so this may not be its first line
         lo, hi = POLICY["previous_poll_seconds"]
         if not lo <= seconds(poll["receipt_utc"], self.prev["receipt"]) <= hi:
             return "gap_before_first_quote"
         if poll["status"] != "ok" or poll["clock_warning"] != 0:
             return "poll_not_clean"
+        if not 0 <= (stamp(decided) - stamp(poll["receipt_utc"])).total_seconds() <= POLICY["max_decision_delay_seconds"]:
+            return "late_decision"
         if q["suspended"]:
             return "suspended"
         if not terms_ok(q):
@@ -233,8 +294,6 @@ class Engine:
             return "stale_quote"
         if q["valid"] != 1:
             return "rejected_quote"
-        if not 0 <= (stamp(decided) - stamp(poll["receipt_utc"])).total_seconds() <= POLICY["max_decision_delay_seconds"]:
-            return "late_decision"
         if stamp(poll["receipt_utc"]) >= stamp(q["commence_utc"]):
             return "started"
         if game.get("flipped"):
@@ -252,8 +311,11 @@ class Engine:
             why = "no_state_before_quote"
         elif why is None and state["status"] != "ready":
             why = "state_abstained"
+        if state and state["status"] == "ready" and abs(seconds(state["tip_utc"], q["commence_utc"])) > 60 * POLICY["max_tip_difference_minutes"]:
+            why, state = why or "state_for_another_date", None      # built for the old date of a moved game
         record = dict(game_id=gid, book=book, eligible=why is None, reason=why, quote_receipt_utc=poll["receipt_utc"],
                       request_utc=poll["request_utc"], decided_utc=decided, previous_receipt_utc=self.prev and self.prev["receipt"],
+                      book_seen_in_previous_poll=bool(self.prev) and book in self.prev["books"],
                       quote={k: q[k] for k in TERMS}, tip_utc=game.get("tip_utc"), team1=game.get("team1"), team2=game.get("team2"),
                       state_sha256=state and state["state_sha256"], state_reason=state and state["reason"] or None, stake=0)
         self.first[key] = record
@@ -270,7 +332,7 @@ class Engine:
             body = dict(game_id=gid, book=book, receipt_utc=poll["receipt_utc"], eligible=o["eligible"], reason=o["reason"], stake=0)
             try:
                 if state is None or state["status"] != "ready":
-                    raise ValueError(o["reason"] if o["reason"] in ("no_state_before_quote", "state_abstained") else "no_ready_state")
+                    raise ValueError(o["reason"] if o["reason"] in ("no_state_before_quote", "state_abstained", "state_for_another_date") else "no_ready_state")
                 if v3 is None:
                     v3 = score_state(state, poll["receipt_utc"], quote["point"])["expected_movement"]
                 if m == "v3":
@@ -319,38 +381,47 @@ class Engine:
     # ------------------------------------------------------------------ closing quotes and games never listed
     def finish(self, grace=150):
         t = self.clock()
-        for key, o in self.first.items():
-            if key in self.closed:
+        for key, o in list(self.first.items()):
+            if key in self.closed or key in self.failed or o["quote"] is None:
                 continue
-            gid, book = key
-            q = o["quote"]
-            if t < stamp(o["tip_utc"] or q["commence_utc"]) + dt.timedelta(seconds=grace) and t < stamp(q["commence_utc"]) + dt.timedelta(seconds=grace):
-                continue
-            rows = [dict(r) for r in self.db.execute(
-                "SELECT q.*,p.receipt_utc,p.status,p.clock_warning FROM quotes q JOIN polls p USING(poll_id) WHERE q.pl_event=? AND q.book=? AND q.market='total' "
-                "ORDER BY q.rowid DESC LIMIT 400", (q["pl_event"], book))]
-            tip = rows[0]["commence_utc"] if rows else q["commence_utc"]        # the latest scheduled time that was shown
-            if t < stamp(tip) + dt.timedelta(seconds=grace):
-                continue
-            window = [r for r in rows if r["commence_utc"] and 0 < seconds(tip, r["receipt_utc"]) <= POLICY["close_window_seconds"]]
-            good = next((r for r in window if stamp(r["receipt_utc"]) > stamp(o["quote_receipt_utc"]) and usable(r, r)), None)
-            self.closed.add(key)
-            self.closes.add("close", game_id=gid, book=book, status="proxy" if good else "missing", tip_utc=tip,
-                            receipt_utc=good and good["receipt_utc"], quote=good and {k: good[k] for k in TERMS}, polls_in_window=len(window), stake=0)
+            try:
+                self.close(key, o, t, dt.timedelta(seconds=grace))
+            except BAD as e:
+                self.trouble(key, e)
         for g in self.schedule():
             key = (g["game_id"], POLICY["primary_book"])
-            if key not in self.first and g.get("tip_utc") and stamp(self.activated) < stamp(g["tip_utc"]) < t - dt.timedelta(seconds=grace):
-                state = self.states.at(g["game_id"], g["tip_utc"])
-                self.first[key] = o = dict(game_id=key[0], book=key[1], eligible=False, reason="no_listing_by_tip", quote_receipt_utc=None, tip_utc=g["tip_utc"],
+            # Without a tip time, the game is over by 5 AM Eastern the next day.
+            tip = g.get("tip_utc") or g.get("date") and iso(dt.datetime.combine(dt.date.fromisoformat(g["date"]) + dt.timedelta(days=1), dt.time(5), EAST))
+            if tip and key not in self.first and stamp(self.activated) < stamp(tip) < t - dt.timedelta(seconds=grace):
+                state = self.states.at(g["game_id"], tip)
+                self.first[key] = o = dict(game_id=key[0], book=key[1], eligible=False, reason="no_listing_by_tip", quote_receipt_utc=None, tip_utc=tip,
                                            team1=g.get("team1"), team2=g.get("team2"), quote=None, state_sha256=state and state["state_sha256"], stake=0)
-                self.closed.add(key)
                 self.opp.add("first", **o)
+
+    def close(self, key, o, t, grace):
+        (gid, book), q = key, o["quote"]
+        x = self.seen.get(key) or dict(tip=q["commence_utc"], events={q["pl_event"]})
+        tip = x["tip"]                                      # the latest scheduled time that was shown
+        if t < stamp(tip) + grace:
+            return
+        events = sorted(x["events"] | {q["pl_event"]})
+        rows = [dict(r) for r in self.db.execute(
+            f"SELECT q.*,p.receipt_utc,p.status,p.clock_warning FROM quotes q JOIN polls p USING(poll_id) WHERE q.pl_event IN ({','.join('?' * len(events))}) AND q.book=? "
+            "AND q.market='total' AND p.completed_utc IS NOT NULL ORDER BY p.rowid DESC LIMIT 800", (*events, book))]
+        window = [r for r in rows if r["commence_utc"] and 0 < seconds(tip, r["receipt_utc"]) <= POLICY["close_window_seconds"]]
+        copies = Counter(r["poll_id"] for r in window)
+        good = next((r for r in window if copies[r["poll_id"]] == 1 and stamp(r["receipt_utc"]) > stamp(o["quote_receipt_utc"]) and usable(r, r)), None)
+        self.closed[key] = tip
+        self.closes.add("close", game_id=gid, book=book, status="proxy" if good else "missing", tip_utc=tip, revised=any(
+            e["body"]["game_id"] == gid and e["body"]["book"] == book for e in self.closes.entries), receipt_utc=good and good["receipt_utc"],
+            quote=good and {k: good[k] for k in TERMS}, polls_in_window=len(copies), stake=0)
 
     def counts(self):
         """Counts and failures only. Nothing here says how any forecast did."""
         f = [o for (_, b), o in self.first.items() if b == POLICY["primary_book"]]
         out = dict(first_quotes=len(f), eligible=sum(o["eligible"] for o in f), reasons=dict(Counter(o["reason"] for o in f if o["reason"])),
-                   unmapped_listings=len(self.stray), closes_due=len(self.closed), closes_missing=sum(e["body"]["status"] == "missing" for e in self.closes.entries))
+                   unmapped_listings=len(self.stray), closes_due=len(self.closed), closes_missing=sum(b["status"] == "missing" for b in {(e["body"]["game_id"], e["body"]["book"]): e["body"] for e in self.closes.entries}.values()),
+                   engine_errors=sum(e["kind"] == "engine_error" for e in self.opp.entries))
         for m in self.active:
             k = Counter(e["kind"] for e in self.model[m].entries)
             out[m] = dict(activated_utc=self.active[m]["activated_utc"], forecasts=k["forecast"], abstained=k["abstain"],
@@ -366,6 +437,21 @@ def code_state():
     return dict(commit=commit, files_sha256=digest({str(p.relative_to(ROOT)): sha256(p.read_bytes()).hexdigest() for p in files}), policy_sha256=digest(POLICY))
 
 
+def core_code():
+    return {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in CORE}
+
+
+def same_rules(entries, policy=None, code=None):
+    """The rules never change after registration. Code that decides may change only through a recorded amendment."""
+    reg = next(e["body"] for e in entries if e["kind"] == "registration")
+    if digest(policy or POLICY) != reg["policy_sha256"]:
+        raise SystemExit(f"{reg['model']}: policy.json is not the registered one; not starting")
+    agreed = next((e["body"]["core_sha256"] for e in reversed(entries) if e["kind"] in ("registration", "amendment")), None)
+    code = code or core_code()
+    if agreed != code:
+        raise SystemExit(f"{reg['model']}: {', '.join(k for k in code if (agreed or {}).get(k) != code[k])} changed since registration; record it with activate --amend")
+
+
 def live(max_seconds=None):
     from .ingest import match, schedule
     v5 = None
@@ -373,7 +459,9 @@ def live(max_seconds=None):
         from research_v5.study.scorer import load
         v5 = load(OPS / "frozen/v5_frozen.json", V5_SHA)
     engine = Engine(match=match, schedule=schedule, v5=v5)
-    engine.opp.add("engine_start", code=code_state())
+    for m in engine.active:
+        same_rules(engine.model[m].entries)
+    engine.opp.add("engine_start", code=code_state(), heads=heads(OPS / "journal"))
     began, checked, wrote = time.monotonic(), 0., 0.
     print("engine started", json.dumps(engine.counts()), flush=True)
     while (max_seconds is None or time.monotonic() - began < max_seconds) and not (OPS / "engine.pause").exists():

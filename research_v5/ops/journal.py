@@ -44,6 +44,26 @@ def read(folder):
     return out
 
 
+def heads(folder):
+    """{stream: (number, hash) of its last entry}. Published twice a day, so that removing the end of a journal later would show."""
+    out = {}
+    for d in sorted(p for p in Path(folder).iterdir() if p.is_dir()) if Path(folder).exists() else []:
+        files = sorted(d.glob("*.jsonl"))
+        lines = files[-1].read_bytes().split(b"\n")[:-1] if files else []
+        if lines:
+            r = json.loads(lines[-1])
+            out[d.name] = (r["seq"], r["h"])
+    return out
+
+
+def missing_anchors(folder, anchors):
+    """Published (stream, number, hash) rows that the journals no longer contain."""
+    have = {}
+    for stream in {a[0] for a in anchors}:
+        have[stream] = {e["seq"]: e["h"] for e in read(Path(folder) / stream)} if (Path(folder) / stream).exists() else {}
+    return [a for a in anchors if have[a[0]].get(int(a[1])) != a[2]]
+
+
 class Journal:
     """The caller must hold the engine lock: one writer."""
 
@@ -69,7 +89,8 @@ class Journal:
         t = self.clock()
         r = dict(seq=self.seq + 1, kind=kind, recorded_utc=iso(t), prev=self.head, body=body)
         r["h"] = digest(r)
-        with (self.folder / f"{t:%Y-%m}.jsonl").open("ab") as f:
+        last = max((p.name for p in self.folder.glob("*.jsonl")), default="")
+        with (self.folder / max(last, f"{t:%Y-%m}.jsonl")).open("ab") as f:       # a clock stepping back must not reopen an older file
             f.write(pack(r).encode() + b"\n")
             f.flush()
             os.fsync(f.fileno())

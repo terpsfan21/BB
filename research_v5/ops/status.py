@@ -80,6 +80,12 @@ def build(started=None):
     return out
 
 
+def shown(firsts):
+    """DraftKings' first line, and other books' only if they came no later. A later line would show which way the market is moving."""
+    dk = min((b["quote_receipt_utc"] for b in firsts if b["book"] == POLICY["primary_book"]), default="9")
+    return [b for b in firsts if b["quote_receipt_utc"] <= dk]
+
+
 def monitor(ahead=5):
     """First observed line of each coming game, next to the basketball projection that was sealed before it."""
     from .ingest import schedule
@@ -112,7 +118,7 @@ def monitor(ahead=5):
         quotes = [dict(book=b["book"], line=b["quote"]["point"], over=b["quote"]["price1"], under=b["quote"]["price2"], first_seen_utc=b["quote_receipt_utc"],
                        book_time_utc=b["quote"]["book_ts_utc"], decision_seconds=round((dt.datetime.fromisoformat(b["decided_utc"].replace("Z", "+00:00")) - dt.datetime.fromisoformat(b["quote_receipt_utc"].replace("Z", "+00:00"))).total_seconds(), 1),
                        eligible=b["eligible"], reason=b["reason"], **{m: kinds.get((m, g["game_id"], b["book"]), "not registered" if m not in active else "none") for m in ("v3", "v4", "v5")})
-                  for b in firsts.get(g["game_id"], [])]
+                  for b in shown(firsts.get(g["game_id"], []))]
         rows.append(dict(game_id=g["game_id"], away=g["team1"], home=g["team2"], tip_utc=tip, quotes=quotes, state=x["status"] if x else "not built yet", state_reason=x["reason"] if x else None,
                          state_sealed_utc=x["asof"] if x else None, projection=round(x["pre_model"], 1) if x and x["status"] == "ready" else None,
                          ratings_dated=min(r["rated"] for r in x["ratings"]) if x and x["status"] == "ready" else None))

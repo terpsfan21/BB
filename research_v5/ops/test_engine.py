@@ -12,8 +12,8 @@ from research_v5.ops.journal import Journal, Damaged, iso, read
 
 T0 = dt.datetime(2027, 1, 15, 18, 0, 0, tzinfo=dt.timezone.utc)
 TIP = "2027-01-17T00:00:00Z"
-GAMES = {("away u", "home u"): dict(game_id="1", tip_utc=TIP, team1="Away", team2="Home", flipped=False),
-         ("lost u", "found u"): dict(game_id="2", tip_utc=TIP, team1="Lost", team2="Found", flipped=False)}
+GAMES = {("away u", "home u"): dict(game_id="1", date="2027-01-16", tip_utc=TIP, team1="Away", team2="Home", flipped=False),
+         ("lost u", "found u"): dict(game_id="2", date="2027-01-16", tip_utc=TIP, team1="Lost", team2="Found", flipped=False)}
 
 
 def state(game="1", asof=T0 - dt.timedelta(hours=5), offset=2.0):
@@ -132,7 +132,7 @@ def test_restart_does_not_turn_a_missed_opener_into_a_new_one(w):
     w.engine = engine
     w.start()
     o, = w.entries("opportunities", "first")
-    assert o["reason"] == "listed_while_engine_was_down"
+    assert o["reason"] == "late_decision" and o["eligible"] is False
     w.start()
     assert len(w.entries("opportunities", "first")) == 1
 
@@ -250,3 +250,88 @@ def test_journal_detects_edits_and_repairs_only_a_torn_last_line(tmp_path):
 def test_one_engine_at_a_time(w):
     with pytest.raises(SystemExit):
         E.Engine(w.ops, w.file, match=lambda *a: None, clock=lambda: w.t)
+
+
+def test_rules_are_fixed_at_registration_and_code_changes_are_recorded():
+    from research_v4.pregame.pricing import digest
+    code = E.core_code()
+    reg = dict(kind="registration", body=dict(model="v3", policy_sha256=digest(E.POLICY), core_sha256=code))
+    E.same_rules([reg])
+    with pytest.raises(SystemExit, match="policy.json"):
+        E.same_rules([reg], policy=dict(E.POLICY, signal_threshold_points=2.))
+    other = dict(code, **{"research_v5/ops/engine.py": "x"})
+    with pytest.raises(SystemExit, match="engine.py changed"):
+        E.same_rules([reg], code=other)
+    E.same_rules([reg, dict(kind="amendment", body=dict(core_sha256=other))], code=other)
+
+
+LOST = dict(away="lost u", home="found u", pl_event="e2")
+
+
+def reasons(w):
+    return {o["game_id"]: o["reason"] for o in w.entries("opportunities", "first") if o["book"] == "DraftKings"}
+
+
+def test_a_book_that_was_out_proves_no_absence(w):
+    w.poll([LOST])
+    w.poll([dict(LOST, book="FanDuel")])                    # DraftKings gone from the whole feed
+    w.poll([LOST, {}])
+    assert reasons(w)["1"] == "book_was_out"
+
+
+def test_first_line_after_an_empty_night_is_a_real_opener(w):
+    w.poll([], status="empty")
+    w.poll([{}])
+    assert reasons(w) == {"1": None}
+
+
+def test_missed_polls_are_read_after_a_restart_and_never_eligible(w):
+    w.poll([LOST])
+    w.engine.lock.close()
+    w.engine = None
+    w.poll([LOST, {}])
+    w.poll([LOST, {}])
+    w.start()
+    w.poll([LOST, {}])
+    assert reasons(w)["1"] == "late_decision" and len(w.entries("opportunities", "first")) == 2
+
+
+def test_restart_after_a_game_without_a_line_and_one_without_a_tip(w, monkeypatch):
+    monkeypatch.setitem(GAMES, ("lost u", "found u"), dict(GAMES["lost u", "found u"], tip_utc=None))
+    w.poll([{}])
+    w.poll([], after=3 * 86400, status="empty")
+    assert reasons(w) == {"1": None, "2": "no_listing_by_tip"}
+    w.start()
+    w.poll([], status="empty")
+    assert len(w.entries("opportunities", "first")) == 2 and len(w.entries("closes", "close")) == 1
+
+
+def test_one_bad_record_does_not_stop_the_others(w):
+    real = w.engine.match
+    w.engine.match = lambda a, h, t: dict(real(a, h, t), tip_utc="not a time") if a == "lost u" else real(a, h, t)
+    w.poll([LOST, {}])
+    assert reasons(w) == {"1": None, "2": "engine_error"} and w.engine.counts()["engine_errors"] == 1
+    w.poll([dict(tip=None), dict(LOST, tip=None)])
+    w.poll([], after=3 * 86400, status="empty")
+    assert w.entries("closes", "close")[0]["game_id"] == "1"
+
+
+def test_state_built_for_another_date_is_not_used(w):
+    w.write_state(dict(state("2"), tip_utc="2027-01-15T00:00:00Z"), name="b")
+    w.poll([{}])                                            # registers the state file
+    w.poll([{}, LOST])
+    assert reasons(w)["2"] == "state_for_another_date" and w.entries("v3", "abstain")[0]["reason"] == "state_for_another_date"
+
+
+def test_a_postponed_game_gets_a_later_close(w):
+    tip = dt.datetime(2027, 1, 17, tzinfo=dt.timezone.utc)
+    later = iso(tip + dt.timedelta(hours=20))
+    w.poll([{}])
+    w.poll([dict(point=142.)], after=(tip - w.t).total_seconds() - 100)
+    w.poll([], status="empty", after=300)
+    w.poll([dict(pl_event="new id", tip=later, point=143.)], after=400)
+    w.poll([dict(pl_event="new id", tip=later, point=146.)], after=20 * 3600 - 700)
+    w.poll([], status="empty", after=600)
+    c = w.entries("closes", "close")
+    assert [(x["revised"], x["quote"]["point"]) for x in c] == [(False, 142.), (True, 146.)]
+    assert w.engine.counts()["closes_due"] == 1

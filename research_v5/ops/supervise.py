@@ -1,6 +1,6 @@
 """Run one shift of the whole paper-trading host in the foreground.
 
-    python -m research_v5.ops.supervise --max-seconds 3300 --wait 3600
+    python -m research_v5.ops.supervise --max-seconds 3300 --wait 3900
 
 One supervisor works and one may wait. The waiting one takes over the moment the working one ends its shift, which
 happens right after a poll, so no two-minute slot is lost. It starts and watches the collector and the engine, and runs
@@ -52,19 +52,49 @@ def host_id():
     return path.read_text().strip()
 
 
-def lease_holder():
-    """Another machine that renewed its lease recently, according to the private repository."""
-    r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
-    branch = r.stdout.strip()
-    f = subprocess.run(["git", "-C", str(REPO), "fetch", "-q", "origin", branch], capture_output=True, text=True, timeout=120)
-    if f.returncode:
-        raise SystemExit("cannot read the lease on the private repository: " + f.stderr.strip()[-200:])
-    r = subprocess.run(["git", "-C", str(REPO), "show", "FETCH_HEAD:data/raw/v5_ops/lease.json"], capture_output=True, text=True)
-    if r.returncode:
-        return None
-    lease = json.loads(r.stdout)
-    age = (now() - dt.datetime.fromisoformat(lease["renewed_utc"].replace("Z", "+00:00"))).total_seconds()
-    return lease if lease["host"] != host_id() and lease.get("released") is not True and age < LEASE_SECONDS else None
+def remote_lease(tries=3):
+    """The lease in the private repository. When that cannot be read, this host's own lease from the last 100 minutes stands in for it."""
+    error = ""
+    for k in range(tries):
+        try:
+            branch = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True, timeout=30).stdout.strip()
+            f = subprocess.run(["git", "-C", str(REPO), "fetch", "-q", "origin", branch], capture_output=True, text=True, timeout=60)
+            if f.returncode == 0:
+                r = subprocess.run(["git", "-C", str(REPO), "show", "FETCH_HEAD:data/raw/v5_ops/lease.json"], capture_output=True, text=True, timeout=30)
+                return json.loads(r.stdout) if r.returncode == 0 else None
+            error = f.stderr.strip()[-200:]
+        except (subprocess.TimeoutExpired, ValueError) as e:
+            error = type(e).__name__
+        time.sleep(3 * k)
+    mine = status.load(OPS / "lease.json") or {}
+    if mine.get("host") == host_id() and since(mine.get("renewed_utc")) < LEASE_SECONDS:
+        say("the private repository cannot be read; going on with this host's own recent lease")
+        return mine
+    raise SystemExit("cannot read the lease on the private repository: " + error)
+
+
+def lease_holder(lease=...):
+    """Another machine that renewed its lease recently."""
+    lease = remote_lease() if lease is ... else lease
+    return lease if lease and lease["host"] != host_id() and lease.get("released") is not True and since(lease["renewed_utc"]) < LEASE_SECONDS else None
+
+
+def push_lease():
+    r = subprocess.run([sys.executable, "scripts/backup_private.py"], cwd=ROOT, capture_output=True, text=True, timeout=400)
+    say("lease pushed" if r.returncode == 0 else f"lease not pushed, code {r.returncode}")
+
+
+def claim(take_over):
+    """Nobody else may be polling, and the claim is visible to others before the first request."""
+    lease = remote_lease()
+    other = lease_holder(lease)
+    if other and not take_over:
+        raise SystemExit(f"another host holds the lease since {other['renewed_utc']}; not starting a second collector")
+    write_lease()
+    if not lease or lease["host"] != host_id():
+        push_lease()
+        if (other := lease_holder()) and not take_over:
+            raise SystemExit("another host claimed the lease at the same time; not starting a second collector")
 
 
 def write_lease(released=False):
@@ -165,7 +195,16 @@ def jobs(only=None):
     return [j for j in out if only is None or j.name in only]
 
 
+REGISTERED = []
+
+
 def registered():
+    if not REGISTERED and find_registration():
+        REGISTERED.append(1)
+    return bool(REGISTERED)
+
+
+def find_registration():
     return any((OPS / "journal" / m).glob("*.jsonl") for m in ("v3", "v4", "v5") if (OPS / "journal" / m).exists()) and any(
         '"kind":"registration"' in p.read_text() for m in ("v3", "v4", "v5") for p in (OPS / "journal" / m).glob("*.jsonl"))
 
@@ -199,14 +238,26 @@ def prune():
         db.close()
 
 
+def write_state(book):
+    tmp = STATE.with_suffix(".json.part")
+    tmp.write_text(json.dumps(book))
+    tmp.replace(STATE)
+
+
+def guarded(job):
+    """A report or a clean-up must never stop collection."""
+    try:
+        job()
+    except Exception as e:
+        say(getattr(job, "__name__", "job"), "failed:", type(e).__name__, str(e)[:100])
+
+
 def shift(seconds, take_over=False):
-    other = lease_holder()
-    if other and not take_over:
-        raise SystemExit(f"another host holds the lease since {other['renewed_utc']}; not starting a second collector")
+    claim(take_over)
     book = status.load(STATE) or {}
     book.update(pid=os.getpid(), shift_started_utc=iso(now()), shift_seconds=seconds)
     end = time.monotonic() + seconds
-    prune()
+    guarded(prune)
     collector = Child("collector", lambda: [sys.executable, "src/poll_propline.py", "--max-seconds", str(max(1, int(end - time.monotonic())))],
                       dict(PROPLINE_API_KEY=os.environ.get("PROPLINE_API_KEY", "proxy-injected"), CBB_AUDIT_V4="1"), OPS.parent / "propline/collector.log")
     engine = Child("engine", lambda: [sys.executable, "-m", "research_v5.ops.engine"])
@@ -214,7 +265,6 @@ def shift(seconds, take_over=False):
     stop = []
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
     say(f"shift of {seconds}s started, host {host_id()}")
-    write_lease()
     while not stop:
         code = collector.watch()
         if code == 0 and time.monotonic() >= end:
@@ -235,20 +285,16 @@ def shift(seconds, take_over=False):
             j.watch(book, start=time.monotonic() < end - 60)
         if time.monotonic() - wrote > 30:
             wrote = time.monotonic()
-            write_lease()
             book.update(updated_utc=iso(now()), collector_restarts=collector.restarts, engine_restarts=engine.restarts)
-            tmp = STATE.with_suffix(".json.part")
-            tmp.write_text(json.dumps(book))
-            tmp.replace(STATE)
-            try:
-                status.write()
-            except Exception as e:                          # a report must never stop collection
-                say("status failed", type(e).__name__, str(e)[:100])
+            for report in (write_lease, lambda: write_state(book), status.write):
+                guarded(report)
         time.sleep(0.5)
     time.sleep(0 if stop else 4)                            # the engine reads the last poll
     collector.stop()
     engine.stop()
-    return timed, book
+    if stop:
+        guarded(lambda: write_lease(released=True))
+    return timed, book, bool(stop)
 
 
 def main():
@@ -273,9 +319,11 @@ def main():
                 say("standing by")
                 waiting = True
             time.sleep(0.5)
-    timed, book = shift(a.max_seconds, a.take_over)
+    timed, book, stopped = shift(a.max_seconds, a.take_over)
     lock.close()                                            # the standby starts here
-    say("shift complete")
+    say("shift stopped" if stopped else "shift complete")
+    if stopped:
+        guarded(push_lease)                                 # another host may start at once, unless a standby here has taken over
     deadline = time.monotonic() + 600
     while any(j.p for j in timed) and time.monotonic() < deadline:
         for j in timed:

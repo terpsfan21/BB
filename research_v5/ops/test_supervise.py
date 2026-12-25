@@ -89,3 +89,46 @@ def test_coverage_counts_missing_slots():
             db.execute("INSERT INTO polls VALUES('odds',?,?,'x')", (base + i, "ok" if i != 7 else "timeout"))
     c = status.coverage(db, t, t + dt.timedelta(hours=1))
     assert c["expected"] == 30 and c["completed"] == 26 and [g["slots"] for g in c["gaps"]] == [2, 1, 1]
+
+
+def lease(host, age, released=False):
+    return dict(host=host, renewed_utc=S.iso(S.now() - dt.timedelta(seconds=age)), released=released)
+
+
+@pytest.mark.parametrize("own,ok", [(lease("me", 600), True), (lease("me", 7200), False), (lease("other", 60), False), (None, False)])
+def test_an_unreachable_repository_stops_only_a_host_without_a_recent_lease(tmp_path, monkeypatch, own, ok):
+    repo = lease_repo(tmp_path, lease("me", 60))
+    subprocess.run(["git", "-C", str(repo), "remote", "set-url", "origin", str(tmp_path / "gone")], check=True)
+    monkeypatch.setattr(S, "REPO", repo)
+    monkeypatch.setattr(S, "OPS", tmp_path)
+    monkeypatch.setattr(S, "host_id", lambda: "me")
+    monkeypatch.setattr(S.time, "sleep", lambda s: None)
+    if own:
+        (tmp_path / "lease.json").write_text(json.dumps(own))
+    if ok:
+        assert S.lease_holder() is None
+    else:
+        with pytest.raises(SystemExit, match="cannot read the lease"):
+            S.lease_holder()
+
+
+def test_a_new_host_shows_its_claim_before_it_polls(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "OPS", tmp_path)
+    monkeypatch.setattr(S, "host_id", lambda: "me")
+    pushed = []
+    monkeypatch.setattr(S, "push_lease", lambda: pushed.append(json.loads((tmp_path / "lease.json").read_text())["host"]))
+    answers = [lease("old", 9000), lease("me", 0)]
+    monkeypatch.setattr(S, "remote_lease", lambda: answers.pop(0))
+    S.claim(False)
+    assert pushed == ["me"]
+    answers[:] = [lease("old", 9000), lease("other", 5)]
+    with pytest.raises(SystemExit, match="same time"):
+        S.claim(False)
+    answers[:] = [lease("me", 60)]
+    S.claim(False)                                          # an ordinary shift change pushes nothing
+    assert len(pushed) == 2
+
+
+def test_a_failing_report_does_not_stop_the_shift(capsys):
+    S.guarded(lambda: 1 / 0)
+    assert "ZeroDivisionError" in capsys.readouterr().out
