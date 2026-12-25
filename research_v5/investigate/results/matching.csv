@@ -1,0 +1,6 @@
+book,season,n,duplicate_games,duplicate_events,tip_date_matches,moves_over_8,open_far_from_F,close_far_from_F,wrong_pairing_far,open_far_close_near,peer_games,open_off_peers_by_8,close_off_peers_by_8,rematches,rematch_r,rematch_r_shuffled,acc_V3,acc_V3_no_outliers,acc_V4,acc_V4_no_outliers
+DraftKings,2024,4636,0,0,0.99892,20,3,11,0.19953,0,4636,1,1,1030,0.88586,-0.00709,0.61859,0.61719,0.63321,0.63188
+DraftKings,2026,4376,0,0,1.0,26,1,1,0.25457,1,3938,7,3,1197,0.88672,-0.02744,0.74373,0.74299,0.75944,0.75853
+ESPN BET,2024,4650,0,0,0.99892,19,4,10,0.19699,0,4635,13,0,978,0.87682,0.0334,0.61254,0.61081,0.63399,0.63237
+ESPN BET,2025,5282,0,0,0.99962,30,8,10,0.20144,5,0,0,0,1186,0.89074,-0.01273,0.6277,0.62568,0.6402,0.63827
+ESPN BET,2026,1187,0,0,0.99916,17,17,21,0.20725,3,904,4,0,3,,,0.64412,0.64108,0.62941,0.62612

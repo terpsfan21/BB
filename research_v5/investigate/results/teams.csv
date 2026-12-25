@@ -1,0 +1,41 @@
+book,season,measure,teams,value,null_p95
+DraftKings,2024,half-season persistence of team mean raw move,349,0.35836,0.08008
+DraftKings,2024,half-season persistence of team mean V3 error,349,0.39968,0.08697
+DraftKings,2024,V3 share of teams above 50%,352,0.8267,
+DraftKings,2024,V3 10th percentile team accuracy,352,0.46667,
+DraftKings,2024,V3 median team accuracy,352,0.62069,
+DraftKings,2024,V3 team accuracy sd beyond sampling,352,0.04565,
+DraftKings,2024,V4 share of teams above 50%,352,0.85227,
+DraftKings,2024,V4 10th percentile team accuracy,352,0.48548,
+DraftKings,2024,V4 median team accuracy,352,0.63246,
+DraftKings,2024,V4 team accuracy sd beyond sampling,352,0.05039,
+DraftKings,2026,half-season persistence of team mean raw move,365,0.36957,0.08638
+DraftKings,2026,half-season persistence of team mean V3 error,365,0.30476,0.08535
+DraftKings,2026,V3 share of teams above 50%,365,0.96986,
+DraftKings,2026,V3 10th percentile team accuracy,365,0.60348,
+DraftKings,2026,V3 median team accuracy,365,0.75,
+DraftKings,2026,V3 team accuracy sd beyond sampling,365,0.04677,
+DraftKings,2026,V4 share of teams above 50%,365,0.98904,
+DraftKings,2026,V4 10th percentile team accuracy,365,0.625,
+DraftKings,2026,V4 median team accuracy,365,0.7619,
+DraftKings,2026,V4 team accuracy sd beyond sampling,365,0.03177,
+ESPN BET,2024,half-season persistence of team mean raw move,358,0.25861,0.08418
+ESPN BET,2024,half-season persistence of team mean V3 error,358,0.36317,0.08565
+ESPN BET,2024,V3 share of teams above 50%,362,0.78177,
+ESPN BET,2024,V3 10th percentile team accuracy,362,0.47368,
+ESPN BET,2024,V3 median team accuracy,362,0.6087,
+ESPN BET,2024,V3 team accuracy sd beyond sampling,362,0.04282,
+ESPN BET,2024,V4 share of teams above 50%,362,0.85083,
+ESPN BET,2024,V4 10th percentile team accuracy,362,0.5,
+ESPN BET,2024,V4 median team accuracy,362,0.62963,
+ESPN BET,2024,V4 team accuracy sd beyond sampling,362,0.03448,
+ESPN BET,2025,half-season persistence of team mean raw move,364,0.2379,0.08879
+ESPN BET,2025,half-season persistence of team mean V3 error,364,0.35915,0.08568
+ESPN BET,2025,V3 share of teams above 50%,364,0.84615,
+ESPN BET,2025,V3 10th percentile team accuracy,364,0.47368,
+ESPN BET,2025,V3 median team accuracy,364,0.625,
+ESPN BET,2025,V3 team accuracy sd beyond sampling,364,0.06046,
+ESPN BET,2025,V4 share of teams above 50%,364,0.88462,
+ESPN BET,2025,V4 10th percentile team accuracy,364,0.5,
+ESPN BET,2025,V4 median team accuracy,364,0.63636,
+ESPN BET,2025,V4 team accuracy sd beyond sampling,364,0.05322,

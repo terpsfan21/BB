@@ -1,0 +1,5 @@
+book,season,peer,n,opener_differs,mean_abs_opener_gap,mean_abs_close_gap,acc_peer_gap,acc_V3_same_games,acc_V3_openers_equal,acc_V3_when_they_disagree,r_move_gap,r_move_V3,r_V3_gap,partial_r_move_V3
+DraftKings,2024,median of other books,4636,0.57183,0.60224,,0.72149,0.64417,0.58323,0.39866,0.45292,0.33347,0.27174,0.24521
+DraftKings,2026,Bovada (CBBD),3884,0.76674,1.05935,0.55085,0.75225,0.75735,0.70963,0.50803,0.53402,0.56887,0.36694,0.47415
+ESPN BET,2024,median of other books,4635,0.61985,0.62546,,0.6603,0.61468,0.60774,0.45005,0.43593,0.29393,0.17829,0.24415
+ESPN BET,2026,Bovada (CBBD),850,0.75765,1.18,0.52176,0.71067,0.67993,0.67429,0.45813,0.5615,0.37974,0.22844,0.31215

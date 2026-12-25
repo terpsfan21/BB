@@ -1,0 +1,94 @@
+book,season,model,metric,baseline,gain,lo,hi,n
+DraftKings,2024,V3,accuracy (points),persist,5.87361,3.15584,8.67377,4035
+DraftKings,2024,V3,MAE of close,drift_team,0.05186,-0.00205,0.109,4636
+DraftKings,2024,V3,MAE of close,unchanged,0.05649,-0.00111,0.12021,4636
+DraftKings,2024,V3,"log-loss, recalibrated",persist,0.02717,0.01387,0.04116,4035
+DraftKings,2024,V3,"log-loss, added to persist",persist,0.02497,0.01294,0.0379,4035
+DraftKings,2024,V3,CLV (points),persist,0.35181,0.22417,0.48465,4636
+DraftKings,2024,V4,accuracy (points),persist,7.33581,5.0024,9.57363,4035
+DraftKings,2024,V4,MAE of close,drift_team,0.08738,0.02894,0.14519,4636
+DraftKings,2024,V4,MAE of close,unchanged,0.09201,0.03085,0.1566,4636
+DraftKings,2024,V4,"log-loss, recalibrated",persist,0.03555,0.02053,0.05171,4035
+DraftKings,2024,V4,"log-loss, added to persist",persist,0.03266,0.01868,0.04803,4035
+DraftKings,2024,V4,CLV (points),persist,0.4038,0.28459,0.52401,4636
+DraftKings,2024,V5,accuracy (points),persist,7.26146,5.02921,9.56021,4035
+DraftKings,2024,V5,MAE of close,drift_team,0.07869,0.02211,0.13667,4636
+DraftKings,2024,V5,MAE of close,unchanged,0.08331,0.02303,0.14851,4636
+DraftKings,2024,V5,"log-loss, recalibrated",persist,0.03304,0.01871,0.04853,4035
+DraftKings,2024,V5,"log-loss, added to persist",persist,0.02965,0.01642,0.04404,4035
+DraftKings,2024,V5,CLV (points),persist,0.40854,0.28909,0.53231,4636
+DraftKings,2026,V3,accuracy (points),persist,9.4792,7.0122,12.17901,3629
+DraftKings,2026,V3,MAE of close,persist,0.14172,0.10472,0.18012,4376
+DraftKings,2026,V3,MAE of close,unchanged,0.2593,0.23006,0.28973,4376
+DraftKings,2026,V3,"log-loss, recalibrated",persist,0.08564,0.06273,0.10931,3629
+DraftKings,2026,V3,"log-loss, added to persist",persist,0.09394,0.07184,0.11475,3629
+DraftKings,2026,V3,CLV (points),persist,0.45658,0.3045,0.64118,4376
+DraftKings,2026,V4,accuracy (points),persist,11.04988,8.77129,13.38163,3629
+DraftKings,2026,V4,MAE of close,persist,0.26469,0.22061,0.3077,4376
+DraftKings,2026,V4,MAE of close,unchanged,0.38227,0.32608,0.43902,4376
+DraftKings,2026,V4,"log-loss, recalibrated",persist,0.11372,0.08585,0.14007,3629
+DraftKings,2026,V4,"log-loss, added to persist",persist,0.11389,0.08614,0.13945,3629
+DraftKings,2026,V4,CLV (points),persist,0.53336,0.3891,0.70162,4376
+DraftKings,2026,V5,accuracy (points),persist,10.33343,7.89249,12.85386,3629
+DraftKings,2026,V5,MAE of close,persist,0.21874,0.18191,0.25272,4376
+DraftKings,2026,V5,MAE of close,unchanged,0.33632,0.29371,0.37998,4376
+DraftKings,2026,V5,"log-loss, recalibrated",persist,0.10723,0.08089,0.13225,3629
+DraftKings,2026,V5,"log-loss, added to persist",persist,0.10918,0.08347,0.1328,3629
+DraftKings,2026,V5,CLV (points),persist,0.50183,0.34945,0.67819,4376
+ESPN BET,2024,V3,accuracy (points),persist,1.98208,-0.6733,4.69192,3683
+ESPN BET,2024,V3,MAE of close,persist,-0.04026,-0.08661,0.00079,4650
+ESPN BET,2024,V3,MAE of close,unchanged,-0.00186,-0.06267,0.0511,4650
+ESPN BET,2024,V3,"log-loss, recalibrated",persist,0.00974,-0.00968,0.03412,3683
+ESPN BET,2024,V3,"log-loss, added to persist",persist,0.01419,0.00446,0.02449,3683
+ESPN BET,2024,V3,CLV (points),persist,0.15914,0.03663,0.28682,4650
+ESPN BET,2024,V4,accuracy (points),persist,4.12707,1.44957,6.81755,3683
+ESPN BET,2024,V4,MAE of close,persist,-0.00463,-0.05348,0.03706,4650
+ESPN BET,2024,V4,MAE of close,unchanged,0.03377,-0.03003,0.08622,4650
+ESPN BET,2024,V4,"log-loss, recalibrated",persist,0.01734,-0.00171,0.04016,3683
+ESPN BET,2024,V4,"log-loss, added to persist",persist,0.01275,0.00198,0.02409,3683
+ESPN BET,2024,V4,CLV (points),persist,0.22796,0.10572,0.35142,4650
+ESPN BET,2024,V5,accuracy (points),persist,3.20391,0.508,5.82256,3683
+ESPN BET,2024,V5,MAE of close,persist,-0.01413,-0.06231,0.02724,4650
+ESPN BET,2024,V5,MAE of close,unchanged,0.02428,-0.03841,0.07749,4650
+ESPN BET,2024,V5,"log-loss, recalibrated",persist,0.01518,-0.00404,0.03903,3683
+ESPN BET,2024,V5,"log-loss, added to persist",persist,0.01457,0.00403,0.02571,3683
+ESPN BET,2024,V5,CLV (points),persist,0.20344,0.08554,0.323,4650
+ESPN BET,2025,V3,accuracy (points),persist,1.20098,-0.49734,2.81162,4080
+ESPN BET,2025,V3,MAE of close,persist,-0.01123,-0.04835,0.02163,5282
+ESPN BET,2025,V3,MAE of close,unchanged,0.02859,-0.00318,0.05706,5282
+ESPN BET,2025,V3,"log-loss, recalibrated",persist,0.00839,-0.00058,0.01657,4080
+ESPN BET,2025,V3,"log-loss, added to persist",persist,0.02572,0.01571,0.03541,4080
+ESPN BET,2025,V3,CLV (points),persist,0.05452,0.00209,0.10541,5282
+ESPN BET,2025,V4,accuracy (points),persist,2.45098,0.26138,4.4241,4080
+ESPN BET,2025,V4,MAE of close,persist,0.0104,-0.0298,0.04688,5282
+ESPN BET,2025,V4,MAE of close,unchanged,0.05021,0.01011,0.08743,5282
+ESPN BET,2025,V4,"log-loss, recalibrated",persist,0.01454,0.00349,0.02533,4080
+ESPN BET,2025,V4,"log-loss, added to persist",persist,0.0266,0.01628,0.03679,4080
+ESPN BET,2025,V4,CLV (points),persist,0.08822,0.01823,0.15433,5282
+ESPN BET,2025,V5,accuracy (points),persist,2.40196,0.2591,4.47296,4080
+ESPN BET,2025,V5,MAE of close,persist,0.00651,-0.03203,0.04017,5282
+ESPN BET,2025,V5,MAE of close,unchanged,0.04633,0.01133,0.07826,5282
+ESPN BET,2025,V5,"log-loss, recalibrated",persist,0.01319,0.0029,0.02294,4080
+ESPN BET,2025,V5,"log-loss, added to persist",persist,0.0274,0.01688,0.03775,4080
+ESPN BET,2025,V5,CLV (points),persist,0.0852,0.01952,0.14685,5282
+ESPN BET,2026,V3,accuracy (points),price_wf,7.7451,-2.19124,15.27778,1020
+ESPN BET,2026,V3,accuracy (points),persist,8.92157,-0.79681,16.28788,1020
+ESPN BET,2026,V3,MAE of close,drift_team,0.09813,-0.13137,0.30926,1187
+ESPN BET,2026,V3,MAE of close,unchanged,0.09919,-0.14052,0.31374,1187
+ESPN BET,2026,V3,"log-loss, recalibrated",persist,0.02391,0.0,0.04618,1020
+ESPN BET,2026,V3,"log-loss, added to persist",persist,0.00433,-0.01923,0.02966,1020
+ESPN BET,2026,V3,CLV (points),price_wf,0.49368,-0.11529,1.00165,1187
+ESPN BET,2026,V4,accuracy (points),price_wf,6.27451,-2.71084,13.69485,1020
+ESPN BET,2026,V4,accuracy (points),persist,7.45098,-1.99203,13.88889,1020
+ESPN BET,2026,V4,MAE of close,drift_team,0.03899,-0.16213,0.20107,1187
+ESPN BET,2026,V4,MAE of close,unchanged,0.04006,-0.17128,0.23126,1187
+ESPN BET,2026,V4,"log-loss, recalibrated",persist,0.01701,0.0,0.03604,1020
+ESPN BET,2026,V4,"log-loss, added to persist",persist,0.0033,-0.00715,0.01577,1020
+ESPN BET,2026,V4,CLV (points),price_wf,0.4246,-0.18227,1.00247,1187
+ESPN BET,2026,V5,accuracy (points),price_wf,8.13725,-1.99203,15.83333,1020
+ESPN BET,2026,V5,accuracy (points),persist,9.31373,-0.59761,17.04545,1020
+ESPN BET,2026,V5,MAE of close,drift_team,0.07543,-0.14399,0.26413,1187
+ESPN BET,2026,V5,MAE of close,unchanged,0.0765,-0.15315,0.28451,1187
+ESPN BET,2026,V5,"log-loss, recalibrated",persist,0.02062,0.0,0.03984,1020
+ESPN BET,2026,V5,"log-loss, added to persist",persist,0.00394,-0.01311,0.023,1020
+ESPN BET,2026,V5,CLV (points),price_wf,0.51559,-0.1086,1.04613,1187

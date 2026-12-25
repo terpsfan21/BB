@@ -1,0 +1,6 @@
+book,season,archive_rows,explicit_close,open_missing,open_price_missing,open_equals_close,open_close_and_prices_equal,duplicate_book_rows,graded,not_graded,not_graded_unchanged,graded_unchanged,not_graded_mean_abs,graded_mean_abs,cbbd_games,cbbd_same_open,cbbd_same_close,cbbd_open_absdiff,cbbd_close_absdiff,swapped,open_matches_their_close_only,acc_V3_cbbd_labels,acc_V3_same_games
+DraftKings,2024,5326,0.94912,0.0,0.0,0.1274,0.05796,0,4636,419,0.10263,0.12964,1.7148,1.78904,0,,,,,0,0,,
+DraftKings,2026,4790,0.99311,0.0,0.00021,0.17196,0.04541,0,4376,381,0.18635,0.1707,1.96588,2.0192,4071,0.92704,0.72906,0.11643,0.36551,2,11,0.73061,0.74608
+ESPN BET,2024,5308,0.95234,0.0,0.0,0.20811,0.0815,0,4650,405,0.20988,0.20796,1.76543,1.76043,0,,,,,0,0,,
+ESPN BET,2025,5762,1.0,0.0,0.0,0.22874,0.08851,0,5282,480,0.24167,0.22757,1.62292,1.54392,1591,0.88812,0.98743,0.18228,0.01446,0,0,0.64749,0.64654
+ESPN BET,2026,1261,0.98573,0.0,0.0,0.13918,0.05068,0,1187,56,0.10714,0.14069,2.64286,2.50042,1068,0.67135,0.76404,0.53558,0.30243,1,9,0.6228,0.64169

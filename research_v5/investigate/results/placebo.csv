@@ -1,0 +1,41 @@
+book,season,model,test,observed,null_mean,null_p95,null_max,p,draws
+DraftKings,2024,V3,labels shuffled within week,0.61859,0.5076,0.51995,0.52937,0.0005,2000
+DraftKings,2024,V3,labels shuffled within date,0.61859,0.51797,0.53036,0.54275,0.0005,2000
+DraftKings,2024,V4,labels shuffled within week,0.63321,0.50327,0.51549,0.52813,0.0005,2000
+DraftKings,2024,V4,labels shuffled within date,0.63321,0.51367,0.52639,0.53928,0.0005,2000
+DraftKings,2024,persist,labels shuffled within week,0.55985,0.49252,0.50435,0.52193,0.0005,2000
+DraftKings,2024,persist,labels shuffled within date,0.55985,0.49197,0.50384,0.52069,0.0005,2000
+DraftKings,2026,V3,labels shuffled within week,0.74373,0.5103,0.52384,0.54064,0.0005,2000
+DraftKings,2026,V3,labels shuffled within date,0.74373,0.51697,0.53017,0.54175,0.0005,2000
+DraftKings,2026,V4,labels shuffled within week,0.75944,0.51033,0.52384,0.53734,0.0005,2000
+DraftKings,2026,V4,labels shuffled within date,0.75944,0.51679,0.53045,0.54147,0.0005,2000
+DraftKings,2026,persist,labels shuffled within week,0.64894,0.50408,0.51722,0.52935,0.0005,2000
+DraftKings,2026,persist,labels shuffled within date,0.64894,0.50786,0.52108,0.53403,0.0005,2000
+ESPN BET,2024,V3,labels shuffled within week,0.61254,0.50885,0.52186,0.53435,0.0005,2000
+ESPN BET,2024,V3,labels shuffled within date,0.61254,0.51337,0.52593,0.54059,0.0005,2000
+ESPN BET,2024,V4,labels shuffled within week,0.63399,0.50417,0.51724,0.53163,0.0005,2000
+ESPN BET,2024,V4,labels shuffled within date,0.63399,0.5099,0.52267,0.53408,0.0005,2000
+ESPN BET,2024,persist,labels shuffled within week,0.59272,0.4961,0.5091,0.52349,0.0005,2000
+ESPN BET,2024,persist,labels shuffled within date,0.59272,0.49725,0.51018,0.5262,0.0005,2000
+ESPN BET,2025,V3,labels shuffled within week,0.6277,0.50449,0.51716,0.52745,0.0005,2000
+ESPN BET,2025,V3,labels shuffled within date,0.6277,0.51094,0.52255,0.53505,0.0005,2000
+ESPN BET,2025,V4,labels shuffled within week,0.6402,0.50419,0.51618,0.52868,0.0005,2000
+ESPN BET,2025,V4,labels shuffled within date,0.6402,0.51105,0.52304,0.53505,0.0005,2000
+ESPN BET,2025,persist,labels shuffled within week,0.61569,0.50767,0.51985,0.53162,0.0005,2000
+ESPN BET,2025,persist,labels shuffled within date,0.61569,0.50853,0.52059,0.53627,0.0005,2000
+ESPN BET,2026,V3,labels shuffled within week,0.64412,0.51534,0.53922,0.56471,0.0005,2000
+ESPN BET,2026,V3,labels shuffled within date,0.64412,0.52362,0.54804,0.57745,0.0005,2000
+ESPN BET,2026,V4,labels shuffled within week,0.62941,0.50052,0.52549,0.55588,0.0005,2000
+ESPN BET,2026,V4,labels shuffled within date,0.62941,0.50611,0.53039,0.56373,0.0005,2000
+ESPN BET,2026,persist,labels shuffled within week,0.5549,0.49582,0.52157,0.55196,0.0005,2000
+ESPN BET,2026,persist,labels shuffled within date,0.5549,0.50299,0.52843,0.54804,0.0005,2000
+DraftKings,2024,V3,V3 refitted on labels shuffled within week,0.61859,0.50993,0.51799,0.52317,0.04762,20
+DraftKings,2024,V3,V3 refitted on fully shuffled labels,0.61859,0.49668,0.50364,0.50458,0.04762,20
+ESPN BET,2024,V3,V3 refitted on labels shuffled within week,0.61254,0.51544,0.52628,0.52783,0.04762,20
+ESPN BET,2024,V3,V3 refitted on fully shuffled labels,0.61254,0.51238,0.5181,0.51887,0.04762,20
+ESPN BET,2025,V3,V3 refitted on labels shuffled within week,0.6277,0.53364,0.54332,0.54681,0.04762,20
+ESPN BET,2025,V3,V3 refitted on fully shuffled labels,0.6277,0.53143,0.54016,0.54412,0.04762,20
+DraftKings,2026,V3,V3 refitted on labels shuffled within week,0.74373,0.53961,0.54576,0.54864,0.04762,20
+DraftKings,2026,V3,V3 refitted on fully shuffled labels,0.74373,0.52418,0.53471,0.53706,0.04762,20
+ESPN BET,2026,V3,V3 refitted on labels shuffled within week,0.64412,0.5276,0.54843,0.55588,0.04762,20
+ESPN BET,2026,V3,V3 refitted on fully shuffled labels,0.64412,0.45471,0.49265,0.53922,0.04762,20

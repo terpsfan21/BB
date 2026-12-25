@@ -1,0 +1,12 @@
+measure,value
+games with a first live number and an ESPN open field,436.0
+share where first seen equals the ESPN open field,0.92431
+same share when the launch is bracketed by polls,0.96978
+largest absolute difference,3.0
+mean absolute difference,0.09862
+last live number equals the ESPN close field,0.90859
+mean absolute difference at the close,0.09695
+median hours from first number to tip,24.195
+10th percentile hours to tip,17.9
+90th percentile hours to tip,28.51667
+share first seen at DraftKings before the three other polled books,0.99541
