@@ -1,0 +1,56 @@
+# Handoff: paper-trading host and V5 research
+
+Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
+runs, what was found, and what is still open.
+
+## Where things are
+
+| Thing | Place |
+|---|---|
+| Code | `terpsfan21/BB`, branch `claude/blissful-albattani-l3tll5` (not merged into the default branch) |
+| Private records | `terpsfan21/bb-private-data`, same branch name. Its `main` has been stale since December 21 |
+| Host | One Claude cloud session, worktree `/home/user/BB-v5`, private clone `/home/user/bb-private-data` |
+| Restart | Hourly scheduled task "CBB paper-trading host check", bound to that session |
+| Dashboard | https://claude.ai/artifact/LohEgkLZzWYcazRwXccpQy, visible to the owner only |
+| Experiments | `registry.csv`, one row per question, all 39 |
+
+Production V1 in `src/` and `frozen/`, the V2 holdout and the 2027-28 V3 registration were not changed. The collector and
+availability files in `src/` gained the version 4 audit switch, which is off unless `CBB_AUDIT_V4=1`, and a time limit.
+
+## What went wrong with the odds data
+
+* The collector ran in the older "Torvik" cloud session as a two-hour background task. Its last poll there was December 24,
+  12:22 UTC. The hourly routine that renewed it had been switched off at 12:17 UTC. The API quota was not the cause.
+* Before that, no run was scheduled overnight, so every night had a gap of 4.4 to 5.8 hours, and shorter gaps came from the
+  two-hour limit. On full days 48% to 63% of two-minute slots were collected (`ops/archive_quality.csv`).
+* Backups stopped on December 21 because another clone pushed first. Every later push was rejected while the old script still
+  printed "pushed". The new script merges, retries, compares the remote commit and fails loudly.
+* 319,461 odds rows from December 21 to 24 were recovered from the old host. December 24, 12:22 UTC to December 25,
+  21:18 UTC was never collected and cannot be recovered.
+
+## What the research found
+
+All of it uses seasons that V3 and V4 were built on. Nothing here is an untouched test.
+
+* **V5.** Thirteen variants of combining V3 and V4 were tested. None convincingly beats its parents. V4 has the smallest error in
+  predicting the close (1.668 points against 1.746 for V3 and 1.901 for an unchanged line, both seasons). No difference in return survives
+  correction for the number of tests. See [study/README.md](study/README.md).
+* **Agreement.** Picks where both models reach one point on the same side returned 8.2% on 1,745 picks, against 8.0% on V3's 2,176 and 5.7%
+  on V4's 2,953. Against the same number of V4's or V3's largest forecasts there is no reliable gain. In 2026 it kept 881 of V3's 886
+  picks. It is registered as V5 because it needs no fitted numbers, not because it won.
+* **75.9% in 2026.** It reproduces and no leak was found. V3's link with the final score did not improve (correlation with final minus
+  opener .098 in 2024, .093 in 2026). The closing line absorbed 48% of V3's signal in 2024 and 95% in 2026. About 40% of the rise is larger
+  moves, mostly because 2026 has no half-point moves. A rule with no basketball data also rose, 56.0% to 64.9%. December's live lines behave less like 2026,
+  so 74 to 76% should not be expected. See [investigate/README.md](investigate/README.md).
+
+## Limits that remain
+
+* **Hosting.** The host is a Claude cloud session. It is not a server. If its container is replaced, polling stops until the next hourly
+  check restores it, and the gap stays in the record. The checks use the plan's included allowance; when that runs out, they stop.
+  An always-on machine of the owner's would remove this. The owner's computer was not reachable from the session. GitHub Actions
+  would need the PropLine key stored as a secret by the owner, and is not suited to a continuous two-minute poll.
+* **Old routines.** "CBB data capture" and the V1 forward-log routine are off and must stay off as written: both start a second
+  collector. V1 predictions run from this host. GitHub grades V1 on the default branch, so new V1 rows are graded after a merge.
+* **Ratings.** No ratings copy exists for December 24 and 25. States built before the next morning copy use December 23 ratings and say so.
+* **Early V4.** Torvik's daily archive no longer serves past dates, so V4's records this season start on December 8. It grows weekly to its 1,100 cap.
+* **Sample size.** One season will probably be a pilot for V5 against its parents.
