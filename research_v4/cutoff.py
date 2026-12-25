@@ -7,6 +7,7 @@ from research_v2.estimator import fit_grid,apply_head,GRID
 from research_v3.openers.study import base_mask,matrix
 from research_v3.evaluate import holm
 from scipy.stats import t
+from sklearn.linear_model import Ridge
 OUT=Path("work4")
 SRC=Path("work3/openers")
 def panel():
@@ -48,11 +49,13 @@ def run():
         assert np.isfinite(x.to_numpy()).all()
         for yr in (2024,2025,2026):
             tr=d.season<yr;te=d.season==yr
-            m=fit_grid(x.loc[tr],d.move_actual[tr])[GRID.index(priors.loc[yr])]
-            o.loc[te,'D'+str(lag)]=apply_head(m,x.loc[te])
+            z=((x-x[tr].mean())/x[tr].std().replace(0,1)).clip(-5,5)
+            m=Ridge(alpha=priors.loc[yr]*tr.sum()).fit(z.loc[tr],d.move_actual[tr])
+            o.loc[te,'D'+str(lag)]=m.predict(z.loc[te])
         o[o.season>=2024].to_parquet(OUT/'lagged.parquet',index=False)
         print(lag,flush=True)
     o=o[o.season>=2024].copy()
+    np.testing.assert_allclose(o.D4,pd.read_parquet(OUT/'candidates.parquet').query('season>=2024').G,atol=1e-8)
     o['blend_7_2']=(o.D7+o.D2)/2
     o['blend_4_1']=(o.D4+o.D1)/2
     rows=[]

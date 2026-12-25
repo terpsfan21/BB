@@ -1,0 +1,93 @@
+--- a/src/export_hub.py
++++ b/src/export_hub.py
+@@ -77,10 +77,12 @@
+ 
+ # ----------------------------------------------------------------------------- PropLine snapshot
+-def fetch_propline(quote_directory=None):
++def fetch_propline(quote_directory=None, *, audit=None):
+     """Append one pregame quote snapshot and return the row count and quota headers."""
+     h = {"User-Agent": "cbb-hub-export", "Accept": "application/json", "X-API-Key": os.environ.get("PROPLINE_API_KEY", "proxy-injected")}
++    if audit is not None:
++        audit.requesting(45)
+     with urllib.request.urlopen(urllib.request.Request(PL_URL, headers=h), timeout=45) as r:
+         quota = r.headers
+-        events = json.load(r)
++        events = json.load(r) if audit is None else audit.decode(r)
+     now = utc_now()
+     rows, odd = [], []                     # odd: quotes that never reach the archive, kept so they can be audited
+--- a/src/player_availability.py
++++ b/src/player_availability.py
+@@ -54,11 +54,13 @@
+ 
+ 
+-def fetch_availability(directory):
++def fetch_availability(directory, *, audit=None):
+     request = urllib.request.Request(URL, headers={
+         "User-Agent": "cbb-hub-collector", "Accept": "application/json",
+         "X-API-Key": os.environ["PROPLINE_API_KEY"],
+     })
++    if audit is not None:
++        audit.requesting(45)
+     with urllib.request.urlopen(request, timeout=45) as response:
+-        data = json.load(response)
++        data = json.load(response) if audit is None else audit.decode(response)
+         quota = response.headers
+     captured = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+--- a/src/poll_propline.py
++++ b/src/poll_propline.py
+@@ -49,5 +49,5 @@
+ 
+ 
+-def run_due_jobs(directory, state_file, state, jobs):
++def run_due_jobs(directory, state_file, state, jobs, audit=None):
+     for name, interval, fetch, destination in jobs:
+         now = time.time()
+@@ -61,5 +61,8 @@
+         save_state(state_file, state)
+         try:
+-            count, headers = fetch(directory / destination)
++            if audit is None:
++                count, headers = fetch(directory / destination)
++            else:
++                count, headers = audit.fetch(name, slot, interval, fetch, directory / destination)
+             state["pause_until"] = pause_until(headers, time.time())
+             print(f"PropLine {name}: {count} rows, {headers.get('X-Daily-Remaining', '?')} requests left", flush=True)
+@@ -71,4 +74,6 @@
+         except (URLError, TimeoutError, ValueError) as error:
+             print(f"PropLine {name} poll failed ({type(error).__name__}); preserving the last snapshot", flush=True)
++        if audit is not None:
++            state["pause_until"] = max(state.get("pause_until", 0), audit.hold)
+         save_state(state_file, state)
+ 
+@@ -85,12 +90,23 @@
+             raise SystemExit("A PropLine collector is already running")
+         state = json.loads(state_file.read_text()) if state_file.exists() else {}
+-        while True:
+-            run_due_jobs(directory, state_file, state, jobs)
+-            if once:
+-                return
+-            now = time.time()
+-            next_job = min((int(now) // interval + 1) * interval for _, interval, _, _ in jobs)
+-            wake = max(next_job, state.get("pause_until", 0))
+-            time.sleep(max(0.1, wake - now))
++        audit = None
++        if os.environ.get("CBB_AUDIT_V4") == "1":
++            import sys
++            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++            from research_v4.collector.telemetry import Audit
++            audit = Audit(directory.parent / "private_collector_v4", pause_until)
++            state["pause_until"] = max(state.get("pause_until", 0), audit.hold)
++        try:
++            while True:
++                run_due_jobs(directory, state_file, state, jobs, audit)
++                if once:
++                    return
++                now = time.time()
++                next_job = min((int(now) // interval + 1) * interval for _, interval, _, _ in jobs)
++                wake = max(next_job, state.get("pause_until", 0))
++                time.sleep(max(0.1, wake - now))
++        finally:
++            if audit is not None:
++                audit.close()
+ 
+ 
