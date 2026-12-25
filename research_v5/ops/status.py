@@ -37,6 +37,14 @@ def coverage(db, start, end, interval=120, job="odds"):
     return dict(expected=b - a, completed=len(good), ratio=round(len(good) / (b - a), 4) if b > a else None, duplicates=len(rows) - len({r[0] for r in rows}), gaps=gaps[-20:])
 
 
+def slots(db, first, closed, interval=120):
+    """One mark per two-minute slot over the last day, oldest first: 1 polled, 0 missed, - before this collector began."""
+    b = int(closed.timestamp()) // interval
+    good = {r[0] for r in db.execute("SELECT slot FROM polls WHERE job='odds' AND slot>=? AND slot<? AND status IN ('ok','empty') AND completed_utc IS NOT NULL", (b - 720, b))}
+    f = int(first.timestamp()) // interval
+    return dict(end_utc=iso(closed), marks="".join("1" if s in good else "-" if s < f else "0" for s in range(b - 720, b)))
+
+
 def build(started=None):
     t = now()
     out = dict(updated_utc=iso(t), policy=POLICY["cohort"], stake=0, release_utc=POLICY["release_utc"])
@@ -52,7 +60,7 @@ def build(started=None):
             out["collector"] = dict(
                 running_since=iso(first), last_poll=dict(zip("receipt_utc status http_status elapsed_ms remaining limit listings accepted".split(), last)) if last else None,
                 last_success_utc=ok and ok[0], today=coverage(db, max(midnight, first), closed), last_24h=coverage(db, max(closed - dt.timedelta(days=1), first), closed),
-                since_start=coverage(db, first, closed),
+                since_start=coverage(db, first, closed), slots=slots(db, first, closed),
                 errors_24h=dict(db.execute("SELECT status,COUNT(*) FROM polls WHERE started_utc>=? AND status NOT IN ('ok','empty') GROUP BY 1", (iso(t - dt.timedelta(days=1)),)).fetchall()),
                 clock_warnings_24h=db.execute("SELECT COUNT(*) FROM polls WHERE started_utc>=? AND clock_warning=1", (iso(t - dt.timedelta(days=1)),)).fetchone()[0],
                 availability_last_utc=(db.execute("SELECT receipt_utc FROM polls WHERE job='injuries' AND status IN ('ok','empty') ORDER BY rowid DESC LIMIT 1").fetchone() or [None])[0])

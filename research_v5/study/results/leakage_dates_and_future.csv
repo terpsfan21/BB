@@ -1,0 +1,7 @@
+check,weeks_checked,violations,smallest_gap_days,book,season,rows_altered,earlier_forecasts,largest_change_before,largest_change_after
+training dates,93,0,8,,,,,,
+altered future,,,,DraftKings,2024,15530,2277,0,13.6082
+altered future,,,,DraftKings,2026,2245,2131,0,18.8742
+altered future,,,,ESPN BET,2024,15530,2324,0,15.4899
+altered future,,,,ESPN BET,2025,8234,2611,0,16.027
+altered future,,,,ESPN BET,2026,4973,590,0,13.5115

@@ -1,0 +1,309 @@
+book,season,comparison,retrospective,candidate_rule,baseline_rule,n_candidate,n_baseline,metric,candidate_value,baseline_value,diff_raw_pooled,seasons_used,diff,lo,hi,se,p
+DraftKings,2024,as traded,False,agree >=1,V3 >=1,864,1290,accuracy,0.738186,0.712923,0.0252637,2024,0.0252637,-0.00283751,0.066345,0.0185024,0.185919
+DraftKings,2024,as traded,False,agree >=1,V3 >=1,864,1290,clv,1.47917,1.27907,0.200097,2024,0.200097,0.0323049,0.436835,0.106012,0.0723574
+DraftKings,2024,as traded,False,agree >=1,V3 >=1,864,1290,price_clv,0.0191563,0.0111795,0.00797676,2024,0.00797676,0.00077131,0.0186892,0.00464237,0.0997943
+DraftKings,2024,as traded,False,agree >=1,V3 >=1,864,1290,roi,0.0660031,0.0698529,-0.00384981,2024,-0.00384981,-0.040536,0.0416905,0.0196476,0.846454
+DraftKings,2024,as traded,False,agree >=1,V4 >=1,864,1138,accuracy,0.738186,0.758017,-0.019831,2024,-0.019831,-0.0328907,0.00383958,0.00940742,0.0466493
+DraftKings,2024,as traded,False,agree >=1,V4 >=1,864,1138,clv,1.47917,1.46837,0.0108011,2024,0.0108011,-0.0574674,0.125677,0.051078,0.834473
+DraftKings,2024,as traded,False,agree >=1,V4 >=1,864,1138,price_clv,0.0191563,0.0190157,0.000140624,2024,0.000140624,-0.00298924,0.00570218,0.00236558,0.953134
+DraftKings,2024,as traded,False,agree >=1,V4 >=1,864,1138,roi,0.0660031,0.0463717,0.0196314,2024,0.0196314,-0.00464369,0.0518753,0.0144554,0.188208
+DraftKings,2024,agreed vs not agreed,False,agree >=1,V3 qualifies alone,864,426,accuracy,0.738186,0.659459,0.078727,2024,0.078727,-0.0100743,0.17435,0.0495252,0.126186
+DraftKings,2024,agreed vs not agreed,False,agree >=1,V3 qualifies alone,864,426,clv,1.47917,0.873239,0.605927,2024,0.605927,0.122076,1.08326,0.255115,0.0266834
+DraftKings,2024,agreed vs not agreed,False,agree >=1,V3 qualifies alone,864,426,price_clv,0.0191563,-0.00499867,0.024155,2024,0.024155,0.00282883,0.0459459,0.0114404,0.0463312
+DraftKings,2024,agreed vs not agreed,False,agree >=1,V3 qualifies alone,864,426,roi,0.0660031,0.077661,-0.0116579,2024,-0.0116579,-0.127735,0.113309,0.0599143,0.847511
+DraftKings,2024,agreed vs not agreed,False,agree >=1,V4 qualifies alone,864,274,accuracy,0.738186,0.821138,-0.0829517,2024,-0.0829517,-0.169014,0.0129999,0.0490557,0.104963
+DraftKings,2024,agreed vs not agreed,False,agree >=1,V4 qualifies alone,864,274,clv,1.47917,1.43431,0.0448601,2024,0.0448601,-0.323401,0.42869,0.205599,0.829291
+DraftKings,2024,agreed vs not agreed,False,agree >=1,V4 qualifies alone,864,274,price_clv,0.0191563,0.0185723,0.000584053,2024,0.000584053,-0.0164516,0.019476,0.00974511,0.95275
+DraftKings,2024,agreed vs not agreed,False,agree >=1,V4 qualifies alone,864,274,roi,0.0660031,-0.0155318,0.0815349,2024,0.0815349,-0.0206661,0.192118,0.0546217,0.149713
+DraftKings,2024,one model alone,False,V4 qualifies alone,V3 qualifies alone,274,426,accuracy,0.821138,0.659459,0.161679,2024,0.161679,0.0955554,0.232524,0.0358644,0.000174409
+DraftKings,2024,one model alone,False,V4 qualifies alone,V3 qualifies alone,274,426,clv,1.43431,0.873239,0.561067,2024,0.561067,0.206385,0.916195,0.181987,0.00543675
+DraftKings,2024,one model alone,False,V4 qualifies alone,V3 qualifies alone,274,426,price_clv,0.0185723,-0.00499867,0.0235709,2024,0.0235709,0.00733668,0.0399933,0.00850183,0.011108
+DraftKings,2024,one model alone,False,V4 qualifies alone,V3 qualifies alone,274,426,roi,-0.0155318,0.077661,-0.0931928,2024,-0.0931928,-0.229882,0.0338148,0.0678231,0.183262
+DraftKings,2024,matched to agreement count,True,agree >=1,top V3,864,864,accuracy,0.738186,0.728682,0.00950429,2024,0.00950429,-0.0136751,0.0497313,0.0160275,0.559229
+DraftKings,2024,matched to agreement count,True,agree >=1,top V3,864,864,clv,1.47917,1.4294,0.0497685,2024,0.0497685,-0.126455,0.306231,0.110348,0.656394
+DraftKings,2024,matched to agreement count,True,agree >=1,top V3,864,864,price_clv,0.0191563,0.0181611,0.000995232,2024,0.000995232,-0.00647281,0.0125343,0.00484913,0.839272
+DraftKings,2024,matched to agreement count,True,agree >=1,top V3,864,864,roi,0.0660031,0.076282,-0.0102789,2024,-0.0102789,-0.0579796,0.0535602,0.0278983,0.716066
+DraftKings,2024,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1290,1290,accuracy,0.739655,0.712923,0.0267324,2024,0.0267324,0.00951264,0.0505526,0.0102224,0.015808
+DraftKings,2024,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1290,1290,clv,1.41589,1.27907,0.136822,2024,0.136822,0.0415899,0.278356,0.0557053,0.0224059
+DraftKings,2024,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1290,1290,price_clv,0.016607,0.0111795,0.00542744,2024,0.00542744,0.00109397,0.0119658,0.00255282,0.0449623
+DraftKings,2024,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1290,1290,roi,0.0451806,0.0698529,-0.0246723,2024,-0.0246723,-0.0594776,0.00685339,0.0166492,0.152553
+DraftKings,2024,matched to agreement count,True,agree >=1,top V4,864,864,accuracy,0.738186,0.758929,-0.0207421,2024,-0.0207421,-0.0349753,0.000462016,0.00905609,0.0319497
+DraftKings,2024,matched to agreement count,True,agree >=1,top V4,864,864,clv,1.47917,1.5272,-0.0480324,2024,-0.0480324,-0.157755,0.0905165,0.0674791,0.484062
+DraftKings,2024,matched to agreement count,True,agree >=1,top V4,864,864,price_clv,0.0191563,0.0218444,-0.00268812,2024,-0.00268812,-0.00709796,0.00340751,0.00282655,0.351923
+DraftKings,2024,matched to agreement count,True,agree >=1,top V4,864,864,roi,0.0660031,0.0228196,0.0431835,2024,0.0431835,0.00178449,0.0966847,0.0240849,0.0867387
+DraftKings,2024,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,1138,1138,accuracy,0.739258,0.758017,-0.0187597,2024,-0.0187597,-0.0355824,-0.00244486,0.00808166,0.0299296
+DraftKings,2024,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,1138,1138,clv,1.43409,1.46837,-0.0342707,2024,-0.0342707,-0.123679,0.0591242,0.0461986,0.466048
+DraftKings,2024,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,1138,1138,price_clv,0.0176412,0.0190157,-0.00137446,2024,-0.00137446,-0.00573475,0.00321934,0.00223976,0.545731
+DraftKings,2024,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,1138,1138,roi,0.0415335,0.0463717,-0.00483812,2024,-0.00483812,-0.0361237,0.0222447,0.0145375,0.742433
+DraftKings,2024,"direction agreement, same count",True,"same direction, any size",largest V3,3997,3997,accuracy,0.646061,0.637906,0.00815471,2024,0.00815471,-0.00311284,0.0195414,0.00602858,0.189899
+DraftKings,2024,"direction agreement, same count",True,"same direction, any size",largest V3,3997,3997,clv,0.794221,0.754316,0.0399049,2024,0.0399049,-0.00539345,0.0836159,0.0234714,0.103198
+DraftKings,2024,"direction agreement, same count",True,"same direction, any size",largest V3,3997,3997,price_clv,-0.00988638,-0.0118509,0.00196456,2024,0.00196456,-3.18988e-05,0.00392399,0.00104174,0.0725874
+DraftKings,2024,"direction agreement, same count",True,"same direction, any size",largest V3,3997,3997,roi,0.00640719,-0.00368681,0.010094,2024,0.010094,-0.00356944,0.0241794,0.00709697,0.168964
+DraftKings,2024,"direction agreement, same count",True,"same direction, any size",largest V4,3997,3997,accuracy,0.646061,0.654034,-0.00797292,2024,-0.00797292,-0.0159446,0.000681728,0.00432091,0.0785135
+DraftKings,2024,"direction agreement, same count",True,"same direction, any size",largest V4,3997,3997,clv,0.794221,0.81386,-0.0196397,2024,-0.0196397,-0.0508111,0.0132129,0.0167586,0.253764
+DraftKings,2024,"direction agreement, same count",True,"same direction, any size",largest V4,3997,3997,price_clv,-0.00988638,-0.00908965,-0.000796727,2024,-0.000796727,-0.00223036,0.000678,0.000763589,0.308094
+DraftKings,2024,"direction agreement, same count",True,"same direction, any size",largest V4,3997,3997,roi,0.00640719,0.0144038,-0.00799664,2024,-0.00799664,-0.0244282,0.00948399,0.00858716,0.36184
+DraftKings,2026,as traded,False,agree >=1,V3 >=1,881,886,accuracy,0.912548,0.909206,0.00334198,2026,0.00334198,-9.38058e-05,0.00698157,0.00181256,0.0808674
+DraftKings,2026,as traded,False,agree >=1,V3 >=1,881,886,clv,2.69353,2.6693,0.0242299,2026,0.0242299,0.00506644,0.0471211,0.0110445,0.0408854
+DraftKings,2026,as traded,False,agree >=1,V3 >=1,881,886,price_clv,0.0712838,0.0702307,0.00105304,2026,0.00105304,0.000204042,0.00205765,0.000485784,0.0430895
+DraftKings,2026,as traded,False,agree >=1,V3 >=1,881,886,roi,0.0969549,0.0950556,0.00189935,2026,0.00189935,-0.00343634,0.00852347,0.00311796,0.549631
+DraftKings,2026,as traded,False,agree >=1,V4 >=1,881,1815,accuracy,0.912548,0.893939,0.0186081,2026,0.0186081,0.00176244,0.0359166,0.00906934,0.0542344
+DraftKings,2026,as traded,False,agree >=1,V4 >=1,881,1815,clv,2.69353,2.1978,0.495734,2026,0.495734,0.330468,0.670154,0.0895606,2.44045e-05
+DraftKings,2026,as traded,False,agree >=1,V4 >=1,881,1815,price_clv,0.0712838,0.0501071,0.0211767,2026,0.0211767,0.0142392,0.02866,0.00380488,2.28374e-05
+DraftKings,2026,as traded,False,agree >=1,V4 >=1,881,1815,roi,0.0969549,0.0629581,0.0339969,2026,0.0339969,0.00434417,0.0660117,0.0161489,0.048808
+DraftKings,2026,agreed vs not agreed,False,agree >=1,V3 qualifies alone,881,5,accuracy,0.912548,0.25,0.662548,,,,,,
+DraftKings,2026,agreed vs not agreed,False,agree >=1,V3 qualifies alone,881,5,clv,2.69353,-1.6,4.29353,,,,,,
+DraftKings,2026,agreed vs not agreed,False,agree >=1,V3 qualifies alone,881,5,price_clv,0.0712838,-0.115104,0.186388,,,,,,
+DraftKings,2026,agreed vs not agreed,False,agree >=1,V3 qualifies alone,881,5,roi,0.0969549,-0.23961,0.336565,,,,,,
+DraftKings,2026,agreed vs not agreed,False,agree >=1,V4 qualifies alone,881,934,accuracy,0.912548,0.875472,0.0370758,2026,0.0370758,0.00354842,0.0692647,0.0172443,0.0446418
+DraftKings,2026,agreed vs not agreed,False,agree >=1,V4 qualifies alone,881,934,clv,2.69353,1.73019,0.963337,2026,0.963337,0.700878,1.26379,0.147124,2.86153e-06
+DraftKings,2026,agreed vs not agreed,False,agree >=1,V4 qualifies alone,881,934,price_clv,0.0712838,0.0301547,0.041129,2026,0.041129,0.0299435,0.0542444,0.00629596,2.95215e-06
+DraftKings,2026,agreed vs not agreed,False,agree >=1,V4 qualifies alone,881,934,roi,0.0969549,0.0308903,0.0660646,2026,0.0660646,0.00909595,0.125344,0.0306733,0.0443055
+DraftKings,2026,one model alone,False,V4 qualifies alone,V3 qualifies alone,934,5,accuracy,0.875472,0.25,0.625472,,,,,,
+DraftKings,2026,one model alone,False,V4 qualifies alone,V3 qualifies alone,934,5,clv,1.73019,-1.6,3.33019,,,,,,
+DraftKings,2026,one model alone,False,V4 qualifies alone,V3 qualifies alone,934,5,price_clv,0.0301547,-0.115104,0.145259,,,,,,
+DraftKings,2026,one model alone,False,V4 qualifies alone,V3 qualifies alone,934,5,roi,0.0308903,-0.23961,0.270501,,,,,,
+DraftKings,2026,matched to agreement count,True,agree >=1,top V3,881,881,accuracy,0.912548,0.908745,0.00380228,2026,0.00380228,0.000410097,0.00749481,0.00182751,0.0512443
+DraftKings,2026,matched to agreement count,True,agree >=1,top V3,881,881,clv,2.69353,2.67083,0.0227015,2026,0.0227015,0.00050905,0.0472137,0.012447,0.0839457
+DraftKings,2026,matched to agreement count,True,agree >=1,top V3,881,881,price_clv,0.0712838,0.0702935,0.000990227,2026,0.000990227,2.76072e-05,0.00206909,0.000543848,0.0844284
+DraftKings,2026,matched to agreement count,True,agree >=1,top V3,881,881,roi,0.0969549,0.0948137,0.0021412,2026,0.0021412,-0.00561072,0.0106187,0.00423419,0.618888
+DraftKings,2026,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,886,886,accuracy,0.911839,0.909206,0.00263324,2026,0.00263324,-0.00206965,0.00705004,0.00228557,0.263564
+DraftKings,2026,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,886,886,clv,2.68849,2.6693,0.0191874,2026,0.0191874,-0.0044686,0.0445358,0.0127154,0.147753
+DraftKings,2026,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,886,886,price_clv,0.071024,0.0702307,0.000793292,2026,0.000793292,-0.000248965,0.00192655,0.000564531,0.176095
+DraftKings,2026,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,886,886,roi,0.097203,0.0950556,0.00214744,2026,0.00214744,-0.00595996,0.0101007,0.00421571,0.616344
+DraftKings,2026,matched to agreement count,True,agree >=1,top V4,881,881,accuracy,0.912548,0.936409,-0.0238614,2026,-0.0238614,-0.0459354,-0.00680361,0.010072,0.0285804
+DraftKings,2026,matched to agreement count,True,agree >=1,top V4,881,881,clv,2.69353,2.88536,-0.191827,2026,-0.191827,-0.392147,-0.0278129,0.0929523,0.0529752
+DraftKings,2026,matched to agreement count,True,agree >=1,top V4,881,881,price_clv,0.0712838,0.0799776,-0.00869388,2026,-0.00869388,-0.0169995,-0.00187265,0.00384244,0.0355701
+DraftKings,2026,matched to agreement count,True,agree >=1,top V4,881,881,roi,0.0969549,0.0754596,0.0214953,2026,0.0214953,-0.0250813,0.0620365,0.0224353,0.350046
+DraftKings,2026,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,1815,1815,accuracy,0.868553,0.893939,-0.0253859,2026,-0.0253859,-0.0405699,-0.0117369,0.00755212,0.00327812
+DraftKings,2026,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,1815,1815,clv,2.08705,2.1978,-0.110744,2026,-0.110744,-0.219994,-0.0233377,0.0499476,0.0390027
+DraftKings,2026,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,1815,1815,price_clv,0.0452875,0.0501071,-0.00481958,2026,-0.00481958,-0.00967069,-0.000950977,0.00219537,0.0407626
+DraftKings,2026,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,1815,1815,roi,0.0675837,0.0629581,0.00462562,2026,0.00462562,-0.024231,0.0369146,0.0159446,0.774877
+DraftKings,2026,"direction agreement, same count",True,"same direction, any size",largest V3,4049,4049,accuracy,0.770759,0.756893,0.0138662,2026,0.0138662,0.00386419,0.0236681,0.00527543,0.0165478
+DraftKings,2026,"direction agreement, same count",True,"same direction, any size",largest V3,4049,4049,clv,1.3554,1.29588,0.0595209,2026,0.0595209,0.0155431,0.0977273,0.0212161,0.0112888
+DraftKings,2026,"direction agreement, same count",True,"same direction, any size",largest V3,4049,4049,price_clv,0.0136199,0.0110758,0.00254416,2026,0.00254416,0.000625622,0.00424534,0.000942089,0.0141725
+DraftKings,2026,"direction agreement, same count",True,"same direction, any size",largest V3,4049,4049,roi,0.00745031,0.00963278,-0.00218247,2026,-0.00218247,-0.0135173,0.0103812,0.00619566,0.728522
+DraftKings,2026,"direction agreement, same count",True,"same direction, any size",largest V4,4049,4049,accuracy,0.770759,0.777778,-0.00701858,2026,-0.00701858,-0.01446,0.000379671,0.00393397,0.0903874
+DraftKings,2026,"direction agreement, same count",True,"same direction, any size",largest V4,4049,4049,clv,1.3554,1.38602,-0.0306248,2026,-0.0306248,-0.0702599,0.0030571,0.0187185,0.118281
+DraftKings,2026,"direction agreement, same count",True,"same direction, any size",largest V4,4049,4049,price_clv,0.0136199,0.0151238,-0.0015039,2026,-0.0015039,-0.00319031,-4.40484e-05,0.000809461,0.078749
+DraftKings,2026,"direction agreement, same count",True,"same direction, any size",largest V4,4049,4049,roi,0.00745031,0.0135238,-0.00607348,2026,-0.00607348,-0.0154315,0.00256817,0.00465634,0.207695
+ESPN BET,2024,as traded,False,agree >=1,V3 >=1,789,1287,accuracy,0.712991,0.707736,0.00525455,2024,0.00525455,-0.0231075,0.0465967,0.0179736,0.77276
+ESPN BET,2024,as traded,False,agree >=1,V3 >=1,789,1287,clv,1.25095,1.14297,0.107982,2024,0.107982,-0.0725873,0.374908,0.115449,0.359776
+ESPN BET,2024,as traded,False,agree >=1,V3 >=1,789,1287,price_clv,-0.00423459,-0.00586027,0.00162568,2024,0.00162568,-0.00437304,0.0105153,0.00361442,0.657272
+ESPN BET,2024,as traded,False,agree >=1,V3 >=1,789,1287,roi,0.061045,0.0620673,-0.00102233,2024,-0.00102233,-0.0372148,0.0406925,0.0190645,0.957718
+ESPN BET,2024,as traded,False,agree >=1,V4 >=1,789,950,accuracy,0.712991,0.725786,-0.0127952,2024,-0.0127952,-0.0267334,0.0055257,0.00812409,0.129535
+ESPN BET,2024,as traded,False,agree >=1,V4 >=1,789,950,clv,1.25095,1.25789,-0.00694417,2024,-0.00694417,-0.0812212,0.120032,0.0507493,0.892408
+ESPN BET,2024,as traded,False,agree >=1,V4 >=1,789,950,price_clv,-0.00423459,-0.00242557,-0.00180901,2024,-0.00180901,-0.00460155,0.0018117,0.00161045,0.273421
+ESPN BET,2024,as traded,False,agree >=1,V4 >=1,789,950,roi,0.061045,0.0547677,0.00627725,2024,0.00627725,-0.00864386,0.0279596,0.00911637,0.498292
+ESPN BET,2024,agreed vs not agreed,False,agree >=1,V3 qualifies alone,789,498,accuracy,0.712991,0.698701,0.0142896,2024,0.0142896,-0.0708575,0.108977,0.0476322,0.766994
+ESPN BET,2024,agreed vs not agreed,False,agree >=1,V3 qualifies alone,789,498,clv,1.25095,0.971888,0.279063,2024,0.279063,-0.220598,0.812101,0.27133,0.31489
+ESPN BET,2024,agreed vs not agreed,False,agree >=1,V3 qualifies alone,789,498,price_clv,-0.00423459,-0.0084359,0.00420131,2024,0.00420131,-0.0127286,0.023472,0.00902667,0.646196
+ESPN BET,2024,agreed vs not agreed,False,agree >=1,V3 qualifies alone,789,498,roi,0.061045,0.063687,-0.00264204,2024,-0.00264204,-0.101939,0.0939484,0.049378,0.957811
+ESPN BET,2024,agreed vs not agreed,False,agree >=1,V4 qualifies alone,789,161,accuracy,0.712991,0.789474,-0.0764827,2024,-0.0764827,-0.185804,0.0270001,0.056046,0.186162
+ESPN BET,2024,agreed vs not agreed,False,agree >=1,V4 qualifies alone,789,161,clv,1.25095,1.29193,-0.0409749,2024,-0.0409749,-0.631709,0.550508,0.305432,0.894501
+ESPN BET,2024,agreed vs not agreed,False,agree >=1,V4 qualifies alone,789,161,price_clv,-0.00423459,0.00643971,-0.0106743,2024,-0.0106743,-0.0319568,0.0091625,0.0104896,0.319927
+ESPN BET,2024,agreed vs not agreed,False,agree >=1,V4 qualifies alone,789,161,roi,0.061045,0.0240053,0.0370397,2024,0.0370397,-0.0553207,0.1529,0.0525049,0.487932
+ESPN BET,2024,one model alone,False,V4 qualifies alone,V3 qualifies alone,161,498,accuracy,0.789474,0.698701,0.0907724,2024,0.0907724,-0.000461227,0.182491,0.045271,0.0574107
+ESPN BET,2024,one model alone,False,V4 qualifies alone,V3 qualifies alone,161,498,clv,1.29193,0.971888,0.320038,2024,0.320038,-0.199659,0.841873,0.259758,0.230933
+ESPN BET,2024,one model alone,False,V4 qualifies alone,V3 qualifies alone,161,498,price_clv,0.00643971,-0.0084359,0.0148756,2024,0.0148756,-0.00446898,0.0363906,0.0101934,0.158606
+ESPN BET,2024,one model alone,False,V4 qualifies alone,V3 qualifies alone,161,498,roi,0.0240053,0.063687,-0.0396817,2024,-0.0396817,-0.161759,0.0618038,0.0566019,0.490611
+ESPN BET,2024,matched to agreement count,True,agree >=1,top V3,789,789,accuracy,0.712991,0.707547,0.00544377,2024,0.00544377,-0.023576,0.0447885,0.0165255,0.744957
+ESPN BET,2024,matched to agreement count,True,agree >=1,top V3,789,789,clv,1.25095,1.26362,-0.0126743,2024,-0.0126743,-0.177703,0.204169,0.0925014,0.892263
+ESPN BET,2024,matched to agreement count,True,agree >=1,top V3,789,789,price_clv,-0.00423459,-0.00303125,-0.00120334,2024,-0.00120334,-0.00746609,0.00635823,0.00330161,0.718987
+ESPN BET,2024,matched to agreement count,True,agree >=1,top V3,789,789,roi,0.061045,0.0751026,-0.0140576,2024,-0.0140576,-0.0594342,0.0421711,0.0254205,0.585838
+ESPN BET,2024,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1287,1287,accuracy,0.707109,0.707736,-0.000627385,2024,-0.000627385,-0.0168834,0.0241008,0.010255,0.951769
+ESPN BET,2024,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1287,1287,clv,1.16706,1.14297,0.024087,2024,0.024087,-0.0904554,0.187355,0.0694501,0.732019
+ESPN BET,2024,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1287,1287,price_clv,-0.00487331,-0.00586027,0.00098696,2024,0.00098696,-0.00280201,0.00646845,0.00226488,0.667251
+ESPN BET,2024,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1287,1287,roi,0.0493247,0.0620673,-0.0127426,2024,-0.0127426,-0.0562949,0.0258182,0.0204666,0.539944
+ESPN BET,2024,matched to agreement count,True,agree >=1,top V4,789,789,accuracy,0.712991,0.734043,-0.0210516,2024,-0.0210516,-0.0401157,-0.00224882,0.00960245,0.0392268
+ESPN BET,2024,matched to agreement count,True,agree >=1,top V4,789,789,clv,1.25095,1.29531,-0.0443599,2024,-0.0443599,-0.123914,0.043684,0.0416647,0.298563
+ESPN BET,2024,matched to agreement count,True,agree >=1,top V4,789,789,price_clv,-0.00423459,-0.00266154,-0.00157304,2024,-0.00157304,-0.00553462,0.00276844,0.00205329,0.451753
+ESPN BET,2024,matched to agreement count,True,agree >=1,top V4,789,789,roi,0.061045,0.0435787,0.0174663,2024,0.0174663,-0.00954533,0.0458933,0.0137594,0.217561
+ESPN BET,2024,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,950,950,accuracy,0.724841,0.725786,-0.000945399,2024,-0.000945399,-0.0125702,0.0138662,0.00643048,0.884456
+ESPN BET,2024,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,950,950,clv,1.27684,1.25789,0.0189474,2024,0.0189474,-0.0355786,0.0933309,0.0308131,0.544921
+ESPN BET,2024,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,950,950,price_clv,-0.00231882,-0.00242557,0.000106756,2024,0.000106756,-0.00252944,0.00306795,0.0013654,0.938387
+ESPN BET,2024,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,950,950,roi,0.0408726,0.0547677,-0.0138951,2024,-0.0138951,-0.0451716,0.0166886,0.0158499,0.390141
+ESPN BET,2024,"direction agreement, same count",True,"same direction, any size",largest V3,4037,4037,accuracy,0.641698,0.624883,0.0168151,2024,0.0168151,0.00825068,0.0266193,0.00471478,0.00172532
+ESPN BET,2024,"direction agreement, same count",True,"same direction, any size",largest V3,4037,4037,clv,0.690612,0.625217,0.0653951,2024,0.0653951,0.0240106,0.113013,0.0227975,0.00892667
+ESPN BET,2024,"direction agreement, same count",True,"same direction, any size",largest V3,4037,4037,price_clv,-0.0192735,-0.022065,0.00279153,2024,0.00279153,0.00105225,0.00470341,0.000944847,0.00732673
+ESPN BET,2024,"direction agreement, same count",True,"same direction, any size",largest V3,4037,4037,roi,-0.00468496,-0.00773352,0.00304856,2024,0.00304856,-0.0119429,0.0177404,0.00758084,0.691462
+ESPN BET,2024,"direction agreement, same count",True,"same direction, any size",largest V4,4037,4037,accuracy,0.641698,0.644799,-0.00310062,2024,-0.00310062,-0.00938929,0.00322618,0.0031689,0.338487
+ESPN BET,2024,"direction agreement, same count",True,"same direction, any size",largest V4,4037,4037,clv,0.690612,0.697795,-0.00718355,2024,-0.00718355,-0.0350166,0.0225184,0.0147621,0.631339
+ESPN BET,2024,"direction agreement, same count",True,"same direction, any size",largest V4,4037,4037,price_clv,-0.0192735,-0.01871,-0.000563493,2024,-0.000563493,-0.00179435,0.00065301,0.000621563,0.374455
+ESPN BET,2024,"direction agreement, same count",True,"same direction, any size",largest V4,4037,4037,roi,-0.00468496,0.00360164,-0.0082866,2024,-0.0082866,-0.0205826,0.00384662,0.00638105,0.20752
+ESPN BET,2025,as traded,False,agree >=1,V3 >=1,754,1159,accuracy,0.747218,0.749741,-0.00252366,2025,-0.00252366,-0.0221181,0.0233525,0.0119563,0.834772
+ESPN BET,2025,as traded,False,agree >=1,V3 >=1,754,1159,clv,1.36074,1.22347,0.137274,2025,0.137274,0.00814546,0.316596,0.0788406,0.0956238
+ESPN BET,2025,as traded,False,agree >=1,V3 >=1,754,1159,price_clv,-0.00811098,-0.00840345,0.000292471,2025,0.000292471,-0.00417706,0.00677111,0.00275277,0.91635
+ESPN BET,2025,as traded,False,agree >=1,V3 >=1,754,1159,roi,0.0574731,0.0246675,0.0328055,2025,0.0328055,-0.00719799,0.0855652,0.0233994,0.174873
+ESPN BET,2025,as traded,False,agree >=1,V4 >=1,754,958,accuracy,0.747218,0.751908,-0.00469059,2025,-0.00469059,-0.021046,0.0143192,0.00903872,0.608981
+ESPN BET,2025,as traded,False,agree >=1,V4 >=1,754,958,clv,1.36074,1.26618,0.0945632,2025,0.0945632,-0.0124041,0.200473,0.0568796,0.110593
+ESPN BET,2025,as traded,False,agree >=1,V4 >=1,754,958,price_clv,-0.00811098,-0.00826554,0.000154557,2025,0.000154557,-0.00379679,0.00471355,0.00221739,0.945061
+ESPN BET,2025,as traded,False,agree >=1,V4 >=1,754,958,roi,0.0574731,0.0383627,0.0191103,2025,0.0191103,-0.0143283,0.0569042,0.018449,0.311527
+ESPN BET,2025,agreed vs not agreed,False,agree >=1,V3 qualifies alone,754,405,accuracy,0.747218,0.754438,-0.00722006,2025,-0.00722006,-0.0742111,0.0603629,0.0347024,0.837099
+ESPN BET,2025,agreed vs not agreed,False,agree >=1,V3 qualifies alone,754,405,clv,1.36074,0.967901,0.392841,2025,0.392841,0.0281861,0.78963,0.197484,0.0592516
+ESPN BET,2025,agreed vs not agreed,False,agree >=1,V3 qualifies alone,754,405,price_clv,-0.00811098,-0.00894795,0.000836972,2025,0.000836972,-0.0137721,0.0169195,0.00781534,0.915685
+ESPN BET,2025,agreed vs not agreed,False,agree >=1,V3 qualifies alone,754,405,roi,0.0574731,-0.0364075,0.0938805,2025,0.0938805,-0.0224176,0.213319,0.0603545,0.1341
+ESPN BET,2025,agreed vs not agreed,False,agree >=1,V4 qualifies alone,754,204,accuracy,0.747218,0.770701,-0.0234828,2025,-0.0234828,-0.133482,0.0575066,0.0481148,0.630337
+ESPN BET,2025,agreed vs not agreed,False,agree >=1,V4 qualifies alone,754,204,clv,1.36074,0.916667,0.444076,2025,0.444076,-0.0772402,0.790948,0.209392,0.0454492
+ESPN BET,2025,agreed vs not agreed,False,agree >=1,V4 qualifies alone,754,204,price_clv,-0.00811098,-0.00883679,0.000725809,2025,0.000725809,-0.0238905,0.018065,0.0103122,0.944524
+ESPN BET,2025,agreed vs not agreed,False,agree >=1,V4 qualifies alone,754,204,roi,0.0574731,-0.0322705,0.0897435,2025,0.0897435,-0.0835496,0.227955,0.0777485,0.260771
+ESPN BET,2025,one model alone,False,V4 qualifies alone,V3 qualifies alone,204,405,accuracy,0.770701,0.754438,0.0162628,2025,0.0162628,-0.0702903,0.129662,0.0489954,0.743088
+ESPN BET,2025,one model alone,False,V4 qualifies alone,V3 qualifies alone,204,405,clv,0.916667,0.967901,-0.0512346,2025,-0.0512346,-0.418233,0.537477,0.230233,0.825952
+ESPN BET,2025,one model alone,False,V4 qualifies alone,V3 qualifies alone,204,405,price_clv,-0.00883679,-0.00894795,0.000111163,2025,0.000111163,-0.015889,0.0242206,0.00966392,0.990926
+ESPN BET,2025,one model alone,False,V4 qualifies alone,V3 qualifies alone,204,405,roi,-0.0322705,-0.0364075,0.004137,2025,0.004137,-0.140683,0.168711,0.0783562,0.95837
+ESPN BET,2025,matched to agreement count,True,agree >=1,top V3,754,754,accuracy,0.747218,0.761682,-0.0144644,2025,-0.0144644,-0.0402052,0.0109479,0.012996,0.277726
+ESPN BET,2025,matched to agreement count,True,agree >=1,top V3,754,754,clv,1.36074,1.40849,-0.0477454,2025,-0.0477454,-0.190443,0.130228,0.0838629,0.574902
+ESPN BET,2025,matched to agreement count,True,agree >=1,top V3,754,754,price_clv,-0.00811098,-0.00518125,-0.00292973,2025,-0.00292973,-0.00862761,0.00391782,0.00321565,0.372126
+ESPN BET,2025,matched to agreement count,True,agree >=1,top V3,754,754,roi,0.0574731,0.0405231,0.01695,2025,0.01695,-0.0241587,0.0704962,0.0242485,0.491869
+ESPN BET,2025,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1159,1159,accuracy,0.745816,0.749741,-0.00392557,2025,-0.00392557,-0.0273756,0.0259832,0.0134475,0.773085
+ESPN BET,2025,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1159,1159,clv,1.2019,1.22347,-0.0215703,2025,-0.0215703,-0.142995,0.12546,0.0665763,0.749003
+ESPN BET,2025,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1159,1159,price_clv,-0.00893185,-0.00840345,-0.000528393,2025,-0.000528393,-0.00428817,0.00415993,0.0021234,0.805791
+ESPN BET,2025,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,1159,1159,roi,0.0279086,0.0246675,0.00324105,2025,0.00324105,-0.0244153,0.0375654,0.0160063,0.841398
+ESPN BET,2025,matched to agreement count,True,agree >=1,top V4,754,754,accuracy,0.747218,0.752381,-0.00516315,2025,-0.00516315,-0.0221329,0.0122641,0.0087763,0.562319
+ESPN BET,2025,matched to agreement count,True,agree >=1,top V4,754,754,clv,1.36074,1.37003,-0.00928382,2025,-0.00928382,-0.127752,0.100074,0.0610088,0.880438
+ESPN BET,2025,matched to agreement count,True,agree >=1,top V4,754,754,price_clv,-0.00811098,-0.00632894,-0.00178204,2025,-0.00178204,-0.00509724,0.00200337,0.00178182,0.328125
+ESPN BET,2025,matched to agreement count,True,agree >=1,top V4,754,754,roi,0.0574731,0.0517153,0.00575772,2025,0.00575772,-0.0306724,0.0461349,0.0198885,0.774909
+ESPN BET,2025,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,958,958,accuracy,0.747793,0.751908,-0.00411521,2025,-0.00411521,-0.0227728,0.0185132,0.0108423,0.707918
+ESPN BET,2025,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,958,958,clv,1.27035,1.26618,0.00417537,2025,0.00417537,-0.116811,0.111086,0.0595475,0.944733
+ESPN BET,2025,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,958,958,price_clv,-0.00820111,-0.00826554,6.44286e-05,2025,6.44286e-05,-0.00364099,0.00391563,0.00195064,0.973949
+ESPN BET,2025,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,958,958,roi,0.0204121,0.0383627,-0.0179506,2025,-0.0179506,-0.0504045,0.0150849,0.0168295,0.297711
+ESPN BET,2025,"direction agreement, same count",True,"same direction, any size",largest V3,4632,4632,accuracy,0.651932,0.639426,0.0125064,2025,0.0125064,0.00378001,0.0217627,0.00472672,0.0147606
+ESPN BET,2025,"direction agreement, same count",True,"same direction, any size",largest V3,4632,4632,clv,0.596718,0.55829,0.0384283,2025,0.0384283,0.00638833,0.0704189,0.0166397,0.0306896
+ESPN BET,2025,"direction agreement, same count",True,"same direction, any size",largest V3,4632,4632,price_clv,-0.0246654,-0.0260478,0.00138243,2025,0.00138243,-8.10635e-05,0.00286569,0.000754261,0.0803982
+ESPN BET,2025,"direction agreement, same count",True,"same direction, any size",largest V3,4632,4632,roi,-0.0191689,-0.0193269,0.000157962,2025,0.000157962,-0.0107418,0.0111604,0.00564897,0.977944
+ESPN BET,2025,"direction agreement, same count",True,"same direction, any size",largest V4,4632,4632,accuracy,0.651932,0.660398,-0.00846606,2025,-0.00846606,-0.0156695,-0.00179146,0.00360398,0.0282097
+ESPN BET,2025,"direction agreement, same count",True,"same direction, any size",largest V4,4632,4632,clv,0.596718,0.618739,-0.0220207,2025,-0.0220207,-0.0463209,0.000982067,0.0123564,0.0885375
+ESPN BET,2025,"direction agreement, same count",True,"same direction, any size",largest V4,4632,4632,price_clv,-0.0246654,-0.023851,-0.000814353,2025,-0.000814353,-0.00178363,0.000118689,0.000499455,0.117234
+ESPN BET,2025,"direction agreement, same count",True,"same direction, any size",largest V4,4632,4632,roi,-0.0191689,-0.017095,-0.00207388,2025,-0.00207388,-0.0106508,0.00651237,0.00437284,0.639985
+ESPN BET,2026,as traded,False,agree >=1,V3 >=1,263,425,accuracy,0.646288,0.714667,-0.0683785,2026,-0.0683785,,,,
+ESPN BET,2026,as traded,False,agree >=1,V3 >=1,263,425,clv,1.06084,1.44235,-0.381516,2026,-0.381516,,,,
+ESPN BET,2026,as traded,False,agree >=1,V3 >=1,263,425,price_clv,-0.00137903,0.0171076,-0.0184867,2026,-0.0184867,,,,
+ESPN BET,2026,as traded,False,agree >=1,V3 >=1,263,425,roi,0.107642,0.116987,-0.00934498,2026,-0.00934498,,,,
+ESPN BET,2026,as traded,False,agree >=1,V4 >=1,263,274,accuracy,0.646288,0.65,-0.00371179,2026,-0.00371179,,,,
+ESPN BET,2026,as traded,False,agree >=1,V4 >=1,263,274,clv,1.06084,1.13139,-0.0705504,2026,-0.0705504,,,,
+ESPN BET,2026,as traded,False,agree >=1,V4 >=1,263,274,price_clv,-0.00137903,0.00172755,-0.00310658,2026,-0.00310658,,,,
+ESPN BET,2026,as traded,False,agree >=1,V4 >=1,263,274,roi,0.107642,0.0910585,0.0165837,2026,0.0165837,,,,
+ESPN BET,2026,agreed vs not agreed,False,agree >=1,V3 qualifies alone,263,162,accuracy,0.646288,0.821918,-0.17563,2026,-0.17563,,,,
+ESPN BET,2026,agreed vs not agreed,False,agree >=1,V3 qualifies alone,263,162,clv,1.06084,2.06173,-1.00089,2026,-1.00089,,,,
+ESPN BET,2026,agreed vs not agreed,False,agree >=1,V3 qualifies alone,263,162,price_clv,-0.00137903,0.04712,-0.048499,2026,-0.048499,,,,
+ESPN BET,2026,agreed vs not agreed,False,agree >=1,V3 qualifies alone,263,162,roi,0.107642,0.132158,-0.0245162,2026,-0.0245162,,,,
+ESPN BET,2026,agreed vs not agreed,False,agree >=1,V4 qualifies alone,263,11,accuracy,0.646288,0.727273,-0.0809845,,,,,,
+ESPN BET,2026,agreed vs not agreed,False,agree >=1,V4 qualifies alone,263,11,clv,1.06084,2.81818,-1.75735,,,,,,
+ESPN BET,2026,agreed vs not agreed,False,agree >=1,V4 qualifies alone,263,11,price_clv,-0.00137903,0.0760031,-0.0773821,,,,,,
+ESPN BET,2026,agreed vs not agreed,False,agree >=1,V4 qualifies alone,263,11,roi,0.107642,-0.305443,0.413085,,,,,,
+ESPN BET,2026,one model alone,False,V4 qualifies alone,V3 qualifies alone,11,162,accuracy,0.727273,0.821918,-0.0946451,,,,,,
+ESPN BET,2026,one model alone,False,V4 qualifies alone,V3 qualifies alone,11,162,clv,2.81818,2.06173,0.756453,,,,,,
+ESPN BET,2026,one model alone,False,V4 qualifies alone,V3 qualifies alone,11,162,price_clv,0.0760031,0.04712,0.0288831,,,,,,
+ESPN BET,2026,one model alone,False,V4 qualifies alone,V3 qualifies alone,11,162,roi,-0.305443,0.132158,-0.437601,,,,,,
+ESPN BET,2026,matched to agreement count,True,agree >=1,top V3,263,263,accuracy,0.646288,0.725738,-0.0794502,2026,-0.0794502,,,,
+ESPN BET,2026,matched to agreement count,True,agree >=1,top V3,263,263,clv,1.06084,1.63878,-0.577947,2026,-0.577947,,,,
+ESPN BET,2026,matched to agreement count,True,agree >=1,top V3,263,263,price_clv,-0.00137903,0.0243358,-0.0257148,2026,-0.0257148,,,,
+ESPN BET,2026,matched to agreement count,True,agree >=1,top V3,263,263,roi,0.107642,0.129716,-0.0220733,2026,-0.0220733,,,,
+ESPN BET,2026,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,425,425,accuracy,0.687332,0.714667,-0.0273351,2026,-0.0273351,,,,
+ESPN BET,2026,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,425,425,clv,1.27059,1.44235,-0.171765,2026,-0.171765,,,,
+ESPN BET,2026,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,425,425,price_clv,0.00935715,0.0171076,-0.0077505,2026,-0.0077505,,,,
+ESPN BET,2026,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,425,425,roi,0.0571358,0.116987,-0.0598514,2026,-0.0598514,,,,
+ESPN BET,2026,matched to agreement count,True,agree >=1,top V4,263,263,accuracy,0.646288,0.652174,-0.0058857,2026,-0.0058857,,,,
+ESPN BET,2026,matched to agreement count,True,agree >=1,top V4,263,263,clv,1.06084,1.1597,-0.0988593,2026,-0.0988593,,,,
+ESPN BET,2026,matched to agreement count,True,agree >=1,top V4,263,263,price_clv,-0.00137903,0.00292338,-0.0043024,2026,-0.0043024,,,,
+ESPN BET,2026,matched to agreement count,True,agree >=1,top V4,263,263,roi,0.107642,0.100233,0.00740919,2026,0.00740919,,,,
+ESPN BET,2026,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,274,274,accuracy,0.648536,0.65,-0.00146444,2026,-0.00146444,,,,
+ESPN BET,2026,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,274,274,clv,1.11679,1.13139,-0.0145985,2026,-0.0145985,,,,
+ESPN BET,2026,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,274,274,price_clv,0.00145581,0.00172755,-0.000271741,2026,-0.000271741,,,,
+ESPN BET,2026,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,274,274,roi,0.118928,0.0910585,0.0278699,2026,0.0278699,,,,
+ESPN BET,2026,"direction agreement, same count",True,"same direction, any size",largest V3,1065,1065,accuracy,0.653128,0.652838,0.000290002,2026,0.000290002,,,,
+ESPN BET,2026,"direction agreement, same count",True,"same direction, any size",largest V3,1065,1065,clv,0.992488,0.988732,0.00375587,2026,0.00375587,,,,
+ESPN BET,2026,"direction agreement, same count",True,"same direction, any size",largest V3,1065,1065,price_clv,-0.00211739,-0.00187279,-0.000244594,2026,-0.000244594,,,,
+ESPN BET,2026,"direction agreement, same count",True,"same direction, any size",largest V3,1065,1065,roi,0.0244343,0.0266452,-0.00221089,2026,-0.00221089,,,,
+ESPN BET,2026,"direction agreement, same count",True,"same direction, any size",largest V4,1065,1065,accuracy,0.653128,0.644493,0.00863552,2026,0.00863552,,,,
+ESPN BET,2026,"direction agreement, same count",True,"same direction, any size",largest V4,1065,1065,clv,0.992488,0.950235,0.0422535,2026,0.0422535,,,,
+ESPN BET,2026,"direction agreement, same count",True,"same direction, any size",largest V4,1065,1065,price_clv,-0.00211739,-0.00399464,0.00187725,2026,0.00187725,,,,
+ESPN BET,2026,"direction agreement, same count",True,"same direction, any size",largest V4,1065,1065,roi,0.0244343,0.00792767,0.0165066,2026,0.0165066,,,,
+DraftKings,pooled,as traded,False,agree >=1,V3 >=1,1745,2176,accuracy,0.8257,0.792909,0.0327912,2024 2026,0.014619,0.000108727,0.0357301,0.0095587,0.133846
+DraftKings,pooled,as traded,False,agree >=1,V3 >=1,1745,2176,clv,2.09226,1.84513,0.247135,2024 2026,0.1147,0.0293694,0.236214,0.0547984,0.0425662
+DraftKings,pooled,as traded,False,agree >=1,V3 >=1,1745,2176,price_clv,0.0454592,0.0352073,0.0102519,2024 2026,0.00461478,0.00092139,0.0100837,0.00239977,0.0614437
+DraftKings,pooled,as traded,False,agree >=1,V3 >=1,1745,2176,roi,0.0816298,0.0801147,0.00151513,2024 2026,-0.00105816,-0.0200575,0.0222079,0.01022,0.918041
+DraftKings,pooled,as traded,False,agree >=1,V4 >=1,1745,2953,accuracy,0.8257,0.840413,-0.0147136,2024 2026,-0.00116594,-0.011679,0.0135154,0.00654322,0.859451
+DraftKings,pooled,as traded,False,agree >=1,V4 >=1,1745,2953,clv,2.09226,1.91669,0.175569,2024 2026,0.246272,0.159418,0.352105,0.05081,1.8328e-05
+DraftKings,pooled,as traded,False,agree >=1,V4 >=1,1745,2953,price_clv,0.0454592,0.0381213,0.00733785,2024 2026,0.0103552,0.00652154,0.0149908,0.00221231,3.1127e-05
+DraftKings,pooled,as traded,False,agree >=1,V4 >=1,1745,2953,roi,0.0816298,0.0565661,0.0250636,2024 2026,0.0266069,0.00692439,0.0505355,0.0108068,0.0181079
+DraftKings,pooled,agreed vs not agreed,False,agree >=1,V3 qualifies alone,1745,431,accuracy,0.8257,0.65508,0.17062,2024,0.078727,-0.0100743,0.17435,0.0495252,0.126186
+DraftKings,pooled,agreed vs not agreed,False,agree >=1,V3 qualifies alone,1745,431,clv,2.09226,0.844548,1.24772,2024,0.605927,0.122076,1.08326,0.255115,0.0266834
+DraftKings,pooled,agreed vs not agreed,False,agree >=1,V3 qualifies alone,1745,431,price_clv,0.0454592,-0.006276,0.0517352,2024,0.024155,0.00282883,0.0459459,0.0114404,0.0463312
+DraftKings,pooled,agreed vs not agreed,False,agree >=1,V3 qualifies alone,1745,431,roi,0.0816298,0.0739803,0.00764946,2024,-0.0116579,-0.127735,0.113309,0.0599143,0.847511
+DraftKings,pooled,agreed vs not agreed,False,agree >=1,V4 qualifies alone,1745,1208,accuracy,0.8257,0.862632,-0.0369323,2024 2026,-0.0246694,-0.0717239,0.0271644,0.0265884,0.358929
+DraftKings,pooled,agreed vs not agreed,False,agree >=1,V4 qualifies alone,1745,1208,clv,2.09226,1.66308,0.429184,2024 2026,0.49085,0.272219,0.740585,0.127632,0.000411327
+DraftKings,pooled,agreed vs not agreed,False,agree >=1,V4 qualifies alone,1745,1208,price_clv,0.0454592,0.0275276,0.0179316,2024 2026,0.0202717,0.0101373,0.0319612,0.00587177,0.00130268
+DraftKings,pooled,agreed vs not agreed,False,agree >=1,V4 qualifies alone,1745,1208,roi,0.0816298,0.0203608,0.061269,2024 2026,0.0740229,0.0153818,0.140474,0.0318022,0.0249482
+DraftKings,pooled,one model alone,False,V4 qualifies alone,V3 qualifies alone,1208,431,accuracy,0.862632,0.65508,0.207552,2024,0.161679,0.0955554,0.232524,0.0358644,0.000174409
+DraftKings,pooled,one model alone,False,V4 qualifies alone,V3 qualifies alone,1208,431,clv,1.66308,0.844548,0.818532,2024,0.561067,0.206385,0.916195,0.181987,0.00543675
+DraftKings,pooled,one model alone,False,V4 qualifies alone,V3 qualifies alone,1208,431,price_clv,0.0275276,-0.006276,0.0338036,2024,0.0235709,0.00733668,0.0399933,0.00850183,0.011108
+DraftKings,pooled,one model alone,False,V4 qualifies alone,V3 qualifies alone,1208,431,roi,0.0203608,0.0739803,-0.0536195,2024,-0.0931928,-0.229882,0.0338148,0.0678231,0.183262
+DraftKings,pooled,matched to agreement count,True,agree >=1,top V3,1745,1745,accuracy,0.8257,0.819578,0.00612201,2024 2026,0.00673554,-0.00540174,0.0274958,0.00829256,0.421346
+DraftKings,pooled,matched to agreement count,True,agree >=1,top V3,1745,1745,clv,2.09226,2.05616,0.0361032,2024 2026,0.0366254,-0.0531095,0.1695,0.0570867,0.52472
+DraftKings,pooled,matched to agreement count,True,agree >=1,top V3,1745,1745,price_clv,0.0454592,0.0444664,0.000992706,2024 2026,0.000992801,-0.00290419,0.00699992,0.00250845,0.694318
+DraftKings,pooled,matched to agreement count,True,agree >=1,top V3,1745,1745,roi,0.0816298,0.0856381,-0.00400834,2024 2026,-0.004248,-0.029272,0.0290773,0.0144981,0.770997
+DraftKings,pooled,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,2176,2176,accuracy,0.809621,0.792909,0.0167128,2024 2026,0.0150304,0.00595834,0.0274141,0.00537449,0.00782657
+DraftKings,pooled,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,2176,2176,clv,1.93405,1.84513,0.0889246,2024 2026,0.0797014,0.0285658,0.152485,0.0293138,0.00955836
+DraftKings,pooled,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,2176,2176,price_clv,0.0387491,0.0352073,0.00354182,2024 2026,0.00317721,0.000874036,0.00656929,0.00134154,0.0226642
+DraftKings,pooled,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,2176,2176,roi,0.0663625,0.0801147,-0.0137521,2024 2026,-0.0116493,-0.0298307,0.0047401,0.00880601,0.193206
+DraftKings,pooled,matched to agreement count,True,agree >=1,top V4,1745,1745,accuracy,0.8257,0.848676,-0.0229762,2024 2026,-0.0222568,-0.034753,-0.00808733,0.00675441,0.0020347
+DraftKings,pooled,matched to agreement count,True,agree >=1,top V4,1745,1745,clv,2.09226,2.21289,-0.12063,2024 2026,-0.117856,-0.227283,-0.00485279,0.0569402,0.0448094
+DraftKings,pooled,matched to agreement count,True,agree >=1,top V4,1745,1745,price_clv,0.0454592,0.0511942,-0.00573505,2024 2026,-0.00560436,-0.0100513,-0.000770764,0.00236547,0.0226155
+DraftKings,pooled,matched to agreement count,True,agree >=1,top V4,1745,1745,roi,0.0816298,0.049396,0.0322338,2024 2026,0.0326523,0.0015108,0.0669517,0.0164981,0.0545416
+DraftKings,pooled,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,2953,2953,accuracy,0.817904,0.840413,-0.0225097,2024 2026,-0.0219772,-0.0329344,-0.0114397,0.00554363,0.000287918
+DraftKings,pooled,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,2953,2953,clv,1.83542,1.91669,-0.0812733,2024 2026,-0.0714041,-0.14084,-0.00609471,0.0339563,0.0416635
+DraftKings,pooled,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,2953,2953,price_clv,0.0346298,0.0381213,-0.00349148,2024 2026,-0.00304732,-0.00620713,2.81925e-05,0.00156969,0.0591101
+DraftKings,pooled,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,2953,2953,roi,0.0575447,0.0565661,0.000978575,2024 2026,-0.000242763,-0.0216838,0.0206193,0.0107643,0.982117
+DraftKings,pooled,"direction agreement, same count",True,"same direction, any size",largest V3,8046,8046,accuracy,0.707445,0.696496,0.0109489,2024 2026,0.0109281,0.00343125,0.0186496,0.00402239,0.00960963
+DraftKings,pooled,"direction agreement, same count",True,"same direction, any size",largest V3,8046,8046,clv,1.07662,1.02685,0.0497763,2024 2026,0.0494299,0.0179133,0.0788928,0.015872,0.00335812
+DraftKings,pooled,"direction agreement, same count",True,"same direction, any size",largest V3,8046,8046,price_clv,0.00194127,-0.000314927,0.0022562,2024 2026,0.002246,0.000855572,0.00355856,0.000704591,0.00274478
+DraftKings,pooled,"direction agreement, same count",True,"same direction, any size",largest V3,8046,8046,roi,0.00693212,0.00301603,0.0039161,2024 2026,0.00413286,-0.00494781,0.0134759,0.00473071,0.387412
+DraftKings,pooled,"direction agreement, same count",True,"same direction, any size",largest V4,8046,8046,accuracy,0.707445,0.714849,-0.00740363,2024 2026,-0.00750952,-0.0130592,-0.00171575,0.00293083,0.0141708
+DraftKings,pooled,"direction agreement, same count",True,"same direction, any size",largest V4,8046,8046,clv,1.07662,1.10179,-0.0251678,2024 2026,-0.0249738,-0.0496025,-0.00128119,0.0125274,0.0528847
+DraftKings,pooled,"direction agreement, same count",True,"same direction, any size",largest V4,8046,8046,price_clv,0.00194127,0.00309383,-0.00115256,2024 2026,-0.00114011,-0.00222558,-9.64418e-05,0.000555689,0.0466217
+DraftKings,pooled,"direction agreement, same count",True,"same direction, any size",largest V4,8046,8046,roi,0.00693212,0.013961,-0.00702885,2024 2026,-0.00706281,-0.0170136,0.00265359,0.00496246,0.16223
+ESPN BET,pooled,as traded,False,agree >=1,V3 >=1,1806,2871,accuracy,0.717105,0.725827,-0.00872144,2024 2025 2026,-0.00630107,-0.0203567,0.020039,0.00987751,0.526621
+ESPN BET,pooled,as traded,False,agree >=1,V3 >=1,1806,2871,clv,1.2691,1.21978,0.0493189,2024 2025 2026,0.0696412,-0.024314,0.270306,0.0641368,0.283095
+ESPN BET,pooled,as traded,False,agree >=1,V3 >=1,1806,2871,price_clv,-0.00543713,-0.00348694,-0.00195018,2024 2025 2026,-0.00115473,-0.0041846,0.0072403,0.00217882,0.598621
+ESPN BET,pooled,as traded,False,agree >=1,V3 >=1,1806,2871,roi,0.0663395,0.0550992,0.0112403,2024 2025 2026,0.0141589,-0.0112887,0.0451643,0.0137418,0.30812
+ESPN BET,pooled,as traded,False,agree >=1,V4 >=1,1806,2182,accuracy,0.717105,0.727073,-0.00996777,2024 2025 2026,-0.00797548,-0.0167105,0.00473562,0.00551158,0.154523
+ESPN BET,pooled,as traded,False,agree >=1,V4 >=1,1806,2182,clv,1.2691,1.24565,0.0234568,2024 2025 2026,0.0344859,-0.0230125,0.110621,0.0351722,0.331865
+ESPN BET,pooled,as traded,False,agree >=1,V4 >=1,1806,2182,price_clv,-0.00543713,-0.00446807,-0.000969057,2024 2025 2026,-0.00101475,-0.0030788,0.00188118,0.00129284,0.436448
+ESPN BET,pooled,as traded,False,agree >=1,V4 >=1,1806,2182,roi,0.0663395,0.0521223,0.0142172,2024 2025 2026,0.0134738,-0.00367469,0.034548,0.00972401,0.172404
+ESPN BET,pooled,agreed vs not agreed,False,agree >=1,V3 qualifies alone,1806,1065,accuracy,0.717105,0.741082,-0.0239764,2024 2025 2026,-0.0162031,-0.0621381,0.0438317,0.0275479,0.559229
+ESPN BET,pooled,agreed vs not agreed,False,agree >=1,V3 qualifies alone,1806,1065,clv,1.2691,1.13615,0.132953,2024 2025 2026,0.196472,-0.0794563,0.578244,0.166277,0.243311
+ESPN BET,pooled,agreed vs not agreed,False,agree >=1,V3 qualifies alone,1806,1065,price_clv,-0.00543713,-0.000179873,-0.00525725,2024 2025 2026,-0.00302287,-0.0130214,0.0128416,0.00628346,0.632689
+ESPN BET,pooled,agreed vs not agreed,False,agree >=1,V3 qualifies alone,1806,1065,roi,0.0663395,0.0360383,0.0303012,2024 2025 2026,0.0408751,-0.0279082,0.109105,0.0355297,0.255778
+ESPN BET,pooled,agreed vs not agreed,False,agree >=1,V4 qualifies alone,1806,376,accuracy,0.717105,0.777409,-0.0603034,2024 2025,-0.0482965,-0.123218,0.0169933,0.0366509,0.194409
+ESPN BET,pooled,agreed vs not agreed,False,agree >=1,V4 qualifies alone,1806,376,clv,1.2691,1.13298,0.136124,2024 2025,0.216983,-0.170311,0.553487,0.181243,0.237642
+ESPN BET,pooled,agreed vs not agreed,False,agree >=1,V4 qualifies alone,1806,376,price_clv,-0.00543713,0.000186495,-0.00562362,2024 2025,-0.00461153,-0.0210926,0.00877147,0.00736172,0.534276
+ESPN BET,pooled,agreed vs not agreed,False,agree >=1,V4 qualifies alone,1806,376,roi,0.0663395,-0.0161654,0.0825049,2024 2025,0.0650684,-0.0375373,0.158328,0.0481033,0.183068
+ESPN BET,pooled,one model alone,False,V4 qualifies alone,V3 qualifies alone,376,1065,accuracy,0.777409,0.741082,0.0363269,2024 2025,0.051147,-0.0100805,0.125995,0.0335884,0.134975
+ESPN BET,pooled,one model alone,False,V4 qualifies alone,V3 qualifies alone,376,1065,clv,1.13298,1.13615,-0.00317151,2024 2025,0.122589,-0.191611,0.522846,0.172575,0.481233
+ESPN BET,pooled,one model alone,False,V4 qualifies alone,V3 qualifies alone,376,1065,price_clv,0.000186495,-0.000179873,0.000366368,2024 2025,0.00702364,-0.00507964,0.0237201,0.00701353,0.322089
+ESPN BET,pooled,one model alone,False,V4 qualifies alone,V3 qualifies alone,376,1065,roi,-0.0161654,0.0360383,-0.0522037,2024 2025,-0.0163782,-0.113975,0.0852772,0.0493835,0.741726
+ESPN BET,pooled,matched to agreement count,True,agree >=1,top V3,1806,1806,accuracy,0.717105,0.733333,-0.0162281,2024 2025 2026,-0.0130763,-0.0307857,0.0118524,0.010767,0.230632
+ESPN BET,pooled,matched to agreement count,True,agree >=1,top V3,1806,1806,clv,1.2691,1.37874,-0.109635,2024 2025 2026,-0.0896798,-0.18964,0.092247,0.064438,0.170559
+ESPN BET,pooled,matched to agreement count,True,agree >=1,top V3,1806,1806,price_clv,-0.00543713,5.64772e-05,-0.0054936,2024 2025 2026,-0.00464015,-0.00846222,0.0027664,0.00258265,0.0788177
+ESPN BET,pooled,matched to agreement count,True,agree >=1,top V3,1806,1806,roi,0.0663395,0.0686188,-0.00227932,2024 2025 2026,-0.000183394,-0.0278887,0.0349167,0.0157285,0.990746
+ESPN BET,pooled,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,2871,2871,accuracy,0.719563,0.725827,-0.00626331,2024 2025 2026,-0.00504533,-0.01755,0.0142877,0.0079244,0.527421
+ESPN BET,pooled,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,2871,2871,clv,1.19645,1.21978,-0.0233368,2024 2025 2026,-0.0185102,-0.0905186,0.0932494,0.0455032,0.68601
+ESPN BET,pooled,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,2871,2871,price_clv,-0.00440514,-0.00348694,-0.0009182,2024 2025 2026,-0.000665658,-0.00299896,0.00342444,0.00154085,0.667713
+ESPN BET,pooled,matched to V3 count,True,top agreement (smaller forecast),V3 >=1,2871,2871,roi,0.0418355,0.0550992,-0.0132637,2024 2025 2026,-0.0101787,-0.032712,0.0143492,0.0118378,0.394237
+ESPN BET,pooled,matched to agreement count,True,agree >=1,top V4,1806,1806,accuracy,0.717105,0.729249,-0.0121437,2024 2025 2026,-0.0118849,-0.0229539,9.76827e-05,0.00579452,0.0458591
+ESPN BET,pooled,matched to agreement count,True,agree >=1,top V4,1806,1806,clv,1.2691,1.30676,-0.0376523,2024 2025 2026,-0.0335153,-0.0980408,0.0369652,0.0346161,0.337901
+ESPN BET,pooled,matched to agreement count,True,agree >=1,top V4,1806,1806,price_clv,-0.00543713,-0.00337936,-0.00205776,2024 2025 2026,-0.0019637,-0.00417289,0.000769165,0.00125009,0.122928
+ESPN BET,pooled,matched to agreement count,True,agree >=1,top V4,1806,1806,roi,0.0663395,0.055226,0.0111134,2024 2025 2026,0.0108306,-0.00962736,0.0336386,0.0111341,0.335661
+ESPN BET,pooled,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,2182,2182,accuracy,0.724821,0.727073,-0.0022519,2024 2025 2026,-0.0025066,-0.0124457,0.0110591,0.00592826,0.674353
+ESPN BET,pooled,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,2182,2182,clv,1.2539,1.24565,0.00824931,2024 2025 2026,0.00834887,-0.0536328,0.0739001,0.0325014,0.798395
+ESPN BET,pooled,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,2182,2182,price_clv,-0.00442743,-0.00446807,4.06433e-05,2024 2025 2026,4.62425e-05,-0.00205254,0.00266996,0.00115632,0.96827
+ESPN BET,pooled,matched to V4 count,True,top agreement (smaller forecast),V4 >=1,2182,2182,roi,0.0416912,0.0521223,-0.0104311,2024 2025 2026,-0.011363,-0.0319084,0.011437,0.0107161,0.294394
+ESPN BET,pooled,"direction agreement, same count",True,"same direction, any size",largest V3,9734,9734,accuracy,0.647822,0.635001,0.0128209,2024 2025 2026,0.0130042,0.00729381,0.0196862,0.00321259,0.000191577
+ESPN BET,pooled,"direction agreement, same count",True,"same direction, any size",largest V3,9734,9734,clv,0.67896,0.633142,0.0458188,2024 2025 2026,0.0460045,0.0208858,0.075848,0.0141578,0.00213959
+ESPN BET,pooled,"direction agreement, same count",True,"same direction, any size",largest V3,9734,9734,price_clv,-0.0199622,-0.021751,0.00178881,2024 2025 2026,0.00179803,0.000730554,0.00309528,0.000610205,0.00498689
+ESPN BET,pooled,"direction agreement, same count",True,"same direction, any size",largest V3,9734,9734,roi,-0.00839132,-0.00948893,0.00109761,2024 2025 2026,0.00111393,-0.00771117,0.0100415,0.00461694,0.810395
+ESPN BET,pooled,"direction agreement, same count",True,"same direction, any size",largest V4,9734,9734,accuracy,0.647822,0.652056,-0.00423428,2024 2025 2026,-0.00439655,-0.00858672,0.00044027,0.00236423,0.0692061
+ESPN BET,pooled,"direction agreement, same count",True,"same direction, any size",largest V4,9734,9734,clv,0.67896,0.687795,-0.00883501,2024 2025 2026,-0.00895423,-0.0265566,0.0130532,0.0104729,0.396896
+ESPN BET,pooled,"direction agreement, same count",True,"same direction, any size",largest V4,9734,9734,price_clv,-0.0199622,-0.0195464,-0.000415824,2024 2025 2026,-0.000422103,-0.00115324,0.000518838,0.000441566,0.344003
+ESPN BET,pooled,"direction agreement, same count",True,"same direction, any size",largest V4,9734,9734,roi,-0.00839132,-0.00577373,-0.0026176,2024 2025 2026,-0.00268852,-0.0093928,0.00408047,0.00354401,0.451874

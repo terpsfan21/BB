@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBB paper-trading desk</title>
+<meta name="claude:search" content="A private operations dashboard for a zero-stake college basketball totals project. It shows whether the odds collector, backups and models are running, lists coming games with their first observed totals, and compares three models on past seasons. Black and white with a two-minute polling strip across the top.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141110,#f4efec);--soft:light-dark(#645d59,#a79f9a);--line:light-dark(#dcd7d3,#352d29);--wash:light-dark(#f4f1ee,#1e1714);
+--band:light-dark(#141110,#000);--v3:light-dark(#257de0,#338ced);--v4:light-dark(#f47230,#e76624);--v5:light-dark(#00b894,#00a888);--bad:light-dark(#c8261b,#ff7a66);--miss:#ff4a1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:'Sofia Sans Condensed','Arial Narrow',sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:17px;margin:0 0 4px}
+p{margin:6px 0 0;max-width:68ch}.soft{color:var(--soft)}
+.in{max-width:1240px;margin:auto;padding:0 20px}
+header{background:var(--band);color:#f4efec;padding:26px 0 18px}
+header .soft{color:#b5ada8}
+header svg{display:block;width:100%;margin-top:18px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:20px 0 0;padding:0}
+.keys div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.keys dt{font-size:14px;color:#b5ada8}.keys dd{margin:0}.big{font-size:30px;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3}
+nav .in{display:flex;overflow-x:auto;gap:4px}
+nav a{flex:none;color:var(--soft);text-decoration:none;padding:12px 12px 10px;border-bottom:3px solid transparent;min-height:44px;font-weight:500}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+section{padding:30px 0 44px}section[hidden]{display:none}
+.kind{display:inline-block;background:var(--wash);padding:4px 10px;font-size:14px;font-weight:500;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px;font-variant-numeric:tabular-nums}
+th{text-align:start;font-weight:500;color:var(--soft);font-size:14px;vertical-align:bottom}
+th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.r td:not(.name),.r th:not(.name){text-align:end;white-space:nowrap}
+.st{white-space:nowrap;font-weight:600}.st::before{display:inline-block;width:1.4em}
+.ok::before{content:"✓"}.wait::before{content:"○"}.off::before{content:"–"}.bad::before{content:"!"}.bad{color:var(--bad)}.off,.wait{color:var(--soft)}
+.warn{background:var(--miss);color:#160b07;padding:10px 0;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:16px;align-items:end}
+.ctl label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select,input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:4px;min-height:44px;padding:6px 10px}
+.ctl label.ck{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:16px}.ck input{width:20px;height:20px;accent-color:var(--ink)}
+:focus-visible{outline:3px solid var(--v3);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:36px 44px;margin-top:28px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:8px}.key span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-inline-end:7px;vertical-align:middle;background:var(--c)}
+.plot{position:relative;margin-top:8px}.plot svg{display:block;width:100%}
+.plot text{fill:var(--soft);font-size:13px}.grid{stroke:var(--line)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:7px 10px;border-radius:4px;max-width:230px;line-height:1.4;z-index:2}.tip[hidden]{display:none}
+.lock{background:var(--band);color:#f4efec;padding:28px;margin-top:18px}.lock .big{font-size:clamp(34px,6vw,52px)}
+.scroll{overflow-x:auto}
+@media(max-width:700px){table{font-size:14px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td.st::before{content:attr(data-l)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div id="stale" class="warn" hidden><div class="in"></div></div>
+<header><div class="in">
+<h1 id="head">Loading the latest snapshot</h1>
+<p class="soft" id="sub"></p>
+<svg id="strip" role="img" aria-label="Two-minute polling slots over the last 24 hours"></svg>
+<dl class="keys" id="keys"></dl>
+</div></header>
+<nav aria-label="Views"><div class="in"><a href="#health">System health</a><a href="#openers">Opening lines</a><a href="#research">Past seasons</a><a href="#locked">Live results</a></div></nav>
+<main class="in">
+<section id="v-health">
+<h2>What is running</h2>
+<table class="stack"><thead><tr><th>Part</th><th>State</th><th>Evidence</th></tr></thead><tbody id="parts"></tbody></table>
+<div class="two"><div><h3>Missed polls</h3><p class="soft">A gap is recorded and never filled in.</p><table class="r"><thead><tr><th class="name">Began (Eastern)</th><th>Polls missed</th></tr></thead><tbody id="gaps"></tbody></table></div>
+<div><h3>Failed requests, last 24 hours</h3><p id="errs"></p></div></div>
+</section>
+<section id="v-openers" hidden>
+<span class="kind">Live record, real clocks</span>
+<h2>Coming games and their first lines</h2>
+<p class="soft">The projection is the basketball-only total, sealed before any line was seen. Forecast values stay hidden: V3, V4 and V5 show only whether one was recorded.</p>
+<div class="ctl"><label>Day (Eastern)<select id="day"></select></label><label>Team<input type="search" id="team" autocomplete="off"></label><label class="ck"><input type="checkbox" id="lined">Only games with a line</label></div>
+<p id="found" class="soft"></p>
+<table class="stack"><thead><tr><th>Tip</th><th>Game</th><th>Projection</th><th>First line</th><th>Over / under</th><th>Seen</th><th>Decided in</th><th>V3 / V4 / V5</th><th>Warning</th></tr></thead><tbody id="games"></tbody></table>
+</section>
+<section id="v-research" hidden>
+<span class="kind">Historical development data, not live results</span>
+<h2 id="rhead">V5 does not clearly beat V3 or V4</h2>
+<p class="soft">DraftKings openers from the 2024 and 2026 seasons, graded against the closing total and the final score. These seasons were used to build the models, so expect live results to be weaker. Returns are per unit staked on paper at the opening price. V4 has the smallest error in predicting the close; no difference in return between the models holds up after allowing for the number of comparisons made.</p>
+<div class="ctl"><label>Season<select id="season"><option value="both">Both</option><option>2024</option><option>2026</option></select></label>
+<label>Measure<select id="metric"><option value="roi">Paper return</option><option value="accuracy">Right direction</option><option value="clv">Points gained by the close</option><option value="n">Number of picks</option></select></label></div>
+<div class="two">
+<div><h3 id="t1"></h3><p class="soft">By smallest predicted move taken. Points with under 50 picks are left out.</p><div class="key" id="k1"></div><div class="plot"><svg id="c1" height="300" role="img" aria-label="Chosen measure by threshold for V3, V4 and V5"></svg><div class="tip" hidden></div></div></div>
+<div><h3>Predicted move against actual move</h3><p class="soft">Points, averaged in ten groups. On the grey line, predictions are exactly the right size.</p><div class="key" id="k2"></div><div class="plot"><svg id="c2" height="300" role="img" aria-label="Calibration of predicted line moves for V3, V4 and V5"></svg><div class="tip" hidden></div></div></div>
+</div>
+<h3 style="margin-top:34px">At one point or more</h3>
+<div class="scroll"><table class="r"><thead><tr><th class="name">Model</th><th>Picks</th><th>Right direction</th><th>Points gained</th><th>Paper return</th><th>95% range</th><th>Units</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<h3 style="margin-top:34px">When V3 and V4 agree or differ</h3>
+<div class="scroll"><table class="r"><thead><tr><th class="name">Group</th><th>Games</th><th>Right direction</th><th>Points gained</th><th>Paper return</th><th>95% range</th></tr></thead><tbody id="agr"></tbody></table></div>
+<h3 style="margin-top:34px">By conference, both seasons, one point or more</h3>
+<p class="soft">A game counts for each team's conference. Most have under 120 picks, so large swings here are expected by chance.</p>
+<div class="scroll"><table class="r"><thead><tr><th class="name">Conference</th><th>Games</th><th>V3 picks</th><th>V3 return</th><th>V4 picks</th><th>V4 return</th><th>V5 picks</th><th>V5 return</th></tr></thead><tbody id="conf"></tbody></table></div>
+</section>
+<section id="v-locked" hidden>
+<span class="kind">Genuine prospective record, blinded</span>
+<h2>This season's results are sealed</h2>
+<div class="lock"><div class="big" id="count"></div><p>Until April 15, 2027 at 1:00 AM Eastern. No accuracy, closing value or return for this season is on this page or in its files.</p></div>
+<table class="r"><thead><tr><th class="name">Recorded so far</th><th>Count</th></tr></thead><tbody id="counts"></tbody></table>
+<p class="soft">Nothing on this page comes from a simulation. Tests use invented games and are kept out of the live record.</p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ET=(t,o)=>t?new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',...o}).format(new Date(t)):'';
+const clock=t=>ET(t,{hour:'numeric',minute:'2-digit'}),day=t=>ET(t,{weekday:'short',month:'short',day:'numeric'}),both=t=>t?day(t)+', '+clock(t):'';
+const pc=(v,s)=>v==null?'–':(s&&v>0?'+':'')+(100*v).toFixed(1)+'%',pt=v=>v==null?'–':(v>0?'+':'')+v.toFixed(2),num=v=>v==null?'–':v.toLocaleString('en-US');
+const cells=(a,l)=>a.map((c,i)=>`<td${i||!l.r?'':' class="name"'}${l.h?` data-l="${l.h[i]}"`:''}${l.c&&l.c[i]?` class="${l.c[i]}"`:''}>${c}</td>`).join('');
+const views=['health','openers','research','locked'],M=['V3','V4','V5'],LIVE={},HIST={};
+const show=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'health';views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(HIST.d)research()};
+addEventListener('hashchange',show);
+
+const strip=()=>{const s=LIVE.d.collector.slots,w=$('strip').clientWidth,cols=24,cw=w/cols,h=5,g=2,end=new Date(s.end_utc),start=end-720*12e4;
+ let o='';for(let i=0;i<720;i++){const c=Math.floor(i/30),r=i%30,m=s.marks[i];o+=`<rect x="${c*cw}" y="${r*(h+g)}" width="${cw-3}" height="${h}" fill="${m==='1'?'#f4efec':m==='0'?'#ff4a1c':'#2f2825'}"/>`}
+ for(let c=0;c<cols;c+=w<600?6:3)o+=`<text x="${c*cw}" y="${30*(h+g)+16}" fill="#b5ada8" font-size="13">${clock(start+c*36e5)}</text>`;
+ $('strip').setAttribute('height',30*(h+g)+22);$('strip').innerHTML=o};
+
+const health=()=>{const d=LIVE.d,c=d.collector,k=c.last_24h,miss=k.expected-k.completed,age=(Date.now()-new Date(d.updated_utc))/6e4;
+ const before=(c.slots.marks.match(/-/g)||[]).length,span=before?'since it started':'in the last day';
+ $('head').textContent=miss?`${num(k.completed)} of ${num(k.expected)} polls collected ${span}`:`All ${num(k.expected)} polls collected ${span}`;
+ $('sub').textContent=`Snapshot from ${both(d.updated_utc)} Eastern, refreshed about once an hour. Each mark below is one two-minute poll: white collected, orange missed${before?`, dark before this collector started at ${both(c.running_since)}`:''}.`;
+ if(age>130){$('stale').hidden=false;$('stale').firstChild.textContent=`This snapshot is ${Math.round(age/60)} hours old. The hourly check may have stopped.`}
+ const p=c.last_poll||{};
+ $('keys').innerHTML=[[clock(c.last_success_utc),'last good odds request'],[num(p.remaining),`of ${num(p.limit)} requests left today`],[pc(k.ratio),'of polls collected'],[clock(d.backup_utc),'last verified backup'],[clock(d.data_utc),'basketball data updated']].map(([a,b])=>`<div><dt>${esc(b)}</dt><dd class="big">${esc(a)}</dd></div>`).join('');
+ const word={ok:'Running',wait:'Waiting',bad:'Needs attention',off:'Not started'};
+ $('parts').innerHTML=d.health.map(r=>`<tr>${cells([esc(r.name),word[r.state],esc(r.text)],{h:['Part','State','Evidence'],c:['','st '+r.state]})}</tr>`).join('');
+ $('gaps').innerHTML=c.since_start.gaps.slice().reverse().map(g=>`<tr><td class="name">${both(g.start)}</td><td>${g.slots}</td></tr>`).join('')||'<tr><td class="name">None</td><td>0</td></tr>';
+ const e=Object.entries(c.errors_24h||{});$('errs').textContent=e.length?e.map(([a,b])=>`${a.replace(/_/g,' ')}: ${b}`).join(', '):'None.';
+ const z=d.counts||{},rows=[['First lines seen, all books',z.first_quotes??0],['Of those, eligible for grading',z.eligible??0],...Object.entries(z.reasons||{}).map(([a,b])=>['Not eligible: '+a.replace(/_/g,' '),b]),...M.map(m=>[m+' registered',d.models[m.toLowerCase()]?both(d.models[m.toLowerCase()]):'not yet'])];
+ $('counts').innerHTML=rows.map(r=>`<tr>${cells(r.map(esc),{r:1})}</tr>`).join('');
+ const left=(new Date(d.release_utc)-Date.now())/864e5;$('count').textContent=left>0?`${Math.ceil(left)} days left`:'Ready to evaluate';strip()};
+
+const fill=()=>{const d=LIVE.d,days=[...new Set(d.games.map(g=>day(g.tip_utc)))];$('day').innerHTML='<option value="">All</option>'+days.map(x=>`<option>${esc(x)}</option>`).join('')};
+const games=()=>{const d=LIVE.d,q=$('team').value.trim().toLowerCase(),rows=d.games.filter(g=>(!$('day').value||day(g.tip_utc)===$('day').value)&&(!q||(g.away+' '+g.home).toLowerCase().includes(q))&&(!$('lined').checked||g.quotes.length));
+ const h=['Tip','Game','Projection','First line','Over / under','Seen','Decided in','V3 / V4 / V5','Warning'],odd=v=>v>0?'+'+v:v;
+ $('found').textContent=rows.length?`${rows.length} games, ${rows.filter(g=>g.quotes.length).length} with a line so far`:'No games match.';
+ $('games').innerHTML=rows.map(g=>{const u=[...g.quotes].sort((a,b)=>(b.book==='DraftKings')-(a.book==='DraftKings')),f=u[0],w=[];
+  if(g.state!=='ready')w.push(g.state_reason||g.state);else if((Date.now()-new Date(g.ratings_dated+'T12:00Z'))/864e5>3)w.push('ratings from '+g.ratings_dated.slice(5));
+  if(f&&!f.eligible)w.push((f.reason||'').replace(/_/g,' '));
+  const m=f?[f.v3,f.v4,f.v5]:M.map(x=>d.models[x.toLowerCase()]?'waiting':'not registered'),same=m.every(x=>x===m[0]);
+  return `<tr>${cells([both(g.tip_utc),esc(g.away)+' at '+esc(g.home),g.projection==null?'–':g.projection.toFixed(1),f?u.map(x=>`${esc(x.line)} ${esc(x.book)}`).join('<br>'):'not posted',u.map(x=>`${odd(+x.over)} / ${odd(+x.under)}`).join('<br>'),u.map(x=>both(x.first_seen_utc)).join('<br>'),u.map(x=>x.decision_seconds+' s').join('<br>'),esc(same?m[0]:m.join(' / ')),esc(w.join('; '))],{h})}</tr>`}).join('')};
+
+const sc=(a,b,c,d)=>v=>c+(v-a)/(b-a)*(d-c),ticks=(a,b,n)=>{const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].map(x=>x*p).find(x=>x>=r),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(Math.abs(v)<1e-9?0:v);return o};
+const plot=(id,series,{fmt,xs,xt,tip,diag,zero})=>{const e=$(id),w=e.clientWidth,H=300,L=52,R=30,T=12,B=40;if(!w)return;
+ const P=series.flatMap(s=>s.p),lo=Math.min(...P.map(p=>p.y),zero?0:1e9),hi=Math.max(...P.map(p=>p.y),zero?0:-1e9),pad=(hi-lo)*.08||1,a=zero&&lo>=0?0:lo-pad,b=hi+pad;
+ const xa=Math.min(...P.map(p=>p.x)),xb=Math.max(...P.map(p=>p.x)),x=sc(xa,xb,L+6,w-R),y=sc(a,b,H-B,T);
+ let o=ticks(a,b,5).map(v=>`<line class="grid" x1="${L}" x2="${w-R+8}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('');
+ o+=(xs||ticks(xa,xb,w<420?4:7)).map(v=>`<text x="${x(v)}" y="${H-B+18}" text-anchor="middle">${v}</text>`).join('')+`<text x="${(L+w-R)/2}" y="${H-3}" text-anchor="middle">${xt}</text>`;
+ if(diag){const q=Math.max(xa,a),r=Math.min(xb,b);o+=`<line x1="${x(q)}" y1="${y(q)}" x2="${x(r)}" y2="${y(r)}" stroke="var(--soft)" stroke-width="1.5"/>`}
+ series.forEach(s=>{o+=`<path d="M${s.p.map(p=>x(p.x)+' '+y(p.y)).join('L')}" fill="none" stroke="var(--${s.m.toLowerCase()})" stroke-width="2"/>`});
+ series.forEach(s=>s.p.forEach(p=>{o+=`<circle cx="${x(p.x)}" cy="${y(p.y)}" r="5" fill="var(--${s.m.toLowerCase()})" stroke="var(--bg)" stroke-width="2"/>`}));
+ e.innerHTML=o;const t=e.nextElementSibling,all=series.flatMap(s=>s.p.map(p=>({...p,m:s.m,X:x(p.x),Y:y(p.y)})));
+ e.onpointermove=v=>{const r=e.getBoundingClientRect(),X=v.clientX-r.left,Y=v.clientY-r.top,n=all.reduce((m,p)=>{const q=Math.hypot(p.X-X,p.Y-Y);return q<m.q?{q,p}:m},{q:1e9}).p;if(!n)return;t.hidden=false;t.textContent=tip(n);t.style.left=Math.max(0,Math.min(n.X+12,w-t.offsetWidth))+'px';t.style.top=Math.max(0,n.Y-t.offsetHeight-12)+'px'};
+ e.onpointerleave=()=>t.hidden=true};
+const CONF={A10:'Atlantic 10',AE:'America East',Amer:'American',B10:'Big Ten',B12:'Big 12',BE:'Big East',BSky:'Big Sky',BSth:'Big South',BW:'Big West',CUSA:'Conference USA',Horz:'Horizon',MVC:'Missouri Valley',MWC:'Mountain West',NEC:'Northeast',OVC:'Ohio Valley',P12:'Pac-12',Pat:'Patriot',SB:'Sun Belt',SC:'Southern',Slnd:'Southland',Sum:'Summit',WCC:'West Coast',ind:'Independent'};
+const research=()=>{const h=HIST.d,s=$('season').value,k=$('metric').value,name=$('metric').selectedOptions[0].text,f=k==='clv'?pt:k==='n'?v=>num(Math.round(v)):v=>pc(v,k==='roi'),range=r=>r.roi_lo==null?'too few':pc(r.roi_lo,1)+' to '+pc(r.roi_hi,1);
+ $('t1').textContent=name;const key=M.map(m=>`<span style="--c:var(--${m.toLowerCase()})">${esc(h.names[m])}</span>`).join('');$('k1').innerHTML=$('k2').innerHTML=key;
+ plot('c1',M.map(m=>({m,p:h.models.filter(r=>r.season===s&&r.model===m&&r[k]!=null&&r.n>=50).map(r=>({x:r.threshold,y:r[k],r}))})),{fmt:f,xs:[0,.5,1,1.5,2,3],xt:'Smallest predicted move taken, points',zero:k!=='accuracy',tip:p=>`${p.m}, ${p.x}+ points: ${f(p.y)}${k!=='n'&&p.r[k+'_lo']!=null?` (95% range ${f(p.r[k+'_lo'])} to ${f(p.r[k+'_hi'])})`:''}, ${num(p.r.n)} picks`});
+ plot('c2',M.map(m=>({m,p:h.calibration.filter(r=>r.season===s&&r.model===m).map(r=>({x:r.predicted,y:r.actual,r}))})),{fmt:v=>v,xt:'Predicted move, points',diag:1,tip:p=>`${p.m}: predicted ${pt(p.x)}, moved ${pt(p.y)} on average, ${num(p.r.n)} games`});
+ $('cmp').innerHTML=h.models.filter(r=>r.season===s&&r.threshold===1).map(r=>`<tr>${cells([esc(h.names[r.model]),num(r.n),pc(r.accuracy),pt(r.clv),pc(r.roi,1),range(r),(r.units>0?'+':'')+r.units.toFixed(1)],{r:1})}</tr>`).join('');
+ $('agr').innerHTML=h.agreement.filter(r=>r.season===s).map(r=>`<tr>${cells([esc(r.group),num(r.n),pc(r.accuracy),pt(r.clv),pc(r.roi,1),r.n?range(r):'–'],{r:1})}</tr>`).join('');
+ $('conf').innerHTML=[...h.conferences].sort((a,b)=>b.games-a.games).map(r=>`<tr>${cells([esc(CONF[r.conference]||r.conference),num(r.games),...M.flatMap(m=>[num(r[m].n),pc(r[m].roi,1)])],{r:1})}</tr>`).join('')};
+['season','metric'].forEach(i=>$(i).addEventListener('change',research));['day','lined'].forEach(i=>$(i).addEventListener('change',()=>games()));$('team').addEventListener('input',()=>games());
+new ResizeObserver(()=>{if(LIVE.d)strip();if(HIST.d&&!$('v-research').hidden)research()}).observe(document.body);
+const get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
+get('live.json').then(d=>{LIVE.d=d;health();fill();games()}).catch(e=>{$('head').textContent='The latest snapshot could not be read';$('sub').textContent=e.message});
+get('history.json').then(d=>{HIST.d=d;show()}).catch(e=>{$('rhead').textContent='The past-season figures could not be read'});
+show();
+}
+</script>
+</body>
+</html>

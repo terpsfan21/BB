@@ -1,0 +1,135 @@
+book,season,model,event,bin,n,predicted,observed
+DraftKings,2024,V5J,moves up,0.1,63,0.182259,0.126984
+DraftKings,2024,V5J,moves up,0.2,768,0.260371,0.242188
+DraftKings,2024,V5J,moves up,0.3,1279,0.353581,0.347928
+DraftKings,2024,V5J,moves up,0.4,1273,0.448253,0.466614
+DraftKings,2024,V5J,moves up,0.5,807,0.544066,0.592317
+DraftKings,2024,V5J,moves up,0.6,415,0.644619,0.640964
+DraftKings,2024,V5J,moves up,0.7,31,0.714005,0.709677
+DraftKings,2024,V5J,moves at least 1 point,0.6,3173,0.672759,0.679483
+DraftKings,2024,V5J,moves at least 1 point,0.7,1462,0.726046,0.740766
+DraftKings,2024,V5J,moves at least 1 point,,1,,
+DraftKings,2024,V5J,unchanged,0,151,0.0938631,0.0794702
+DraftKings,2024,V5J,unchanged,0.1,4485,0.132643,0.131327
+DraftKings,2024,V4 recent table on V3,moves up,0.1,167,0.17645,0.215569
+DraftKings,2024,V4 recent table on V3,moves up,0.2,627,0.252217,0.23126
+DraftKings,2024,V4 recent table on V3,moves up,0.3,1101,0.345868,0.351499
+DraftKings,2024,V4 recent table on V3,moves up,0.4,1406,0.444499,0.453058
+DraftKings,2024,V4 recent table on V3,moves up,0.5,957,0.544438,0.575758
+DraftKings,2024,V4 recent table on V3,moves up,0.6,335,0.637573,0.641791
+DraftKings,2024,V4 recent table on V3,moves up,0.7,31,0.78211,0.645161
+DraftKings,2024,V4 recent table on V3,moves up,0.8,12,0.805033,0.666667
+DraftKings,2024,V4 recent table on V3,moves at least 1 point,0.6,2209,0.67327,0.680851
+DraftKings,2024,V4 recent table on V3,moves at least 1 point,0.7,2274,0.735168,0.716359
+DraftKings,2024,V4 recent table on V3,moves at least 1 point,0.8,153,0.817384,0.699346
+DraftKings,2024,V4 recent table on V3,unchanged,0,607,0.0850226,0.158155
+DraftKings,2024,V4 recent table on V3,unchanged,0.1,4029,0.130459,0.125341
+DraftKings,2024,No forecast (trailing average),moves up,0.4,4636,0.454752,0.431191
+DraftKings,2024,No forecast (trailing average),moves at least 1 point,0.6,1873,0.692631,0.67165
+DraftKings,2024,No forecast (trailing average),moves at least 1 point,0.7,2763,0.723871,0.717336
+DraftKings,2024,No forecast (trailing average),unchanged,0.1,4636,0.121996,0.129638
+DraftKings,2026,V5J,moves up,0.1,241,0.179382,0.0580913
+DraftKings,2026,V5J,moves up,0.2,786,0.253803,0.12341
+DraftKings,2026,V5J,moves up,0.3,904,0.35233,0.320796
+DraftKings,2026,V5J,moves up,0.4,855,0.452705,0.470175
+DraftKings,2026,V5J,moves up,0.5,936,0.548559,0.626068
+DraftKings,2026,V5J,moves up,0.6,545,0.644909,0.783486
+DraftKings,2026,V5J,moves up,0.7,109,0.721269,0.944954
+DraftKings,2026,V5J,moves at least 1 point,0.6,98,0.699308,0.77551
+DraftKings,2026,V5J,moves at least 1 point,0.7,3788,0.754479,0.816262
+DraftKings,2026,V5J,moves at least 1 point,0.8,490,0.819027,0.940816
+DraftKings,2026,V5J,unchanged,0,21,0.0954786,0.142857
+DraftKings,2026,V5J,unchanged,0.1,4175,0.16786,0.170539
+DraftKings,2026,V5J,unchanged,0.2,180,0.202206,0.177778
+DraftKings,2026,V4 recent table on V3,moves up,0.1,91,0.164862,0.0659341
+DraftKings,2026,V4 recent table on V3,moves up,0.2,709,0.248531,0.148096
+DraftKings,2026,V4 recent table on V3,moves up,0.3,1370,0.362508,0.318248
+DraftKings,2026,V4 recent table on V3,moves up,0.4,1155,0.474036,0.527273
+DraftKings,2026,V4 recent table on V3,moves up,0.5,678,0.565534,0.659292
+DraftKings,2026,V4 recent table on V3,moves up,0.6,154,0.609972,0.792208
+DraftKings,2026,V4 recent table on V3,moves up,0.7,219,0.726076,0.885845
+DraftKings,2026,V4 recent table on V3,moves at least 1 point,0.7,3634,0.771686,0.813704
+DraftKings,2026,V4 recent table on V3,moves at least 1 point,0.8,737,0.832176,0.90502
+DraftKings,2026,V4 recent table on V3,moves at least 1 point,0.9,5,0.909246,1
+DraftKings,2026,V4 recent table on V3,unchanged,0,24,0.0802929,0
+DraftKings,2026,V4 recent table on V3,unchanged,0.1,3858,0.162483,0.168999
+DraftKings,2026,V4 recent table on V3,unchanged,0.2,494,0.208552,0.192308
+DraftKings,2026,No forecast (trailing average),moves up,0.4,4376,0.446532,0.438528
+DraftKings,2026,No forecast (trailing average),moves at least 1 point,0.7,4376,0.77088,0.829296
+DraftKings,2026,No forecast (trailing average),unchanged,0.1,4376,0.157962,0.170704
+ESPN BET,2024,V5J,moves up,0.1,19,0.183656,0
+ESPN BET,2024,V5J,moves up,0.2,723,0.262389,0.237898
+ESPN BET,2024,V5J,moves up,0.3,1482,0.349948,0.343455
+ESPN BET,2024,V5J,moves up,0.4,1314,0.44597,0.447489
+ESPN BET,2024,V5J,moves up,0.5,793,0.543527,0.562421
+ESPN BET,2024,V5J,moves up,0.6,315,0.645298,0.571429
+ESPN BET,2024,V5J,moves up,,4,,
+ESPN BET,2024,V5J,moves at least 1 point,0.6,551,0.680316,0.780399
+ESPN BET,2024,V5J,moves at least 1 point,0.7,4083,0.7355,0.793289
+ESPN BET,2024,V5J,moves at least 1 point,0.8,16,0.808355,0.875
+ESPN BET,2024,V5J,unchanged,0,71,0.0950079,0.211268
+ESPN BET,2024,V5J,unchanged,0.1,4531,0.166692,0.206356
+ESPN BET,2024,V5J,unchanged,0.2,48,0.202494,0.354167
+ESPN BET,2024,V4 recent table on V3,moves up,0.1,244,0.172616,0.196721
+ESPN BET,2024,V4 recent table on V3,moves up,0.2,853,0.265266,0.294256
+ESPN BET,2024,V4 recent table on V3,moves up,0.3,1176,0.355302,0.373299
+ESPN BET,2024,V4 recent table on V3,moves up,0.4,1372,0.446066,0.430758
+ESPN BET,2024,V4 recent table on V3,moves up,0.5,687,0.552285,0.56623
+ESPN BET,2024,V4 recent table on V3,moves up,0.6,274,0.621843,0.547445
+ESPN BET,2024,V4 recent table on V3,moves up,0.7,44,0.77917,0.681818
+ESPN BET,2024,V4 recent table on V3,moves at least 1 point,0.6,239,0.689669,0.866109
+ESPN BET,2024,V4 recent table on V3,moves at least 1 point,0.7,3790,0.762548,0.788654
+ESPN BET,2024,V4 recent table on V3,moves at least 1 point,0.8,621,0.8297,0.784219
+ESPN BET,2024,V4 recent table on V3,unchanged,0,87,0.0898134,0.206897
+ESPN BET,2024,V4 recent table on V3,unchanged,0.1,2993,0.162228,0.202807
+ESPN BET,2024,V4 recent table on V3,unchanged,0.2,1570,0.212243,0.217834
+ESPN BET,2024,No forecast (trailing average),moves up,0.4,4650,0.444367,0.408172
+ESPN BET,2024,No forecast (trailing average),moves at least 1 point,0.7,4650,0.746506,0.792043
+ESPN BET,2024,No forecast (trailing average),unchanged,0.1,4650,0.15448,0.207957
+ESPN BET,2025,V5J,moves up,,4,,
+ESPN BET,2025,V5J,moves up,0.2,626,0.270162,0.242812
+ESPN BET,2025,V5J,moves up,0.3,1861,0.349352,0.328855
+ESPN BET,2025,V5J,moves up,0.4,1643,0.449876,0.454656
+ESPN BET,2025,V5J,moves up,0.5,965,0.542209,0.577202
+ESPN BET,2025,V5J,moves up,0.6,183,0.630413,0.68306
+ESPN BET,2025,V5J,moves at least 1 point,0.6,952,0.691932,0.746849
+ESPN BET,2025,V5J,moves at least 1 point,0.7,4323,0.733342,0.777701
+ESPN BET,2025,V5J,moves at least 1 point,0.8,7,0.807528,1
+ESPN BET,2025,V5J,unchanged,0.1,3268,0.170455,0.209608
+ESPN BET,2025,V5J,unchanged,0.2,2014,0.224749,0.256703
+ESPN BET,2025,V4 recent table on V3,moves up,0.1,16,0.174336,0.0625
+ESPN BET,2025,V4 recent table on V3,moves up,0.2,862,0.25958,0.278422
+ESPN BET,2025,V4 recent table on V3,moves up,0.3,1631,0.353519,0.350705
+ESPN BET,2025,V4 recent table on V3,moves up,0.4,1687,0.43847,0.435685
+ESPN BET,2025,V4 recent table on V3,moves up,0.5,1001,0.558892,0.581419
+ESPN BET,2025,V4 recent table on V3,moves up,0.6,71,0.622711,0.71831
+ESPN BET,2025,V4 recent table on V3,moves up,0.7,14,0.710192,0.857143
+ESPN BET,2025,V4 recent table on V3,moves at least 1 point,0.7,3933,0.759097,0.764556
+ESPN BET,2025,V4 recent table on V3,moves at least 1 point,0.8,1349,0.817138,0.795404
+ESPN BET,2025,V4 recent table on V3,unchanged,0.1,1938,0.178773,0.211042
+ESPN BET,2025,V4 recent table on V3,unchanged,0.2,3344,0.240451,0.237141
+ESPN BET,2025,No forecast (trailing average),moves up,0.4,5282,0.435153,0.415184
+ESPN BET,2025,No forecast (trailing average),moves at least 1 point,0.7,5282,0.741939,0.772435
+ESPN BET,2025,No forecast (trailing average),unchanged,0.1,4064,0.167264,0.220472
+ESPN BET,2025,No forecast (trailing average),unchanged,0.2,1218,0.201608,0.251232
+ESPN BET,2026,V5J,moves up,0.2,224,0.266826,0.276786
+ESPN BET,2026,V5J,moves up,0.3,420,0.346842,0.292857
+ESPN BET,2026,V5J,moves up,0.4,352,0.446155,0.451705
+ESPN BET,2026,V5J,moves up,0.5,157,0.541427,0.579618
+ESPN BET,2026,V5J,moves up,0.6,34,0.633974,0.529412
+ESPN BET,2026,V5J,moves at least 1 point,0.6,85,0.699305,0.847059
+ESPN BET,2026,V5J,moves at least 1 point,0.7,1082,0.736251,0.858595
+ESPN BET,2026,V5J,moves at least 1 point,0.8,20,0.823333,0.95
+ESPN BET,2026,V5J,unchanged,0.1,1187,0.163541,0.140691
+ESPN BET,2026,V4 recent table on V3,moves up,0.2,375,0.254284,0.248
+ESPN BET,2026,V4 recent table on V3,moves up,0.3,227,0.341856,0.334802
+ESPN BET,2026,V4 recent table on V3,moves up,0.4,398,0.461899,0.452261
+ESPN BET,2026,V4 recent table on V3,moves up,0.5,160,0.551632,0.53125
+ESPN BET,2026,V4 recent table on V3,moves up,0.6,27,0.621131,0.703704
+ESPN BET,2026,V4 recent table on V3,moves at least 1 point,0.7,559,0.781254,0.826476
+ESPN BET,2026,V4 recent table on V3,moves at least 1 point,0.8,628,0.817037,0.888535
+ESPN BET,2026,V4 recent table on V3,unchanged,0.1,820,0.177638,0.119512
+ESPN BET,2026,V4 recent table on V3,unchanged,0.2,367,0.215457,0.188011
+ESPN BET,2026,No forecast (trailing average),moves up,0.4,1187,0.447256,0.381634
+ESPN BET,2026,No forecast (trailing average),moves at least 1 point,0.7,1187,0.746069,0.859309
+ESPN BET,2026,No forecast (trailing average),unchanged,0.1,1187,0.150425,0.140691
