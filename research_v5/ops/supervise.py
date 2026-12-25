@@ -80,8 +80,11 @@ def lease_holder(lease=...):
 
 
 def push_lease():
-    r = subprocess.run([sys.executable, "scripts/backup_private.py"], cwd=ROOT, capture_output=True, text=True, timeout=400)
-    say("lease pushed" if r.returncode == 0 else f"lease not pushed, code {r.returncode}")
+    try:
+        r = subprocess.run([sys.executable, "scripts/backup_private.py"], cwd=ROOT, capture_output=True, text=True, timeout=400)
+        say("lease pushed" if r.returncode == 0 else f"backup with the lease ended with code {r.returncode}")
+    except subprocess.TimeoutExpired:
+        say("lease not pushed in 400 seconds")
 
 
 def claim(take_over):
@@ -220,16 +223,18 @@ def last_poll_age():
 
 
 def prune():
-    """Drop quotes older than 4 days from the working database once they are in the private repository."""
+    """Drop quotes older than 4 days from the working database once they are in the private repository.
+
+    `exported` is in the status only when the last backup succeeded: the export was read back to its end and the remote
+    confirmed the commit that holds it."""
     path = OPS.parent / "private_collector_v4/collector_v4.sqlite3"
-    mark = path.parent / "export/position.json"
     b = status.load(OPS.parent / "private_backup_status.json") or {}
-    if not path.exists() or not mark.exists() or not b.get("ok"):
+    if not path.exists() or not b.get("ok") or not b.get("exported"):
         return
     db = sqlite3.connect(path, timeout=30)
     try:
         name = db.execute("SELECT poll_id FROM polls ORDER BY rowid LIMIT 1").fetchone()
-        saved = json.loads(mark.read_text()).get(name[0], 0) if name else 0
+        saved = b["exported"].get(name[0], 0) if name else 0
         old = iso(now() - dt.timedelta(days=4))
         with db:
             for table in ("quotes", "rejects"):
