@@ -1,6 +1,6 @@
 # Actual results
 
-Judged December 24, 2026, 1:51 AM ET from final scores and DraftKings lines. Nothing here depends on the hub.
+Judged December 25, 2026, 3:30 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
 
 ## Spread v1
 
@@ -43,8 +43,8 @@ The two records of a model share most of their games, so never add them. One uni
 
 ## Checks
 
-- Final scores from both ESPN and Torvik: 1,438 predicted games. They disagree on 1.
+- Final scores from both ESPN and Torvik: 1,445 predicted games. They disagree on 1.
   - SouthernOregon12-16: ESPN 85-100, Torvik 84-100
 - Predicted games already played with no final score: 8. ValparaisoTroy11-21, Air ForceArmy11-23, LamarNew Mexico St.11-24, Loyola ChicagoMassachusetts11-26, Wake ForestMemphis11-27, Arizona St.Oregon St.12-13, FloridaGrand Canyon12-17, ColoradoPurdue12-18
 - Opening spreads left out because they look reversed against the closing line: 10. AuburnMiddle Tennessee12-15, BYUSan Diego St.12-19, Boise St.Santa Clara12-21, ButlerGeorgia Tech12-19, Florida AtlanticVCU12-12, Iowa St.Missouri St.12-18, Kent St.Nebraska Omaha12-20, NJITNew Haven12-9, SamfordPresbyterian12-12, San FranciscoTulsa12-21
-- Bets still waiting on a past game: 0. Bets on games from today on: 0. Cancelled games: 1.
+- Bets still waiting on a past game: 0. Bets on games from today on: 6. Cancelled games: 1.
