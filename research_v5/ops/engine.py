@@ -27,6 +27,7 @@ POLICY = json.loads((Path(__file__).with_name("policy.json")).read_text())
 TELEMETRY = OPS.parent / "private_collector_v4/collector_v4.sqlite3"
 BOOKS = POLICY["observed_books"]
 MODELS = ("v3", "v4", "v5")
+V5_SHA = "35f9169dd90d873528b931406039f35fbefaf3b678bb59a9a0f503e58bcfa559"
 TERMS = "poll_id pl_event away home book commence_utc point point2 price1 price2 book_ts_utc suspended valid quality".split()
 
 
@@ -280,8 +281,8 @@ class Engine:
                     if m == "v4":
                         move, extra = v4, dict(v3_movement=v3, coefficients=c["week"], coefficients_sha256=digest(c))
                     else:
-                        extra = dict(self.v5(v3, v4, dict(quote=quote, state=state)), v3_movement=v3, v4_movement=v4)
-                        move = extra.pop("movement")
+                        rule = self.v5(v3, v4, dict(quote=quote, state=state))
+                        move, extra = rule["movement"], dict(v3_movement=v3, v4_movement=v4, qualifies=rule["qualifies"], rule=rule)
             except (ValueError, KeyError, TypeError, OverflowError) as e:
                 self.model[m].add("abstain", **{**body, "reason": o["reason"] or str(e)[:80]})
                 continue
@@ -370,7 +371,7 @@ def live(max_seconds=None):
     v5 = None
     if (OPS / "frozen/v5_frozen.json").exists():
         from research_v5.study.scorer import load
-        v5 = load(OPS / "frozen/v5_frozen.json")
+        v5 = load(OPS / "frozen/v5_frozen.json", V5_SHA)
     engine = Engine(match=match, schedule=schedule, v5=v5)
     engine.opp.add("engine_start", code=code_state())
     began, checked, wrote = time.monotonic(), 0., 0.

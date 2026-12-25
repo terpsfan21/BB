@@ -307,7 +307,10 @@ def main():
             restore(root, repo)
             return 0
         if args.verify:
-            return 0 if verify(root, repo) else 4
+            branch_of(repo)
+            with (repo / ".git/backup.lock").open("a") as lock:         # not while a backup is writing
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                return 0 if verify(root, repo) else 4
         record.update(ok=True, commit=backup(root, repo), code=0)
         code = 0
     except Failure as e:

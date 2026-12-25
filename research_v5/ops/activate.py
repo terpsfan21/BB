@@ -14,7 +14,7 @@ import sys
 import time
 
 from research_v4.pregame.pricing import MODEL_SHA, PRE_SHA, VERSION, digest
-from .engine import EAST, MODELS, POLICY
+from .engine import EAST, MODELS, POLICY, V5_SHA
 from .journal import Journal, OPS, ROOT, iso, now, read
 from . import status
 
@@ -60,7 +60,12 @@ def checks(models):
     if "v4" in models or "v5" in models:
         out["V4 coefficients sealed for this week"] = (OPS / f"v4/{week}.json").exists()
     if "v5" in models:
-        out["V5 parameters present"] = (OPS / "frozen/v5_frozen.json").exists()
+        from research_v5.study.scorer import read_model
+        try:
+            read_model(OPS / "frozen/v5_frozen.json", V5_SHA)
+            out["V5 parameters match the frozen hash"] = True
+        except ValueError:
+            out["V5 parameters match the frozen hash"] = False
     out["before the end of the window"] = t < dt.datetime.fromisoformat(POLICY["window_end_utc"].replace("Z", "+00:00"))
     for m in models:
         out[f"{m} not registered before"] = not any(e["kind"] == "registration" for e in read(OPS / "journal" / m)) if (OPS / "journal" / m).exists() else True
@@ -124,7 +129,7 @@ def register(models, passed):
         body = dict(model=m, activated_utc=iso(now()), policy=POLICY, policy_sha256=digest(POLICY), source_commit=git("rev-parse", "HEAD"), code_sha256=code, checks=passed,
                     v3_version=VERSION, model_sha256=MODEL_SHA, pre_model_sha256=PRE_SHA, simulation=False, stake=0)
         if m == "v5":
-            body["v5_sha256"] = file_sha(OPS / "frozen/v5_frozen.json")
+            body["v5_sha256"] = V5_SHA
         if m == "v4":
             body["v4_rule"] = "v4-team-weekly-2026.1"
         e = j.add("registration", **body)

@@ -177,6 +177,25 @@ def test_other_books_are_observed_and_never_signal(w):
     assert f["book"] == "FanDuel" and not f["signal"] and not w.entries("v4", "forecast")
 
 
+@pytest.mark.parametrize("intercept,signal", [(0.2, True), (-1.5, False), (-5., False)])
+def test_v5_signals_only_when_both_models_agree(tmp_path, intercept, signal):
+    from pathlib import Path
+    from research_v5.study.scorer import digest, load
+    w = World(tmp_path)
+    p = tmp_path / "v5.json"
+    m = dict(schema="opening-totals-v5-shadow", version="t", parameters=dict(weight_v3=.5, weight_v4=.5, min_abs_each=1., require_same_direction=True, max_abs_input=25.))
+    p.write_text(json.dumps(dict(m, sha256=digest(m))))
+    (w.ops / "v4/2027-01-11.json").write_text(json.dumps(dict(week="2027-01-11", intercept=intercept, slope=0., teams={}, n=500, trained_through="2027-01-03")))
+    Journal(w.ops / "journal/v5", lambda: T0 - dt.timedelta(hours=1)).add("registration", activated_utc=iso(T0 - dt.timedelta(hours=1)))
+    w.poll(), w.start(), w.poll()
+    w.engine.v5 = load(p)
+    w.poll([{}])
+    f, = w.entries("v5", "forecast")
+    assert f["expected_movement"] == pytest.approx(1.975 + intercept / 2) and f["signal"] is signal and f["qualifies"] is signal
+    w.poll([{}])
+    assert len(w.entries("v5", "price_check")) == int(signal)
+
+
 def test_unmapped_listing_is_recorded_once(w):
     w.poll([dict(away="nobody", pl_event="x")])
     w.poll([dict(away="nobody", pl_event="x")])
