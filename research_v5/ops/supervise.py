@@ -29,6 +29,7 @@ LEASE_SECONDS = 100 * 60
 REPO = Path(os.environ.get("BB_PRIVATE_BACKUP", ROOT.parent / "bb-private-data"))
 ONE = {k: "1" for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")}
 STATE = OPS / "supervisor_state.json"
+SESSION = os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID", "")
 
 
 def say(*text):
@@ -73,10 +74,29 @@ def remote_lease(tries=3):
     raise SystemExit("cannot read the lease on the private repository: " + error)
 
 
+def another_here():
+    """A supervisor that runs on this machine from another copy of the repository."""
+    for p in Path("/proc").glob("[0-9]*"):
+        try:
+            a = (p / "cmdline").read_bytes().split(b"\0")
+            if b"research_v5.ops.supervise" in a and b"python" in a[0] and os.readlink(p / "cwd") != str(ROOT):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def replaced(lease):
+    """The lease came from this same cloud session. A session has one container, so that machine was replaced by this one."""
+    return bool(SESSION) and lease.get("session") == SESSION and not another_here()
+
+
 def lease_holder(lease=...):
     """Another machine that renewed its lease recently."""
     lease = remote_lease() if lease is ... else lease
-    return lease if lease and lease["host"] != host_id() and lease.get("released") is not True and since(lease["renewed_utc"]) < LEASE_SECONDS else None
+    if not lease or lease["host"] == host_id() or lease.get("released") is True or since(lease["renewed_utc"]) >= LEASE_SECONDS or replaced(lease):
+        return None
+    return lease
 
 
 def push_lease():
@@ -102,7 +122,7 @@ def claim(take_over):
 
 def write_lease(released=False):
     tmp = OPS / "lease.json.part"
-    tmp.write_text(json.dumps(dict(host=host_id(), renewed_utc=iso(now()), released=released)))
+    tmp.write_text(json.dumps(dict(host=host_id(), renewed_utc=iso(now()), released=released, session=SESSION)))
     tmp.replace(OPS / "lease.json")
 
 

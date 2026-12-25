@@ -132,3 +132,11 @@ def test_a_new_host_shows_its_claim_before_it_polls(tmp_path, monkeypatch):
 def test_a_failing_report_does_not_stop_the_shift(capsys):
     S.guarded(lambda: 1 / 0)
     assert "ZeroDivisionError" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("theirs,mine,twin,blocked", [("s1", "s1", False, False), ("s1", "s1", True, True), ("s1", "s2", False, True), ("", "", False, True)])
+def test_a_replaced_container_need_not_wait_for_itself(monkeypatch, theirs, mine, twin, blocked):
+    monkeypatch.setattr(S, "host_id", lambda: "me")
+    monkeypatch.setattr(S, "SESSION", mine)
+    monkeypatch.setattr(S, "another_here", lambda: twin)
+    assert bool(S.lease_holder(dict(lease("other", 60), session=theirs))) is blocked

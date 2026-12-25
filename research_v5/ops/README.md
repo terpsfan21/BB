@@ -19,7 +19,8 @@ uv venv -q --python 3.12 .venv && uv pip install -q --python .venv/bin/python -r
 * **Stop:** send SIGTERM to `research_v5.ops.supervise` (or stop its background task). The collector and engine stop with
   it. To stop for good, also switch off the scheduled task and end the standby first.
 * **Restart:** start the two commands again. A second supervisor on one machine waits or exits. A supervisor on another
-  machine refuses while the first machine's lease (in the private repository) is under 100 minutes old. Use
+  machine refuses while the first machine's lease (in the private repository) is under 100 minutes old. The exception is a
+  replaced container of the same cloud session, which may start at once because the old one no longer exists. Use
   `--take-over` only when the old machine is known to be stopped.
 * **Look:** `.venv/bin/python -m research_v5.ops.status`. Logs are in `data/raw/v5_ops/*.log`.
 

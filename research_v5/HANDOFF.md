@@ -18,12 +18,37 @@ v4 `290e2e091216`, v5 `f3febe17c88c`, from commit `4aea8b9`. The window ends wit
 | V3, V4, V5 registration and engine | VERIFIED AND RUNNING | Journals exist and are backed up; the engine follows every poll |
 | First genuine forecast | CONFIGURED AND AWAITING DATA | The four games already listed at registration are not eligible |
 | Closing quotes | CONFIGURED AND AWAITING DATA | First listed game tips December 29, 17:00 UTC |
-| Hourly restart | VERIFIED AND RUNNING | Scheduled task "CBB paper-trading host check". Replacing a lost container has not been seen to work yet |
+| Hourly restart | CONFIGURED AND AWAITING DATA | Scheduled task "CBB paper-trading host check", first run due 22:41 UTC. Fresh clones of both repositories were restored and checked in under 10 seconds as a rehearsal; a real container replacement has not happened yet |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
 | Always-on machine | BLOCKED BY ACCESS | No server or reachable computer was available |
 
 An independent review before registration found eight defects that had to be fixed first, among them an engine crash after every restart that
 followed a game without a line. All eight were repaired with tests before registration. Its less urgent backup repairs went in minutes later (`3389c36`).
+
+### Tests, same day
+
+| Suite | Result |
+|---|---|
+| Paper-trading host (`research_v5/ops`) | 92 passed |
+| V4, collector, shadow (`research_v4`) | 68 passed, 2 skipped |
+| V3 (`research_v3`) | 35 passed |
+| V5 study and 75.9% investigation | 34 passed, 2 skipped |
+| Production, backup (`tests`) | 161 passed, 1 skipped, 1 expected failure, 1 failed |
+| V2 (`research_v2`) | 29 passed, 1 failed |
+
+Every skip needs a private file that is not in this copy. The two failures are not from this work. `test_an_unchanged_file_after_a_game_day_is_not_called_new` also
+fails on the default branch, only under Python 3.12: `src/forward_log.py:217` never closes the ratings file it writes. The host runs that job
+with Python 3.13, where the whole file passes; closing the file would be a safe one-line repair. V2's `test_input_fingerprints` pins an old copy of
+`data/forward/box_scores.csv`, which production extends every day.
+
+V3 parity: the live code reproduced 233 archived forecasts from three dates with a largest difference of 2.8e-14 points.
+
+### Data quality
+
+* **Live, since 21:18 UTC December 25:** 100% of slots, no failed request, no clock warning. Each request took about half a second.
+* **Before:** 48% to 63% of slots on full days in December, and none for 33 hours from December 24, 12:22 UTC. Day by day in `ops/archive_quality.csv`.
+* **Replay of the December archive through the rules:** 572 first DraftKings lines, 432 eligible; 400 of those 432 still showed the same number and price two minutes later.
+* **Box scores:** three of 2,234 finished games had a box score two points short of the final. They use play-by-play totals and are logged.
 
 ## Where things are
 
