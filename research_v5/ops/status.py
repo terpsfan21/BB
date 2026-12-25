@@ -72,7 +72,7 @@ def build(started=None):
     return out
 
 
-def monitor(ahead=3):
+def monitor(ahead=5):
     """First observed line of each coming game, next to the basketball projection that was sealed before it."""
     from .ingest import schedule
     t = now()
