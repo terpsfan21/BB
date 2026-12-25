@@ -19,10 +19,12 @@ import socket
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
 from .journal import OPS, ROOT, iso, now
+from .host import BRANCH
 from . import status
 
 LEASE_SECONDS = 100 * 60
@@ -53,7 +55,7 @@ def host_id():
     return path.read_text().strip()
 
 
-def remote_lease(tries=3):
+def remote_lease(tries=3, *, allow_local=True):
     """The lease in the private repository. When that cannot be read, this host's own lease from the last 100 minutes stands in for it."""
     error = ""
     for k in range(tries):
@@ -68,7 +70,7 @@ def remote_lease(tries=3):
             error = type(e).__name__
         time.sleep(3 * k)
     mine = status.load(OPS / "lease.json") or {}
-    if mine.get("host") == host_id() and since(mine.get("renewed_utc")) < LEASE_SECONDS:
+    if allow_local and mine.get("host") == host_id() and since(mine.get("renewed_utc")) < LEASE_SECONDS:
         say("the private repository cannot be read; going on with this host's own recent lease")
         return mine
     raise SystemExit("cannot read the lease on the private repository: " + error)
@@ -107,17 +109,51 @@ def push_lease():
         say("lease not pushed in 400 seconds")
 
 
-def claim(take_over):
+def publish_claim(expected, new):
+    """Claim only the observed lease. Never let backup merge/retry overwrite a competing claim."""
+    path = "data/raw/v5_ops/lease.json"
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
+
+        def git(*args, data=None):
+            r = subprocess.run(["git", "-C", str(REPO), *args], env=env, input=data,
+                               capture_output=True, text=True, timeout=60)
+            if r.returncode:
+                raise SystemExit(f"lease claim failed at git {args[0]}; not starting a collector")
+            return r.stdout.strip()
+
+        if git("branch", "--show-current") != BRANCH:
+            raise SystemExit("lease claim refused on the wrong private branch")
+        git("fetch", "-q", "origin", BRANCH)
+        base = git("rev-parse", "FETCH_HEAD")
+        old = json.loads(git("show", f"{base}:{path}")) if git("ls-tree", base, "--", path) else None
+        if old != expected:
+            raise SystemExit("lease changed before the claim; not starting a collector")
+        # Build a one-file commit without touching the backup clone's index,
+        # checked-out files, or local branch. Its next backup can fast-forward.
+        git("read-tree", base)
+        blob = git("hash-object", "-w", "--stdin", data=json.dumps(new))
+        git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
+        commit = git("commit-tree", git("write-tree"), "-p", base, "-m", "Claim the paper collector lease")
+        # Ordinary fast-forward push. A competing update makes this fail.
+        git("push", "-q", "origin", f"{commit}:refs/heads/{BRANCH}")
+
+
+def claim(take_over, shift_seconds=3300):
     """Nobody else may be polling, and the claim is visible to others before the first request."""
-    lease = remote_lease()
+    # Local heartbeats are renewed even during a network outage. They cannot
+    # authorize successive shifts after the remote lease may have expired.
+    lease = remote_lease(allow_local=False)
     other = lease_holder(lease)
     if other and not take_over:
         raise SystemExit(f"another host holds the lease since {other['renewed_utc']}; not starting a second collector")
+    if (not lease or lease["host"] != host_id() or lease.get("released")
+            or not 0 <= since(lease["renewed_utc"]) < LEASE_SECONDS - shift_seconds - 400):
+        new = dict(host=host_id(), renewed_utc=iso(now()), released=False, session=SESSION)
+        publish_claim(lease, new)
+        if remote_lease(allow_local=False) != new:
+            raise SystemExit("lease claim unconfirmed or another host claimed it at the same time; not starting a collector")
     write_lease()
-    if not lease or lease["host"] != host_id():
-        push_lease()
-        if (other := lease_holder()) and not take_over:
-            raise SystemExit("another host claimed the lease at the same time; not starting a second collector")
 
 
 def write_lease(released=False):
@@ -278,7 +314,7 @@ def guarded(job):
 
 
 def shift(seconds, take_over=False):
-    claim(take_over)
+    claim(take_over, seconds)
     book = status.load(STATE) or {}
     book.update(pid=os.getpid(), shift_started_utc=iso(now()), shift_seconds=seconds)
     end = time.monotonic() + seconds

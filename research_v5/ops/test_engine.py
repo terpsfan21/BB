@@ -335,3 +335,122 @@ def test_a_postponed_game_gets_a_later_close(w):
     c = w.entries("closes", "close")
     assert [(x["revised"], x["quote"]["point"]) for x in c] == [(False, 142.), (True, 146.)]
     assert w.engine.counts()["closes_due"] == 1
+
+
+def test_even_a_one_second_restart_cannot_claim_a_missed_opener(w):
+    w.engine.lock.close()
+    w.engine = None
+    w.poll([{}], delay=1)
+    w.start()
+    assert reasons(w) == {"1": "listed_while_engine_was_down"}
+    assert w.engine.counts()["eligible"] == 0
+    assert not any(f["signal"] for model in ("v3", "v4") for f in w.entries(model, "forecast"))
+    w.poll([{}, LOST])
+    assert reasons(w)["2"] == "no_state_before_quote"  # normal processing resumes
+    w.start()
+    assert len(w.entries("opportunities", "first")) == 2
+
+
+@pytest.mark.parametrize("cursor", [None, "torn", "new_database", "past_end"])
+def test_a_lost_cursor_does_not_erase_an_opener_that_disappeared(w, cursor):
+    mark = w.engine.mark
+    w.engine.lock.close()
+    w.engine = None
+    w.poll([{}])
+    w.poll([], status="empty")
+    if cursor is None:
+        mark.unlink()
+    elif cursor == "torn":
+        mark.write_text("{")
+    else:
+        m = json.loads(mark.read_text())
+        if cursor == "new_database":
+            m["born"] = "another-database"
+        else:
+            m["rowid"] += 100
+        mark.write_text(json.dumps(m))
+    w.start()
+    w.poll([dict(point=145.)])
+    first, = w.entries("opportunities", "first")
+    assert first["quote"]["point"] == 140.5 and not first["eligible"]
+    assert not any(f["signal"] for model in ("v3", "v4") for f in w.entries(model, "forecast"))
+
+
+@pytest.mark.parametrize("elapsed,age,reason", [(30, 40, None), (31, 40, "late_decision"), (11, 170, "stale_quote")])
+def test_time_limits_apply_to_each_completed_forecast(w, monkeypatch, elapsed, age, reason):
+    original = w.engine.weekly.score
+
+    def slow(*args):
+        result = original(*args)
+        w.t += dt.timedelta(seconds=elapsed - 1)
+        return result
+
+    monkeypatch.setattr(w.engine.weekly, "score", slow)
+    w.poll([{}], delay=1, age=age)
+    assert w.engine.counts()["v3"]["eligible_forecasts"] == 1
+    if reason:
+        assert not w.entries("v4", "forecast")
+        a, = w.entries("v4", "abstain")
+        assert a["reason"] == reason and not a["eligible"]
+        assert ("v4", "1") not in w.engine.pending
+    else:
+        f, = w.entries("v4", "forecast")
+        assert f["signal"] and f["eligible"]
+
+
+@pytest.mark.parametrize("lost", [False, True])
+def test_restart_preserves_a_pending_check_across_a_short_intermediate_poll(w, lost):
+    w.poll([{}])
+    w.poll([{}], after=118)  # 119 seconds since receipt, the check is still open
+    assert not w.entries("v3", "price_check")
+    if lost:
+        w.engine.mark.unlink()
+    w.engine.lock.close()
+    w.engine = None
+    w.poll([{}], after=119)
+    w.start()
+    w.start()
+    for model in ("v3", "v4"):
+        check, = w.entries(model, "price_check")
+        assert check["status"] == "retained" and check["poll_id"] == "p5"
+        assert len(w.entries(model, "forecast")) == 1
+
+
+def test_a_replacement_database_cannot_prove_retention(w):
+    w.poll([{}])
+    w.engine.lock.close()
+    w.engine = None
+    w.db.close()
+    w.file = w.ops / "replacement.sqlite3"
+    w.db = sqlite3.connect(w.file)
+    w.db.executescript(SCHEMA)
+    w.poll([{}])
+    w.start()
+    for model in ("v3", "v4"):
+        check, = w.entries(model, "price_check")
+        assert check["status"] == "unresolved" and check["paper_units"] == 0
+
+
+def test_receipt_before_restart_is_ineligible_even_if_parsing_finishes_after(w):
+    w.engine.lock.close()
+    w.engine = None
+    w.poll([{}])
+    with w.db:
+        w.db.execute("UPDATE polls SET completed_utc=NULL WHERE poll_id='p3'")
+    w.start()
+    with w.db:
+        w.db.execute("UPDATE polls SET completed_utc=? WHERE poll_id='p3'", (iso(w.t),))
+    w.engine.step()
+    assert reasons(w)["1"] == "listed_while_engine_was_down"
+
+
+def test_cursor_cannot_point_at_a_different_poll_inside_the_database(w):
+    mark = w.engine.mark
+    w.engine.lock.close()
+    w.engine = None
+    w.poll([{}])
+    w.poll([], status="empty")
+    mark.write_text(json.dumps(dict(json.loads(mark.read_text()), rowid=4)))
+    w.start()
+    assert reasons(w)["1"] == "late_decision"
+    assert json.loads(mark.read_text())["poll_id"] == "p4"

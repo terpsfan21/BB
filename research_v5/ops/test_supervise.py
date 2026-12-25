@@ -116,11 +116,19 @@ def test_a_new_host_shows_its_claim_before_it_polls(tmp_path, monkeypatch):
     monkeypatch.setattr(S, "OPS", tmp_path)
     monkeypatch.setattr(S, "host_id", lambda: "me")
     pushed = []
-    monkeypatch.setattr(S, "push_lease", lambda: pushed.append(json.loads((tmp_path / "lease.json").read_text())["host"]))
-    answers = [lease("old", 9000), lease("me", 0)]
-    monkeypatch.setattr(S, "remote_lease", lambda: answers.pop(0))
+    monkeypatch.setattr(S, "publish_claim", lambda old, new: pushed.append(new))
+    answers = [lease("old", 9000), "confirm"]
+
+    def remote(*, allow_local=True):
+        answer = answers.pop(0)
+        if answer == "confirm":
+            assert not allow_local
+            return pushed[-1]
+        return answer
+
+    monkeypatch.setattr(S, "remote_lease", remote)
     S.claim(False)
-    assert pushed == ["me"]
+    assert [p["host"] for p in pushed] == ["me"]
     answers[:] = [lease("old", 9000), lease("other", 5)]
     with pytest.raises(SystemExit, match="same time"):
         S.claim(False)
@@ -140,3 +148,67 @@ def test_a_replaced_container_need_not_wait_for_itself(monkeypatch, theirs, mine
     monkeypatch.setattr(S, "SESSION", mine)
     monkeypatch.setattr(S, "another_here", lambda: twin)
     assert bool(S.lease_holder(dict(lease("other", 60), session=theirs))) is blocked
+
+
+@pytest.mark.parametrize("after", [None, "expired", "released", "same_session"])
+def test_new_claim_needs_positive_remote_confirmation(tmp_path, monkeypatch, after):
+    monkeypatch.setattr(S, "OPS", tmp_path)
+    monkeypatch.setattr(S, "SESSION", "current")
+    monkeypatch.setattr(S, "host_id", lambda: "me")
+    monkeypatch.setattr(S, "another_here", lambda: False)
+    old = dict(lease("other", 9000), session="current")
+    remote = dict(expired=old, released=lease("other", 1, True), same_session=dict(old, renewed_utc=S.iso(S.now()))).get(after)
+    answers = [old, remote]
+    monkeypatch.setattr(S, "remote_lease", lambda **kw: answers.pop(0))
+    monkeypatch.setattr(S, "publish_claim", lambda old, new: None)
+    with pytest.raises(SystemExit, match="claim"):
+        S.claim(False)
+    assert not (tmp_path / "lease.json").exists()
+
+
+def test_claim_writes_only_the_lease_and_cannot_replace_a_competing_claim(tmp_path, monkeypatch):
+    old = lease("expired", 9000)
+    repo = lease_repo(tmp_path, old)
+    git = lambda *args: subprocess.run(["git", "-C", str(repo), *args], check=True, text=True, capture_output=True).stdout.strip()
+    git("config", "user.name", "test")
+    git("config", "user.email", "test@example.invalid")
+    git("config", "commit.gpgsign", "false")
+    monkeypatch.setattr(S, "REPO", repo)
+    monkeypatch.setattr(S, "BRANCH", git("branch", "--show-current"))
+    (repo / "other.txt").write_text("staged separately")
+    git("add", "other.txt")
+    before = git("write-tree")
+    winner = lease("winner", 0)
+    S.publish_claim(old, winner)
+    assert S.remote_lease(allow_local=False) == winner
+    assert git("diff", "--name-only", "HEAD", "FETCH_HEAD") == "data/raw/v5_ops/lease.json"
+    assert git("write-tree") == before
+    with pytest.raises(SystemExit, match="changed before"):
+        S.publish_claim(old, lease("loser", 0))
+    assert S.remote_lease(allow_local=False) == winner
+
+
+def test_a_local_lease_cannot_confirm_a_remote_write(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "OPS", tmp_path)
+    monkeypatch.setattr(S, "REPO", tmp_path / "gone")
+    monkeypatch.setattr(S, "host_id", lambda: "me")
+    S.write_lease()
+    with pytest.raises(SystemExit, match="cannot read"):
+        S.remote_lease(tries=1, allow_local=False)
+
+
+def test_shift_with_too_little_lease_remaining_confirms_a_renewal(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "OPS", tmp_path)
+    monkeypatch.setattr(S, "host_id", lambda: "me")
+    old, published = lease("me", 3600), []
+
+    def remote(*, allow_local=True):
+        assert not allow_local
+        return published[-1] if published else old
+
+    monkeypatch.setattr(S, "remote_lease", remote)
+    monkeypatch.setattr(S, "publish_claim", lambda previous, new: published.append(new))
+    S.claim(False)
+    assert len(published) == 1 and published[0]["host"] == "me"
+    S.claim(False)
+    assert len(published) == 1

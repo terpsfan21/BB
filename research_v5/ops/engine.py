@@ -157,16 +157,25 @@ class Engine:
         self.settle_unfinished()
         self.db = sqlite3.connect(self.telemetry.resolve().as_uri() + "?mode=ro", uri=True, timeout=10)
         self.db.row_factory = sqlite3.Row
-        polls = self.db.execute("SELECT rowid r,* FROM polls WHERE job='odds' AND completed_utc IS NOT NULL ORDER BY rowid DESC LIMIT 2").fetchall()
-        self.cursor = polls[0]["r"] - 1 if polls else 0
+        # An opener already on disk when we start is a replay, even after a
+        # sub-30-second outage. The normal decision deadline alone cannot tell.
+        self.replay_through = self.db.execute(
+            "SELECT COALESCE(MAX(rowid),0) FROM polls WHERE job='odds' AND (receipt_utc IS NOT NULL OR completed_utc IS NOT NULL)"
+        ).fetchone()[0]
         born = self.db.execute("SELECT poll_id FROM polls ORDER BY rowid LIMIT 1").fetchone()
         self.born, self.mark = born and born[0], self.ops / "engine_cursor.json"
-        try:
-            m = json.loads(self.mark.read_text())
-            if m["born"] == self.born:
-                self.cursor = min(self.cursor, m["rowid"])  # polls missed while stopped are read in order; they are late, so never eligible
-        except (OSError, *BAD):
-            pass
+        self.cursor = self.resume_cursor()
+        # Continuity before the 120s check lives in memory. Rebuild it from the
+        # opening poll onwards, even if an interim poll advanced the cursor.
+        for (_, gid), pending in self.pending.items():
+            q = self.first.get((gid, pending["book"]), {}).get("quote") or {}
+            original = self.db.execute("SELECT rowid FROM polls WHERE poll_id=?", (q.get("poll_id"),)).fetchone()
+            if original:
+                pending["opening_row"] = original[0]
+                self.cursor = min(self.cursor, original[0])
+            else:
+                # A replacement collector has no record of continuity.
+                pending["missing_opening_poll"] = True
         self.prev, self.board = None, {}                    # board: book -> latest tip in the last poll that had any total from it
         for book in BOOKS:
             last = self.db.execute("SELECT q.poll_id FROM quotes q JOIN polls p USING(poll_id) WHERE q.book=? AND q.market='total' AND p.rowid<=? ORDER BY q.rowid DESC LIMIT 1", (book, self.cursor)).fetchone()
@@ -184,6 +193,25 @@ class Engine:
                     game = None
                 if game:
                     self.notice((game["game_id"], q["book"]), q)
+
+    def resume_cursor(self):
+        try:
+            m = json.loads(self.mark.read_text())
+            r = m["rowid"]
+            if m["born"] == self.born and type(r) is int and 0 < r <= self.replay_through:
+                row = self.db.execute("SELECT poll_id FROM polls WHERE rowid=? AND job='odds' AND completed_utc IS NOT NULL", (r,)).fetchone()
+                if row and row[0] == m.get("poll_id", row[0]):  # accept cursors written before poll_id was included
+                    return r
+        except (OSError, *BAD):
+            pass
+        # Missing, corrupt or from a replaced collector. Reconstruct from all
+        # available odds since activation, plus the last pre-activation board.
+        # Skipping to the last row would lose first listings that disappeared.
+        prior = self.db.execute(
+            "SELECT MAX(rowid) FROM polls WHERE job='odds' AND completed_utc IS NOT NULL "
+            "AND rowid<=? AND receipt_utc<=? AND status IN ('ok','empty') AND clock_warning=0",
+            (self.replay_through, self.activated)).fetchone()[0]
+        return max(0, (prior or 1) - 1)
 
     def remember(self, poll, quotes):
         for book in {q["book"] for q in quotes}:
@@ -222,7 +250,7 @@ class Engine:
             self.consume(poll, self.quotes(poll["poll_id"]) if poll["status"] in ("ok", "empty") else [])
             self.cursor = poll["r"]
             tmp = self.mark.with_suffix(".json.part")
-            tmp.write_text(json.dumps(dict(born=self.born, rowid=self.cursor)))
+            tmp.write_text(json.dumps(dict(born=self.born, rowid=self.cursor, poll_id=poll["poll_id"])))
             tmp.replace(self.mark)
         return len(rows)
 
@@ -286,6 +314,10 @@ class Engine:
             return "poll_not_clean"
         if not 0 <= (stamp(decided) - stamp(poll["receipt_utc"])).total_seconds() <= POLICY["max_decision_delay_seconds"]:
             return "late_decision"
+        if stamp(poll["receipt_utc"]) <= stamp(self.activated):
+            return "listed_before_activation"
+        if poll["r"] <= self.replay_through:
+            return "listed_while_engine_was_down"
         if q["suspended"]:
             return "suspended"
         if not terms_ok(q):
@@ -348,9 +380,19 @@ class Engine:
             except (ValueError, KeyError, TypeError, OverflowError) as e:
                 self.model[m].add("abstain", **{**body, "reason": o["reason"] or str(e)[:80]})
                 continue
+            # The opportunity time precedes scoring and journal writes. Each
+            # model must independently meet both limits when its answer is ready.
+            decided = iso(self.clock())
+            if o["eligible"]:
+                late = not 0 <= seconds(decided, poll["receipt_utc"]) <= POLICY["max_decision_delay_seconds"]
+                stale = not -1 <= seconds(decided, quote["book_ts_utc"]) <= POLICY["max_provider_age_seconds"]
+                if late or stale:
+                    body.update(eligible=False, decided_utc=decided, reason="late_decision" if late else "stale_quote")
+                    self.model[m].add("abstain", **body)
+                    continue
             signal = bool(o["eligible"] and book == POLICY["primary_book"] and abs(move) >= POLICY["signal_threshold_points"] and extra.get("qualifies", True))
             body.update(expected_movement=move, estimated_close=quote["point"] + move, open=quote["point"], price_over=quote["price1"],
-                        price_under=quote["price2"], side="over" if move > 0 else "under", signal=signal, decided_utc=iso(self.clock()), **extra)
+                        price_under=quote["price2"], side="over" if move > 0 else "under", signal=signal, decided_utc=decided, **extra)
             self.model[m].add("forecast", **body)
             if signal:
                 self.pending[m, gid] = dict(body, last_receipt=poll["receipt_utc"])
@@ -358,9 +400,12 @@ class Engine:
     def check_prices(self, poll, board):
         """Was the original number and price still there two minutes later? Any doubt is unresolved, not a fill."""
         for (m, gid), f in list(self.pending.items()):
+            if poll["r"] <= f.get("opening_row", 0):
+                continue
             group = board.get((gid, f["book"]), [])
             status = "unresolved"
-            if poll["status"] == "ok" and seconds(poll["receipt_utc"], f["last_receipt"]) <= POLICY["max_gap_seconds"] and len(group) == 1:
+            if (not f.get("missing_opening_poll") and poll["status"] == "ok" and len(group) == 1
+                    and 0 < seconds(poll["receipt_utc"], f["last_receipt"]) <= POLICY["max_gap_seconds"]):
                 q = group[0][0]
                 side = "price1" if f["side"] == "over" else "price2"
                 original = f["price_over"] if f["side"] == "over" else f["price_under"]
