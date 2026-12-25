@@ -51,7 +51,7 @@ def build(started=None):
     if TELEMETRY.exists():
         db = sqlite3.connect(TELEMETRY.resolve().as_uri() + "?mode=ro", uri=True, timeout=10)
         try:
-            first = db.execute("SELECT MIN(due_utc) FROM polls").fetchone()[0]
+            first = db.execute("SELECT MIN(due_utc) FROM polls WHERE job='odds'").fetchone()[0]
             first = dt.datetime.fromisoformat(first.replace("Z", "+00:00")) if first else t
             closed = t.replace(second=0, microsecond=0) - dt.timedelta(minutes=t.minute % 2)
             midnight = t.replace(hour=0, minute=0, second=0, microsecond=0)

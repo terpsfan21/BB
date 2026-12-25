@@ -3,6 +3,28 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## Status, December 25, 2026, 22:35 UTC
+
+V3, V4 and V5 were registered at 22:21:42 UTC, after 17 checks passed and before any eligible opener. Registration entries: v3 `63a1f33a6700`,
+v4 `290e2e091216`, v5 `f3febe17c88c`, from commit `4aea8b9`. The window ends with April 14, 2027 Eastern; results open April 15, 05:00 UTC.
+
+| Part | Class | Evidence |
+|---|---|---|
+| Odds collector | VERIFIED AND RUNNING | Every two-minute slot since 21:18 UTC answered, none missed; one process |
+| Shift handover | VERIFIED AND RUNNING | 22:30:04 to 22:30:05 UTC, no slot lost |
+| Private backup | VERIFIED AND RUNNING | Private commit `36251d4` confirmed on the remote; a fresh clone matched 1,597 files; 2,120,131 odds lines readable |
+| Basketball ingestion | VERIFIED AND RUNNING | 2,234 finished games agree between ESPN and Torvik; hourly |
+| V3 states | VERIFIED AND RUNNING | 11 of 11 games for December 28 sealed. A slate can be sealed three days before it, when the last results it may use are final |
+| V3, V4, V5 registration and engine | VERIFIED AND RUNNING | Journals exist and are backed up; the engine follows every poll |
+| First genuine forecast | CONFIGURED AND AWAITING DATA | The four games already listed at registration are not eligible |
+| Closing quotes | CONFIGURED AND AWAITING DATA | First listed game tips December 29, 17:00 UTC |
+| Hourly restart | VERIFIED AND RUNNING | Scheduled task "CBB paper-trading host check". Replacing a lost container has not been seen to work yet |
+| April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
+| Always-on machine | BLOCKED BY ACCESS | No server or reachable computer was available |
+
+An independent review before registration found eight defects that had to be fixed first, among them an engine crash after every restart that
+followed a game without a line. All eight were repaired with tests before registration. Its less urgent backup repairs went in minutes later (`3389c36`).
+
 ## Where things are
 
 | Thing | Place |
@@ -46,7 +68,8 @@ All of it uses seasons that V3 and V4 were built on. Nothing here is an untouche
 ## Limits that remain
 
 * **Hosting.** The host is a Claude cloud session. It is not a server. If its container is replaced, polling stops until the next hourly
-  check restores it, and the gap stays in the record. The checks use the plan's included allowance; when that runs out, they stop.
+  check restores it, and the gap stays in the record. The checks use the Claude plan's included allowance. If "extra usage" is switched on for the
+  account, they could draw on it after the allowance; the session cannot see that setting, so the owner should keep it off.
   An always-on machine of the owner's would remove this. The owner's computer was not reachable from the session. GitHub Actions
   would need the PropLine key stored as a secret by the owner, and is not suited to a continuous two-minute poll.
 * **Old routines.** "CBB data capture" and the V1 forward-log routine are off and must stay off as written: both start a second
