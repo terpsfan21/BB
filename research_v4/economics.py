@@ -23,7 +23,11 @@ def ci(z):
     z=z[z.side!=0].copy()
     z['hit']=(z.clv>0)*1.
     keys=['clv','ev17','roi','hit']
-    z=z.dropna(subset=keys)
+    if z.ev17.isna().any():
+        # Independently resample the available closing prices, keep all graded games for ROI.
+        reduced=ci(z.dropna(subset=['ev17']))
+        complete=ci(z.assign(ev17=0.0))
+        return {**{k:v for k,v in complete.items() if not k.startswith('ev17')},**{k:v for k,v in reduced.items() if k.startswith('ev17')}}
     z['n']=1
     x=z.groupby(z.date.dt.to_period('W'))[keys+['n']].sum().to_numpy()
     n=len(x)

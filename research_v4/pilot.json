@@ -1,0 +1,33 @@
+{
+  "status": "design_only",
+  "activation": false,
+  "cohort": "separate-2026-27-feasibility",
+  "end_exclusive": "2027-04-15T00:00:00-04:00",
+  "cash_stake": 0,
+  "incremental_cost_limit_usd": 0,
+  "orders": false,
+  "book": "DraftKings",
+  "market": "pregame game total",
+  "version": "v3-expanded-2026+d4.v4.1",
+  "model_sha256": "8d4b7faf29cdda10f53dd5eb7a16a2316eb4813c5f6623713387d404b04bc311",
+  "pre_sha256": "3d38c1344e1a42b06dd3c02cb269c701f6228cd9a6af6c59d5825232126579e9",
+  "basketball_lag_days": 4,
+  "measurement": "first raw observation with verified prior absence",
+  "previous_seconds": [
+    105,
+    135
+  ],
+  "max_provider_age_seconds": 180,
+  "max_decision_delay_seconds": 30,
+  "threshold_inclusive": 1,
+  "retention_seconds": 120,
+  "max_gap_seconds": 135,
+  "match": "original point and selected side price through first qualifying poll",
+  "paper_units_if_retained": 1,
+  "close": "last subsequent valid same-book receipt within 300 seconds before scheduled tip",
+  "primary": "mean abs(close-open) minus mean abs(close-estimated_close) on all paired forecasts",
+  "missed_close": "retain in denominator reporting, never impute",
+  "planning_pairs_for_tenth_point": 4505,
+  "heartbeat_target": 0.99,
+  "operational_reports": "counts and failures only"
+}
