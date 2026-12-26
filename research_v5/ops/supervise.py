@@ -24,10 +24,11 @@ import time
 import uuid
 
 from .journal import OPS, ROOT, iso, now
-from .host import BRANCH
+from .host import BRANCH, supervisors
 from . import status
 
-LEASE_SECONDS = 100 * 60
+LEASE, TRACK = "data/raw/v5_ops/lease.json", f"refs/remotes/origin/{BRANCH}"
+LEASE_SECONDS = 180 * 60                                    # renewed every 55 minutes: two shifts can pass without GitHub
 REPO = Path(os.environ.get("BB_PRIVATE_BACKUP", ROOT.parent / "bb-private-data"))
 ONE = {k: "1" for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")}
 STATE = OPS / "supervisor_state.json"
@@ -55,25 +56,28 @@ def host_id():
     return path.read_text().strip()
 
 
-def remote_lease(tries=3, *, allow_local=True):
-    """The lease in the private repository. When that cannot be read, this host's own lease from the last 100 minutes stands in for it."""
-    error = ""
-    for k in range(tries):
-        try:
-            branch = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True, timeout=30).stdout.strip()
-            f = subprocess.run(["git", "-C", str(REPO), "fetch", "-q", "origin", branch], capture_output=True, text=True, timeout=60)
-            if f.returncode == 0:
-                r = subprocess.run(["git", "-C", str(REPO), "show", "FETCH_HEAD:data/raw/v5_ops/lease.json"], capture_output=True, text=True, timeout=30)
-                return json.loads(r.stdout) if r.returncode == 0 else None
-            error = f.stderr.strip()[-200:]
-        except (subprocess.TimeoutExpired, ValueError) as e:
-            error = type(e).__name__
-        time.sleep(3 * k)
-    mine = status.load(OPS / "lease.json") or {}
-    if allow_local and mine.get("host") == host_id() and since(mine.get("renewed_utc")) < LEASE_SECONDS:
-        say("the private repository cannot be read; going on with this host's own recent lease")
-        return mine
-    raise SystemExit("cannot read the lease on the private repository: " + error)
+class Unreachable(SystemExit):
+    """The private repository did not answer, or changed under us. Worth another try, unlike a claim by another host."""
+
+
+def private(*args, data=None, **env):
+    try:
+        r = subprocess.run(["git", "-C", str(REPO), *args], input=data, capture_output=True, text=True, timeout=60, env={**os.environ, **env})
+    except subprocess.TimeoutExpired:
+        raise Unreachable(f"git {args[0]} on the private repository took over 60 seconds") from None
+    if r.returncode:
+        raise Unreachable(f"git {args[0]} on the private repository failed: {r.stderr.strip()[-200:]}")
+    return r.stdout.strip()
+
+
+def lease_at(commit):
+    return json.loads(private("show", f"{commit}:{LEASE}")) if private("ls-tree", commit, "--", LEASE) else None
+
+
+def remote_lease():
+    """The lease on the remote at this moment. The fetch also moves TRACK, the last state this clone knows the remote had."""
+    private("fetch", "-q", "origin", BRANCH)
+    return lease_at(TRACK)
 
 
 def another_here():
@@ -93,73 +97,64 @@ def replaced(lease):
     return bool(SESSION) and lease.get("session") == SESSION and not another_here()
 
 
-def lease_holder(lease=...):
-    """Another machine that renewed its lease recently."""
-    lease = remote_lease() if lease is ... else lease
+def lease_holder(lease):
+    """Another machine that claimed the collector recently."""
     if not lease or lease["host"] == host_id() or lease.get("released") is True or since(lease["renewed_utc"]) >= LEASE_SECONDS or replaced(lease):
         return None
     return lease
 
 
-def push_lease():
-    try:
-        r = subprocess.run([sys.executable, "scripts/backup_private.py"], cwd=ROOT, capture_output=True, text=True, timeout=400)
-        say("lease pushed" if r.returncode == 0 else f"backup with the lease ended with code {r.returncode}")
-    except subprocess.TimeoutExpired:
-        say("lease not pushed in 400 seconds")
+def covers(lease, seconds):
+    """This host's own claim outlasts a shift of this length, so nobody else can start before it ends."""
+    return bool(lease) and lease["host"] == host_id() and not lease.get("released") and 0 <= since(lease["renewed_utc"]) < LEASE_SECONDS - seconds - 400
 
 
-def publish_claim(expected, new):
-    """Claim only the observed lease. Never let backup merge/retry overwrite a competing claim."""
-    path = "data/raw/v5_ops/lease.json"
+def publish_lease(expected, released=False):
+    """Replace exactly the lease that was read, as a one-file commit on top of the remote. A competing claim makes the push fail.
+
+    This is the only writer of the lease. The clone's index, files and branch are not touched; the next backup fast-forwards."""
+    new = dict(host=host_id(), renewed_utc=iso(now()), released=released, session=SESSION)
+    base = private("rev-parse", TRACK)
+    if lease_at(base) != expected:
+        raise Unreachable("the lease changed before the claim")
     with tempfile.TemporaryDirectory() as tmp:
-        env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
-
-        def git(*args, data=None):
-            r = subprocess.run(["git", "-C", str(REPO), *args], env=env, input=data,
-                               capture_output=True, text=True, timeout=60)
-            if r.returncode:
-                raise SystemExit(f"lease claim failed at git {args[0]}; not starting a collector")
-            return r.stdout.strip()
-
-        if git("branch", "--show-current") != BRANCH:
-            raise SystemExit("lease claim refused on the wrong private branch")
-        git("fetch", "-q", "origin", BRANCH)
-        base = git("rev-parse", "FETCH_HEAD")
-        old = json.loads(git("show", f"{base}:{path}")) if git("ls-tree", base, "--", path) else None
-        if old != expected:
-            raise SystemExit("lease changed before the claim; not starting a collector")
-        # Build a one-file commit without touching the backup clone's index,
-        # checked-out files, or local branch. Its next backup can fast-forward.
-        git("read-tree", base)
-        blob = git("hash-object", "-w", "--stdin", data=json.dumps(new))
-        git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
-        commit = git("commit-tree", git("write-tree"), "-p", base, "-m", "Claim the paper collector lease")
-        # Ordinary fast-forward push. A competing update makes this fail.
-        git("push", "-q", "origin", f"{commit}:refs/heads/{BRANCH}")
+        index = dict(GIT_INDEX_FILE=str(Path(tmp) / "index"))
+        private("read-tree", base, **index)
+        blob = private("hash-object", "-w", "--stdin", data=json.dumps(new))
+        private("update-index", "--add", "--cacheinfo", f"100644,{blob},{LEASE}", **index)
+        commit = private("commit-tree", private("write-tree", **index), "-p", base, "-m", "Release the collector" if released else "Claim the collector")
+    private("push", "-q", "origin", f"{commit}:refs/heads/{BRANCH}")
+    if remote_lease() != new:
+        raise Unreachable("the claim was not confirmed by the remote")
 
 
-def claim(take_over, shift_seconds=3300):
-    """Nobody else may be polling, and the claim is visible to others before the first request."""
-    # Local heartbeats are renewed even during a network outage. They cannot
-    # authorize successive shifts after the remote lease may have expired.
-    lease = remote_lease(allow_local=False)
-    other = lease_holder(lease)
-    if other and not take_over:
-        raise SystemExit(f"another host holds the lease since {other['renewed_utc']}; not starting a second collector")
-    if (not lease or lease["host"] != host_id() or lease.get("released")
-            or not 0 <= since(lease["renewed_utc"]) < LEASE_SECONDS - shift_seconds - 400):
-        new = dict(host=host_id(), renewed_utc=iso(now()), released=False, session=SESSION)
-        publish_claim(lease, new)
-        if remote_lease(allow_local=False) != new:
-            raise SystemExit("lease claim unconfirmed or another host claimed it at the same time; not starting a collector")
-    write_lease()
+def claim(take_over, seconds):
+    """Nobody else may be polling, and the remote holds this host's claim before the first request of every shift."""
+    try:
+        lease = remote_lease()
+        other = lease_holder(lease)
+        if other and not take_over:
+            raise SystemExit(f"another host holds the lease since {other['renewed_utc']}; not starting a second collector")
+        publish_lease(lease)
+    except Unreachable as e:
+        if not covers(lease_at(TRACK), seconds):
+            raise
+        say(f"{e}; going on, the last confirmed claim covers this shift")
 
 
-def write_lease(released=False):
-    tmp = OPS / "lease.json.part"
-    tmp.write_text(json.dumps(dict(host=host_id(), renewed_utc=iso(now()), released=released, session=SESSION)))
-    tmp.replace(OPS / "lease.json")
+def claim_patiently(take_over, seconds, patience=1800):
+    """Wait out an unreachable repository instead of giving up the shift. Returns what is left of the shift."""
+    began = time.monotonic()
+    while True:
+        left = seconds - int(time.monotonic() - began)
+        try:
+            claim(take_over, left)
+            return left
+        except Unreachable as e:
+            if time.monotonic() - began > min(patience, seconds - 300):
+                raise
+            say(f"{e}; trying again")
+            time.sleep(15)
 
 
 class Child:
@@ -309,12 +304,12 @@ def guarded(job):
     """A report or a clean-up must never stop collection."""
     try:
         job()
-    except Exception as e:
+    except (Exception, Unreachable) as e:
         say(getattr(job, "__name__", "job"), "failed:", type(e).__name__, str(e)[:100])
 
 
 def shift(seconds, take_over=False):
-    claim(take_over, seconds)
+    seconds = claim_patiently(take_over, seconds)
     book = status.load(STATE) or {}
     book.update(pid=os.getpid(), shift_started_utc=iso(now()), shift_seconds=seconds)
     end = time.monotonic() + seconds
@@ -347,14 +342,12 @@ def shift(seconds, take_over=False):
         if time.monotonic() - wrote > 30:
             wrote = time.monotonic()
             book.update(updated_utc=iso(now()), collector_restarts=collector.restarts, engine_restarts=engine.restarts)
-            for report in (write_lease, lambda: write_state(book), status.write):
+            for report in (lambda: write_state(book), status.write):
                 guarded(report)
         time.sleep(0.5)
     time.sleep(0 if stop else 4)                            # the engine reads the last poll
     collector.stop()
     engine.stop()
-    if stop:
-        guarded(lambda: write_lease(released=True))
     return timed, book, bool(stop)
 
 
@@ -383,8 +376,8 @@ def main():
     timed, book, stopped = shift(a.max_seconds, a.take_over)
     lock.close()                                            # the standby starts here
     say("shift stopped" if stopped else "shift complete")
-    if stopped:
-        guarded(push_lease)                                 # another host may start at once, unless a standby here has taken over
+    if stopped and len(supervisors()) < 2:                  # no standby here: another host may start at once
+        guarded(lambda: publish_lease(remote_lease(), released=True))
     deadline = time.monotonic() + 600
     while any(j.p for j in timed) and time.monotonic() < deadline:
         for j in timed:

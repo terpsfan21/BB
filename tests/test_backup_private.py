@@ -471,13 +471,13 @@ def test_a_file_too_large_for_the_remote_does_not_block_the_others(world, inside
 
 def test_locks_and_the_pause_file_stay_on_their_host(world):
     remote, a, b = world
-    names = ("engine.pause", "engine.lock", "host_id.lock")
+    names = ("engine.pause", "engine.lock", "host_id.lock", "lease.json")       # the supervisor alone writes the lease
     for n in names:
         a.write("data/raw/v5_ops/" + n, b"a")
-    a.write("data/raw/v5_ops/lease.json", b"{}")
+    a.write("data/raw/v5_ops/status.json", b"{}")
     assert a.run().returncode == 0
     files = sh("git", "ls-tree", "-r", "--name-only", "work", cwd=remote).stdout
-    assert "lease.json" in files and not any(n in files for n in names)
+    assert "status.json" in files and not any(n in files for n in names)
     (b.repo / "data/raw/v5_ops").mkdir(parents=True)            # one that got in by an older version
     (b.repo / "data/raw/v5_ops/engine.pause").write_text("x")
     assert b.run("--restore").returncode == 0 and not (b.root / "data/raw/v5_ops/engine.pause").exists()

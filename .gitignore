@@ -7,3 +7,5 @@ data/processed/pbp_poss_*.parquet
 data/processed/pbp_games_*.parquet
 
 .venv/
+work5/
+work6/

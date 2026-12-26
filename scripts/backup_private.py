@@ -36,7 +36,7 @@ import zlib
 HERE = Path(__file__).resolve().parents[1]
 FOLDERS = ("spreads parlay leans bookiebeats player_impact shootyhoops propline 4codds cbbd cbbd_validation "
            "torvik_prior wagers independent_audit private_collector_v4 v5_ops").split()
-SKIP_NAMES = {"engine.pause"}                               # with *.lock below: they belong to one running host
+SKIP_NAMES = {"engine.pause", "lease.json"}                 # with *.lock below: they belong to one running host; supervise.py writes the lease
 SKIP_SUFFIX = (".sqlite3", ".sqlite3-wal", ".sqlite3-shm", ".sqlite3-journal", ".tmp", ".part", ".lock")
 SKIP_FOLDERS = ("data/raw/v5_ops/raw/",)                    # downloads that can be fetched again
 APPEND_ONLY = ("propline/daily/", "propline/quote_polls.txt", "propline/availability/daily/", "v5_ops/journal/",

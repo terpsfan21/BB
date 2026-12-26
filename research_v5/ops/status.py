@@ -70,7 +70,7 @@ def build(started=None):
                 out["board"] = [dict(zip(("book", "market", "listed", "usable", "suspended"), r)) for r in rows]
         finally:
             db.close()
-    for name, path in dict(engine=OPS / "engine_status.json", ingest=OPS / "ingest_status.json", backup=RAW / "private_backup_status.json", lease=OPS / "lease.json",
+    for name, path in dict(engine=OPS / "engine_status.json", ingest=OPS / "ingest_status.json", backup=RAW / "private_backup_status.json",
                            supervisor=OPS / "supervisor_state.json", verify=OPS / "restore_check.json").items():
         out[name] = load(path)
     weeks = sorted(p.stem for p in (OPS / "v4").glob("20*.json"))
