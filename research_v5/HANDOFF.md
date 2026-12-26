@@ -3,36 +3,52 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
-## Status, December 25, 2026, 22:35 UTC
+## Status, December 26, 2026, 02:36 UTC
 
-V3, V4 and V5 were registered at 22:21:42 UTC, after 17 checks passed and before any eligible opener. Registration entries: v3 `63a1f33a6700`,
-v4 `290e2e091216`, v5 `f3febe17c88c`, from commit `4aea8b9`. The window ends with April 14, 2027 Eastern; results open April 15, 05:00 UTC.
+V3, V4 and V5 were registered December 25 at 22:21:42 UTC, before any eligible opener. The window ends with April 14, 2027 Eastern; results open
+April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, also before any eligible opener.
 
 | Part | Class | Evidence |
 |---|---|---|
-| Odds collector | VERIFIED AND RUNNING | Every two-minute slot since 21:18 UTC answered, none missed; one process |
-| Shift handover | VERIFIED AND RUNNING | 22:30:04 to 22:30:05 UTC, no slot lost |
-| Private backup | VERIFIED AND RUNNING | Private commit `36251d4` confirmed on the remote; a fresh clone matched 1,597 files; 2,120,131 odds lines readable |
+| Odds collector | VERIFIED AND RUNNING | One process. No slot missed or duplicated since December 25, 21:18 UTC; five shift changes without a missed poll |
+| Standby and hourly recovery | VERIFIED AND RUNNING | A standby always waits; the scheduled task runs at minute 41 |
+| Private backup and restore | VERIFIED AND RUNNING | Every push compared with the remote; a fresh copy matched 1,592 files and 2,121,149 odds lines |
+| Journals | VERIFIED AND RUNNING | Hash chains intact over 21 entries |
 | Basketball ingestion | VERIFIED AND RUNNING | 2,234 finished games agree between ESPN and Torvik; hourly |
-| V3 states | VERIFIED AND RUNNING | 11 of 11 games for December 28 sealed. A slate can be sealed three days before it, when the last results it may use are final |
-| V3, V4, V5 registration and engine | VERIFIED AND RUNNING | Journals exist and are backed up; the engine follows every poll |
-| First genuine forecast | CONFIGURED AND AWAITING DATA | The four games already listed at registration are not eligible |
-| Closing quotes | CONFIGURED AND AWAITING DATA | First listed game tips December 29, 17:00 UTC |
-| Hourly restart | CONFIGURED AND AWAITING DATA | Scheduled task "CBB paper-trading host check", first run due 22:41 UTC. Fresh clones of both repositories were restored and checked in under 10 seconds as a rehearsal; a real container replacement has not happened yet |
+| Engine, V3, V4, V5 | VERIFIED AND RUNNING | Four first lines recorded, none eligible: all four were listed before registration |
+| First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
+| First eligible forecast | CONFIGURED AND AWAITING DATA | December 28 is sealed, 11 of 11 games; its lines are expected December 27 to 28 |
+| Two-minute checks, closing quotes | CONFIGURED AND AWAITING DATA | First closes follow the first eligible games. A follow-up report is scheduled for December 29, 15:12 UTC |
+| Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
-| Always-on machine | BLOCKED BY ACCESS | No server or reachable computer was available |
+| Second host | BLOCKED BY ACCESS | See "Limits that remain" |
 
-An independent review before registration found eight defects that had to be fixed first, among them an engine crash after every restart that
-followed a game without a line. All eight were repaired with tests before registration. Its less urgent backup repairs went in minutes later (`3389c36`).
+### Independent review and amendment
 
-### Tests, same day
+ChatGPT's commit `896ee21` was tested in a separate worktree. Its new tests fail on the old engine (12 of 53) and pass on the new one, and 210 random
+restart runs with 1,680 first quotes kept every rule. The engine part was taken unchanged. The supervisor part had two faults, both reproduced and
+repaired in `51a6427`: one unreadable GitHub answer at a shift change stopped collection for good, and a claim made during a backup blocked all later backups.
+
+| Commit | What | Registered code changed |
+|---|---|---|
+| `896ee21` | Restart guard in the engine, ownership checks | `engine.py` |
+| `51a6427` | One writer for the ownership claim; waits out GitHub outages | no |
+| `6678e08` | First-quote audit | no |
+| `d220b49` | Recovery finds the newest backup on any branch; amendments are backed up at once | no |
+
+Amendment entries: v3 `bee33c4ad2a8`, v4 `ef24570535b0`, v5 `3db0be609fdc`, each with 17 passed checks. Registrations v3 `63a1f33a6700`, v4 `290e2e091216`,
+v5 `f3febe17c88c` and every earlier journal line are byte for byte the same. Only the hash of `engine.py` changed (`b571a8ef2b` to `986be6af38`); policy,
+weights, thresholds and eligibility rules did not.
+
+### Tests at `e019a4d`
 
 | Suite | Result |
 |---|---|
-| Paper-trading host (`research_v5/ops`) | 92 passed |
+| Paper-trading host (`research_v5/ops`) | 150 passed |
 | V4, collector, shadow (`research_v4`) | 68 passed, 2 skipped |
 | V3 (`research_v3`) | 35 passed |
-| V5 study and 75.9% investigation | 34 passed, 2 skipped |
+| V5 study and 75.9% investigation | 36 passed |
+| V6 research | 16 passed |
 | Production, backup (`tests`) | 161 passed, 1 skipped, 1 expected failure, 1 failed |
 | V2 (`research_v2`) | 29 passed, 1 failed |
 
@@ -59,7 +75,7 @@ V3 parity: the live code reproduced 233 archived forecasts from three dates with
 | Host | One Claude cloud session, worktree `/home/user/BB-v5`, private clone `/home/user/bb-private-data` |
 | Restart | Hourly scheduled task "CBB paper-trading host check", bound to that session |
 | Dashboard | https://claude.ai/artifact/LohEgkLZzWYcazRwXccpQy, visible to the owner only |
-| Experiments | `registry.csv`, one row per question, all 39 |
+| Experiments | `registry.csv`, one row per question |
 
 Production V1 in `src/` and `frozen/`, the V2 holdout and the 2027-28 V3 registration were not changed. The collector and
 availability files in `src/` gained the version 4 audit switch, which is off unless `CBB_AUDIT_V4=1`, and a time limit.
@@ -89,6 +105,16 @@ All of it uses seasons that V3 and V4 were built on. Nothing here is an untouche
   opener .098 in 2024, .093 in 2026). The closing line absorbed 48% of V3's signal in 2024 and 95% in 2026. About 40% of the rise is larger
   moves, mostly because 2026 has no half-point moves. A rule with no basketball data also rose, 56.0% to 64.9%. December's live lines behave less like 2026,
   so 74 to 76% should not be expected. See [investigate/README.md](investigate/README.md).
+
+### Studies of December 26 (`research_v6/`)
+
+* **Game-ID tie-break.** Confirmed: the live rule changes 42 of 9,012 one-point decisions (18 added, 24 dropped, none reversed). Average error 1.669
+  against 1.668. V4 as it runs live: 1,128 picks in 2024 (76.0% right direction, 4.9% paper return) and 1,819 in 2026 (89.3%, 6.6%).
+* **Agreement at equal selectivity.** V5 gains 0.10 fewer points by the close than V4 taking the same number of picks each week (0.04 to 0.17). Its
+  higher paper return is V3's own: 8.4% against 8.3% for V3 alone. The April report should show V4 and V3 at V5's weekly count beside V5.
+* **How long an opener lasts.** Unchanged after 2 minutes 97%, 10 minutes 90%, 1 hour 64%, 2 hours 49%.
+* **Other books.** DraftKings opens first 29% of the time, FanDuel 56%. First lines without clock times leak later moves; with clocks the effect is 0.49
+  points per point of difference (-0.04 to 0.84), not proven. Uneven opening prices point the right way 58% of the time but already charge for it.
 
 ## Limits that remain
 
