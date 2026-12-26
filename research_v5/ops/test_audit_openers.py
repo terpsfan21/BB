@@ -138,7 +138,8 @@ def test_an_edit_that_breaks_the_chain_is_named(w):
 
 @pytest.mark.parametrize("bad,fault", [
     (dict(received=T.T0 - 4 * HOUR), "inputs_not_before_quote"), (dict(rated="2027-01-13"), "basketball_after_cutoff"),
-    (dict(cutoff="2027-01-13"), "basketball_after_cutoff"), (dict(received=dt.datetime(2027, 1, 11, tzinfo=dt.timezone.utc)), "basketball_after_cutoff")])
+    (dict(cutoff="2027-01-13"), "basketball_after_cutoff"), (dict(received=dt.datetime(2027, 1, 11, tzinfo=dt.timezone.utc)), "basketball_after_cutoff"),
+    (dict(received=dt.datetime(2027, 1, 13, 0, 24, tzinfo=dt.timezone.utc)), "basketball_after_cutoff")])       # still the evening of the rated day in the East
 def test_inputs_that_could_not_have_been_known_are_named(tmp_path, bad, fault):
     w = world(tmp_path, sealed(**bad))
     w.poll()

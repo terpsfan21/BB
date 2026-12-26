@@ -274,7 +274,14 @@ def unknown(i, name):
 
 
 # ----------------------------------------------------------------------------- ratings
-def rating_copies(folders=None):
+def rating_clock_ok(at):
+    """A UTC-dated copy must be taken on that Eastern day, at or after 5 a.m. ET."""
+    utc = ts(at)
+    local = utc.tz_convert(EAST)
+    return utc.date() == local.date() and local.hour >= 5
+
+
+def rating_copies(folders=None, *, excluded=None):
     """{effective day: (path, receipt)} of clean daily copies.  A copy saved on day D before the first tip is filed as D-1, exactly as
     forward_log does.  Receipt: the later of the name's stamp and the write time inside the gzip header, never the file system's.
     This package's own copy comes first, so a data/forward copy that arrives later by git cannot change a vintage already in use."""
@@ -285,10 +292,19 @@ def rating_copies(folders=None):
             if not m or not (int(m[2]) < 16 or m[4]):
                 continue
             named = pd.Timestamp(f"{m[1]}T{m[2]}{m[3]}Z")
+            # Ignore early copies in place. Never relabel them or let one claim a later morning.
+            if not rating_clock_ok(named):
+                if excluded is not None:
+                    excluded.append(p.rsplit("/", 1)[1])
+                continue
             with gzip.open(p) as z:
                 z.read(1)
                 wrote = pd.Timestamp(z.mtime or 0, unit="s", tz="UTC")
             receipt = wrote if named <= wrote < named + pd.Timedelta(minutes=30) else named + pd.Timedelta(minutes=5)
+            if et_day(receipt) != named.date():
+                if excluded is not None:
+                    excluded.append(p.rsplit("/", 1)[1])
+                continue
             day = pd.Timestamp(m[1]) - DAY
             out.setdefault(day, (p, receipt))
     return dict(sorted(out.items()))

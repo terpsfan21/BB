@@ -354,6 +354,109 @@ def test_afternoon_copy_counts_only_when_marked(tmp_path):
     assert copies[pd.Timestamp("2026-12-10")][1] == pd.Timestamp("2026-12-11T17:05Z")          # no write time inside: five minutes after the stamp
 
 
+@pytest.mark.parametrize("evening,morning", [
+    ("2026-12-26T00:24Z", "2026-12-26T10:00Z"),  # holiday, EST
+    ("2027-03-22T03:59Z", "2027-03-22T09:00Z"),  # EDT
+])
+def test_no_games_does_not_open_tomorrows_window(ops, monkeypatch, evening, morning):
+    monkeypatch.setattr(S, "FWD", ops / "forward")
+    monkeypatch.setattr(T, "FWD", ops / "forward")
+    night, start = map(pd.Timestamp, (evening, morning))
+    events = pd.DataFrame([event("7", (start + 2 * T.DAY).isoformat(), status="STATUS_SCHEDULED")])
+    calls = []
+    monkeypatch.setattr(S, "http", lambda url: calls.append(url) or (200, team_file(), {}, start))
+    assert "outside" in run.save_ratings(night, events)
+    assert "outside" in run.save_ratings(start - pd.Timedelta(minutes=1), events)
+    assert calls == []
+    assert run.save_ratings(start, events) == "saved today's copy"
+    assert len(calls) == 1
+
+
+def test_bad_copy_is_preserved_but_cannot_block_a_clean_replacement(ops, monkeypatch):
+    monkeypatch.setattr(S, "FWD", ops / "forward")
+    monkeypatch.setattr(T, "FWD", ops / "forward")
+    folder = ops / "ratings"
+    folder.mkdir()
+    night = pd.Timestamp("2026-12-26T00:24:17Z")
+    bad = folder / "20261226T0024Z.json.gz"
+    original = gzip.compress(team_file(), mtime=int(night.timestamp()))
+    bad.write_bytes(original)
+    assert T.rating_copies() == {}
+    start = pd.Timestamp("2026-12-26T10:10Z")
+    events = pd.DataFrame([event("7", "2026-12-28T21:00Z", status="STATUS_SCHEDULED")])
+    monkeypatch.setattr(S, "http", lambda url: (200, team_file(1.), {}, start))
+    assert run.save_ratings(start, events) == "saved today's copy"
+    assert run.save_ratings(start + pd.Timedelta(minutes=1), events) == "today's copy is held"
+    assert bad.read_bytes() == original
+    (day, (path, receipt)), = T.rating_copies().items()
+    assert (day, receipt) == (pd.Timestamp("2026-12-25"), start)
+    assert path.endswith("20261226T1010Z.json.gz")
+    assert len(list(folder.glob("*.json.gz"))) == 2
+
+
+def test_download_crossing_cutoff_is_not_saved(ops, monkeypatch):
+    monkeypatch.setattr(T, "FWD", ops / "forward")
+    events = pd.DataFrame([event("7", "2026-12-28T17:00Z", status="STATUS_SCHEDULED")])
+    monkeypatch.setattr(S, "http", lambda url: (200, team_file(), {}, pd.Timestamp("2026-12-28T17:00Z")))
+    assert "outside" in run.save_ratings(pd.Timestamp("2026-12-28T16:59Z"), events)
+    assert T.rating_copies() == {}
+
+
+def test_repeat_pass_still_reports_a_refused_revision(ops, monkeypatch):
+    bad = ops / "rejected/2026-12-28/20261226T002418Z.jsonl"
+    bad.parent.mkdir(parents=True)
+    reason = "ValueError impossible rating vintage"
+    bad.write_text(json.dumps({"status": "abstain", "reason": reason}) + "\n")
+    monkeypatch.setattr(run, "newest", lambda slate: (bad.with_suffix(""), {"input_key": "same"}, bad))
+    result = run.build_slate("2026-12-28", pd.DataFrame(columns=["tip_utc"]), ({}, "same", [], {}))
+    assert result["action"] == "rejected" and result["refused"] == reason
+
+
+def small_slate(monkeypatch, received, published):
+    """build_slate with everything but its clock and its retry rule replaced."""
+    monkeypatch.setattr(run, "newest", lambda slate: (None, {}, None))
+    sealed = []
+    monkeypatch.setattr(bundle, "seal", lambda root, tables, **k: sealed.append(S.now()) or root / "20261226T100502Z")
+    def publish(folder, slate):
+        path = run.OPS / "states" / slate / "x.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(published) + "\n")
+        return path, [published], bundle.outcome([published])
+    monkeypatch.setattr(bundle, "publish_states", publish)
+    monkeypatch.setattr(bundle, "materialise", lambda folder: folder)
+    tables = {k: (pd.DataFrame(dict(rated=[pd.Timestamp("2026-12-25")])), "", S.iso(received)) for k in ("schedule", "boxes", "ratings", "history")}
+    return sealed, (tables, "key", [], dict(cutoff=pd.Timestamp("2026-12-25"), expected=1, corrected=[]))
+
+
+def test_nothing_is_sealed_before_the_rounded_up_ratings_receipt(ops, monkeypatch):
+    receipt = S.now() + dt.timedelta(seconds=.4)
+    sealed, inputs = small_slate(monkeypatch, receipt, dict(status="ready", reason=""))
+    assert run.build_slate("2026-12-29", pd.DataFrame(columns=["tip_utc"]), inputs)["action"] == "sealed"
+    assert sealed[0] >= receipt
+
+
+@pytest.mark.parametrize("reason,again", [("ValueError late snapshot", True), ("OSError disk", True), ("ValueError impossible rating vintage", False)])
+def test_a_refusal_over_the_clock_is_tried_again_and_one_over_the_facts_is_not(ops, monkeypatch, reason, again):
+    sealed, inputs = small_slate(monkeypatch, S.now(), dict(status="ready", reason=""))
+    old = ops / "rejected/2026-12-29/20261226T100500Z.jsonl"
+    old.parent.mkdir(parents=True)
+    old.write_text(json.dumps(dict(status="abstain", reason=reason)) + "\n")
+    monkeypatch.setattr(run, "newest", lambda slate: (old.with_suffix(""), {"input_key": "key"}, old))
+    got = run.build_slate("2026-12-29", pd.DataFrame(columns=["tip_utc"]), inputs)
+    assert (got["action"], bool(sealed)) == (("sealed", True) if again else ("rejected", False))
+
+
+def test_copies_from_before_five_eastern_are_set_aside_in_winter_and_summer(tmp_path):
+    good = gzip.compress(team_file(), mtime=int(pd.Timestamp("2027-03-21T10:00:30Z").timestamp()))
+    (tmp_path / "20270321T1000Z.json.gz").write_bytes(good)
+    (tmp_path / "20261227T0455Z.json.gz").write_bytes(gzip.compress(team_file(), mtime=int(pd.Timestamp("2026-12-27T05:01Z").timestamp())))
+    (tmp_path / "20261227T0959Z.json.gz").write_bytes(good)                      # 4:59 AM Eastern in winter
+    (tmp_path / "20270322T0859Z.json.gz").write_bytes(good)                      # 4:59 AM Eastern in summer
+    aside = []
+    assert list(T.rating_copies([tmp_path], excluded=aside)) == [pd.Timestamp("2027-03-20")]
+    assert aside == ["20261227T0455Z.json.gz", "20261227T0959Z.json.gz", "20270322T0859Z.json.gz"]
+
+
 def test_frozen_weights_come_back_only_if_intact(tmp_path, monkeypatch):
     monkeypatch.setattr(bundle, "ROOT", tmp_path)
     monkeypatch.setattr(bundle, "OPS", tmp_path / "ops")

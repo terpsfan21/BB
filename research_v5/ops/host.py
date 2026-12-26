@@ -111,6 +111,14 @@ def report():
     for name, j in (s.get("supervisor") or {}).items():
         if isinstance(j, dict) and j.get("failures"):
             print(f"FAILING job {name}: {j['failures']} times in a row, code {j.get('code')}; see data/raw/v5_ops/job_{name}.log")
+    i = s.get("ingest") or {}
+    for day, x in (i.get("slates") or {}).items():
+        if x["scheduled"] and x["action"] != "later":
+            new = x.get("newest_revision") or {}
+            print(f"slate {day}: {x['ready']}/{x['scheduled']} ready, newest revision {new.get('name')} {new.get('ready')}/{new.get('games')}", f"REFUSED: {new['refused']}" if new.get("refused") else x["action"],
+                  json.dumps(x["abstentions"]) if x.get("abstentions") else "")
+    if i:
+        print("ratings:", i.get("ratings_copy"), "| set aside:", ", ".join(i.get("excluded_ratings_clocks") or []) or "none")
     e = s.get("engine") or {}
     a = s.get("audit") or {}
     if a:

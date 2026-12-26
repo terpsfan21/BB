@@ -6,6 +6,7 @@ import gzip
 import json
 import math
 import sys
+import time
 import traceback
 
 import pandas as pd
@@ -14,6 +15,7 @@ from . import bundle, sources as S, tables as T
 from .lookup import OPS, load_states, utc
 
 AHEAD = 6                                                          # schedule horizon in days
+LATE = "ValueError late snapshot"                                   # the contract's word for a receipt after the seal
 
 
 def say(text):
@@ -22,8 +24,13 @@ def say(text):
 
 def save_ratings(at, events):
     """Keep today's clean copy of Torvik's current ratings, under forward_log's own rule for when a copy is clean.  -> what happened"""
-    today = f"{at:%Y%m%d}"
-    if any(p.name.startswith(today) for d in (S.FWD / "ratings_current", OPS / "ratings") for p in d.glob("*.json.gz")):
+    # During a no-game evening UTC may already be tomorrow. Do not take
+    # tomorrow's morning slot, even if save_window has no tip to bound it.
+    at = T.ts(at)
+    if not T.rating_clock_ok(at):
+        return "no copy: outside the clean window for this UTC date (starts at 05:00 Eastern)"
+    copies = T.rating_copies()
+    if pd.Timestamp(S.et_day(at)) - T.DAY in copies:
         return "today's copy is held"
     from src import forward_log as F
     first, last = F.save_window(at, list(events.tip[events.date == pd.Timestamp(S.et_day(at))]))
@@ -33,12 +40,11 @@ def save_ratings(at, events):
     js = json.loads(body) if status == 200 else []
     if len(js) <= 300 or len(js[0]) < 45:
         raise RuntimeError(f"ratings: status {status}, {len(js)} teams")
-    if pd.Timestamp(got) >= last:
-        return "no copy: the download ended after the clean window"
-    copies = T.rating_copies()
     yesterday = events[(events.date == pd.Timestamp(S.et_day(at)) - T.DAY) & events.completed]
     if copies and gzip.open(copies[max(copies)][0]).read() == body and len(yesterday):
         return "no copy yet: Torvik's file has not moved since the last one although games were played yesterday"
+    if not at <= pd.Timestamp(got) < last or S.et_day(got) != S.et_day(at) or T.ts(got).date() != at.date():
+        return "no copy: the download ended outside the clean window"
     tag = "" if at.hour < F.CUR_MAX_HOUR_UTC else ".pretip"
     S.write(OPS / f"ratings/{at:%Y%m%dT%H%MZ}{tag}.json.gz", gzip.compress(body, mtime=math.ceil(got.timestamp())))   # receipt, rounded up
     return "saved today's copy"
@@ -91,15 +97,20 @@ def build_slate(slate, sched, inputs):
     if tips and max(tips) <= now:
         return dict(action="all games have started")
     broken = states and bundle.outcome(bundle.read_states(states))
-    if folder is None or meta.get("input_key") != key or broken and not broken.startswith("ValueError"):     # not the contract's doing: try again
+    if folder is None or meta.get("input_key") != key or broken and (broken == LATE or not broken.startswith("ValueError")):     # a clock or a crash, not the facts: try again
         used = tables["ratings"][0]
         meta = dict(input_key=key, ratings_vintages=sorted({str(d.date()) for d in used.rated}), box_corrections=day["corrected"])
+        wait = max(utc(received) for _, _, received in tables.values()) - S.now()
+        time.sleep(min(2., max(0., wait.total_seconds())))          # the ratings receipt is rounded up to a whole second: never seal before it
         folder, states = bundle.seal(OPS / "bundles" / slate, tables, complete_through=day["cutoff"].date(), expected=day["expected"], meta=meta), None
     elif states:
+        if broken:
+            return dict(action="rejected", revision=folder.name, refused=broken)
         return dict(action="unchanged", revision=folder.name)
     path, rows, refused = bundle.publish_states(bundle.materialise(folder), slate)
     say(f"{slate}: {folder.name} {sum(r['status'] == 'ready' for r in rows)} of {len(rows)} ready {refused}")
-    return dict(action="sealed", revision=folder.name, file=str(path.relative_to(OPS)), file_sha256=bundle.file_sha(path), published_utc=S.iso(S.now()), refused=refused)
+    return dict(action="rejected" if refused else "sealed", revision=folder.name, file=str(path.relative_to(OPS)),
+                file_sha256=bundle.file_sha(path), published_utc=S.iso(S.now()), refused=refused)
 
 
 def name_map(teams, events, ids):
@@ -183,7 +194,9 @@ def ingest(days=4):
         receipts.save()
         T.log_corrections(report["corrected"])
         S.write(OPS / "final_clocks.csv", side.to_csv(index=False))
-        copies = T.rating_copies()
+        excluded = []
+        copies = T.rating_copies(excluded=excluded)
+        status["excluded_ratings_clocks"] = excluded
         rating = step("ratings", lambda: T.ratings(pd.Timestamp(today) - 4 * T.DAY, copies))
         hist = step("history", lambda: T.history(bundle.put))
         checked = dict(torvik=sked_checked, espn=e.attrs["checked"])
@@ -200,6 +213,8 @@ def ingest(days=4):
             try:
                 inputs = slate_inputs(slate, games, box, rating, report, hist, checked)
                 slates[slate] = dict(build_slate(slate, games, inputs), scheduled=len(games))
+                if slates[slate].get("refused"):
+                    errors["slate " + slate] = slates[slate]["refused"]
             except Exception as err:
                 errors["slate " + slate] = f"{type(err).__name__}: {str(err)[:300]}"
                 say(traceback.format_exc())
@@ -213,6 +228,9 @@ def ingest(days=4):
         for slate, s in slates.items():
             mine = [x for x in games if x["date"] == slate and x["scheduled"]]
             ready = [x for x in mine if x["status"] == "ready"]
+            folder, _, path = newest(slate)
+            rows = bundle.read_states(path) if path else []
+            s["newest_revision"] = folder and dict(name=folder.name, games=len(rows), ready=sum(x["status"] == "ready" for x in rows), refused=bundle.outcome(rows))
             s.update(ready=len(ready), abstentions=dict(collections.Counter(x["reason"] for x in mine if x["status"] != "ready")),
                      details=dict(collections.Counter(x["detail"] for x in mine if x["detail"])), not_played=sum(x["date"] == slate and not x["scheduled"] for x in games),
                      newest_state_utc=max((x["state"]["asof"] for x in ready), default=None), revisions=len(bundle.revisions(slate)),

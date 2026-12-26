@@ -12,6 +12,7 @@ import datetime as dt
 import json
 from pathlib import Path
 import sqlite3
+from zoneinfo import ZoneInfo
 
 from research_v4.pregame.pricing import score_state
 from .engine import BOOKS, MODELS, POLICY, TELEMETRY
@@ -20,6 +21,9 @@ from .journal import OPS, iso, now, read
 DK, OUT = POLICY["primary_book"], "opener_audit.json"
 DECISION, AGE, HOLD, GAP = (POLICY[k] for k in ("max_decision_delay_seconds", "max_provider_age_seconds", "retention_seconds", "max_gap_seconds"))
 UNSEEN = {"listed_before_activation", "identified_too_late", "engine_error", "state_for_another_date"}      # nothing in the raw log to compare with
+
+
+EAST = ZoneInfo("America/New_York")
 
 
 def at(text):
@@ -127,7 +131,7 @@ def state_faults(state, sealed, quoted):
     received = [f["received_utc"] for f in m["files"].values()] + [r["received_utc"] for r in state["ratings"]]
     if not received or not all(received) or not max(map(at, received)) <= at(m["sealed_utc"]) <= at(state["asof"]) <= at(sealed) < at(quoted):
         out.add("inputs_not_before_quote")
-    if dt.date.fromisoformat(state["cutoff"]) > day - dt.timedelta(days=4) or any(dt.date.fromisoformat(r["rated"]) > day - dt.timedelta(days=4) or at(r["received_utc"]).date() < dt.date.fromisoformat(r["rated"]) for r in state["ratings"]):
+    if dt.date.fromisoformat(state["cutoff"]) > day - dt.timedelta(days=4) or any(dt.date.fromisoformat(r["rated"]) > day - dt.timedelta(days=4) or at(r["received_utc"]).astimezone(EAST).date() <= dt.date.fromisoformat(r["rated"]) for r in state["ratings"]):    # a rating dated D is taken the Eastern day after
         out.add("basketball_after_cutoff")
     return out
 

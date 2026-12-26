@@ -47,7 +47,12 @@ A new revision is made only when facts change (schedule, boxes, ratings, history
   unresolved box blocks every slate that needs that day. The contract is never loosened.
 - **Sources**: Torvik gives boxes, league date, home/away order and neutral flag, as in training. ESPN gives tips, venues, halves and clocks.
 - **Abstentions**: unknown opponent, venue or tip, the two sources naming different dates or home teams, or a game in only one source.
-- **Ratings copies** are saved only in the clean window of `src.forward_log` (from 10:00 UTC, before the first tip).
+- **Ratings copies** are saved only between 5 AM Eastern and the first tip (16:00 UTC at the latest when no tip is known), and only while the UTC and
+  Eastern dates agree. A copy stamped earlier is set aside: it stays where it is, is never renamed or used, and is listed in
+  `ingest_status.json` as `excluded_ratings_clocks`. This also covers copies that arrive in `data/forward`.
+- **The ratings receipt is rounded up to a whole second**, so a pass waits for it before it seals. A refusal over the clock alone is tried again.
+- **A refused revision is an error.** The pass exits 1 and says so on every run until a newer revision is accepted. `ready` counts the games that
+  have a usable state from any revision; `newest_revision` says how the latest one did.
 
 ## Departure from V3 training: corrected boxes
 
@@ -58,6 +63,13 @@ ESPN's play-by-play adds up exactly to the final score of both teams and agrees 
 Corrected: Colgate-Washington 2026-11-02, Wofford-Queens 2026-11-14, Western Carolina-Wake Forest 2026-11-21. The manifest, `meta.json`,
 `box_corrections.jsonl` and `ingest_status.json` all record it. Measured against leaving the boxes out, at a line of 145: 22 December mean 0.008 and
 largest 0.31 points (Western Carolina-Wofford); 28 December mean 0.005 and largest 0.04. The V3A total does not change.
+
+## The early ratings copy of December 26, 2026
+
+`ratings/20261226T0024Z.json.gz` was downloaded at 00:24 UTC, 7:24 PM Eastern on December 25. No game was played that day, so the window had no tip to
+close it and ran to 16:00 of the UTC date, which was already the next day. The contract refused the December 28 revision `20261226T002418Z` built from it;
+the 11 games kept their states from `20261225T214204Z`. No forecast used it. The file and the refused revision are kept as they were.
+`src/forward_log.py` (V1) has the same window rule. This host runs V1 at 10:23 and 21:23 UTC only, when the rule is right, so V1 was left unchanged.
 
 ## Limits
 

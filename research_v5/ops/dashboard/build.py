@@ -22,6 +22,22 @@ def minutes(text):
     return (now() - dt.datetime.fromisoformat(text.replace("Z", "+00:00"))).total_seconds() / 60 if text else None
 
 
+def projections(slates):
+    """Every slate that can be built. The games in use can come from an older revision, so the newest one is judged apart."""
+    due = {d: x for d, x in slates.items() if x["scheduled"] and x["action"] not in ("later", "all games have started")}
+    out, faults = [], False
+    for d, x in due.items():
+        new = x.get("newest_revision") or {}
+        text = f"{d[5:]}: {x['ready']} of {x['scheduled']} games ready"
+        if new.get("refused") or x["action"] == "failed":
+            faults = True
+            text += f", {'from an older revision; ' if x['ready'] else ''}the newest revision was refused ({new.get('refused') or '; '.join(x.get('blocked', []))[:120]})"
+        elif x["ready"] < x["scheduled"]:
+            text += " (" + "; ".join(f"{n}: {why or 'no reason given'}" for why, n in x.get("abstentions", {}).items())[:160] + ")"
+        out.append(text)
+    return "Projections", "bad" if faults else "ok" if any(x["ready"] for x in due.values()) else "wait", "; ".join(out) or "no slate can be built yet"
+
+
 def health(s, m, shifts):
     """(name, state, evidence); state is ok, wait, bad or off."""
     c, b, v, i, e, j = (s.get(k) or {} for k in ("collector", "backup", "verify", "ingest", "engine", "supervisor"))
@@ -42,10 +58,10 @@ def health(s, m, shifts):
     rows.append(("First-quote audit", "wait" if not a else "ok" if a["ok"] and age < 150 else "bad", "not run yet" if not a else f"{a['fault_count']} faults found; see opener_audit.json" if not a["ok"]
                  else f"{n.get('first_quotes', 0)} DraftKings first lines worked out again from the raw log, no fault" if age < 150 else "the last audit is over two hours old"))
     age, f = minutes(i.get("started_utc")), i.get("finals") or {}
-    rows.append(("Basketball data", "ok" if age is not None and age < 130 else "bad", f"{f.get('reconciled', 0):,} finished games agree between ESPN and Torvik"))
-    slates = {d: x for d, x in (i.get("slates") or {}).items() if x["scheduled"]}
-    ready = [(d, x) for d, x in slates.items() if x["ready"]]
-    rows.append(("Projections", "ok" if ready else "wait", "; ".join(f"{d[5:]}: {x['ready']} of {x['scheduled']} games ready" for d, x in ready) or "no slate can be built yet"))
+    fresh = age is not None and age < 130
+    rows.append(("Basketball data", "ok" if fresh and i.get("ok", True) else "bad", f"{f.get('reconciled', 0):,} finished games agree between ESPN and Torvik" if i.get("ok", True)
+                 else "the last pass reported: " + "; ".join(f"{k}: {x}" for k, x in (i.get("errors") or {}).items())[:200]))
+    rows.append(projections(i.get("slates") or {}))
     for k, label in (("v3", "V3 paper trading"), ("v4", "V4 shadow"), ("v5", "V5 shadow")):
         on = (m.get("models") or {}).get(k)
         live = on and (minutes(e.get("updated_utc")) or 99) < 10
