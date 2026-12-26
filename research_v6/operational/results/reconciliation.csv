@@ -1,0 +1,4 @@
+season,games,forecasts_different,mean_difference,largest_difference,decisions_changed,added,dropped,side_flipped,largest_size_among_changed,agreement_decisions_changed,weeks_at_cap,weeks
+2024,4636,3241,0.013724,0.312,30,10,20,0,1.1724,19,17,23
+2026,4376,2338,0.005135,0.28045,12,8,4,0,1.0866,0,13,20
+both,9012,5579,0.0095534,0.312,42,18,24,0,1.1724,19,30,43

@@ -1,0 +1,24 @@
+test,question,unit,est,lo,hi,p,blocks,p_holm
+T1,Launch 12-18 against 18-24 Eastern,survival at 60 min,-0.09743,-0.265,0.09131,0.3854,14,1
+T2,Uneven against equal opening juice,survival at 60 min,-0.1508,-0.2173,-0.07941,0.001069,14,0.0171
+T3,Another book open against none,survival at 60 min,-0.05077,-0.1584,0.05223,0.4329,14,1
+T4,Gap to peers 1.5+ against 0-0.5,survival at 60 min,-0.3877,-0.6418,-0.1287,0.01483,14,0.1928
+T5,DraftKings move to close on gap to peers open before it,points per point,0.4925,-0.04339,0.8432,0.04774,14,0.5251
+T6,Later opener nearer the earlier book's current than opening number,points,0.907,0.7815,1.062,7.55e-09,15,1.737e-07
+T7,Undated peer gap added: 2024 median of other books on V4,"MAE gain, points",0.05061,0.02589,0.08102,0.001166,23,0.01749
+T8,Undated peer gap added: 2024 ESPN BET on V4,"MAE gain, points",-0.000616,-0.02262,0.02078,0.9572,23,1
+T9,Undated peer gap added: 2024 MGM on V4,"MAE gain, points",0.1048,0.07296,0.1397,4.653e-06,23,8.841e-05
+T10,Undated peer gap added: 2026 Bovada on V4,"MAE gain, points",0.1123,0.0718,0.1606,9.672e-05,20,0.001741
+T11,Undated peer gap added: 2024 median of other books on V3,"MAE gain, points",0.07911,0.05584,0.1055,2.853e-06,23,5.705e-05
+T12,Undated peer gap added: 2024 ESPN BET on V3,"MAE gain, points",0.02256,-0.003693,0.05254,0.1422,23,1
+T13,Undated peer gap added: 2024 MGM on V3,"MAE gain, points",0.138,0.1001,0.1811,1.614e-06,23,3.39e-05
+T14,Undated peer gap added: 2026 Bovada on V3,"MAE gain, points",0.2145,0.163,0.2731,3.7e-07,20,8.139e-06
+T15,Move on price-implied shift: DraftKings 2024,"points per implied point, against 1",0.5928,0.2782,0.857,0.01954,23,0.2345
+T16,Move on price-implied shift: DraftKings 2026,"points per implied point, against 1",1.067,0.794,1.337,0.6497,20,1
+T17,"Move on price-implied shift: DraftKings December 2026, no scores used","points per implied point, against 1",1.611,0.6637,2.242,0.177,14,1
+T18,Opening juice added: DraftKings 2024 juice on V4,"MAE gain, points",-0.02421,-0.03562,-0.0138,0.0002683,23,0.004561
+T19,Opening juice added: DraftKings 2026 juice on V4,"MAE gain, points",0.007856,-0.02011,0.03229,0.5804,20,1
+T20,Opening juice added: ESPN BET 2024 juice on V4,"MAE gain, points",0.02621,0.0104,0.04331,0.006284,23,0.08797
+T21,Opening juice added: ESPN BET 2025 juice on V4,"MAE gain, points",0.007379,-0.0118,0.02851,0.4939,23,1
+T22,Return at 1 point or more: DraftKings 2024 juice on V4,units per pick,-0.02736,-0.07454,0.01478,0.2434,23,1
+T23,Return at 1 point or more: DraftKings 2026 juice on V4,units per pick,-0.01454,-0.03322,0.00686,0.1804,20,1

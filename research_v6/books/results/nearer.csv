@@ -1,0 +1,8 @@
+pair,n,distance_to_opening,distance_to_current,difference,lo,hi,p,nearer_current,tied,exactly_current,days
+all later openers,597,1.3099,0.4028,0.907,0.7815,1.0616,0.0,0.7353,0.1491,0.4941,15
+DraftKings after FanDuel,53,1.3019,0.6415,0.6604,0.4146,1.0227,0.0016,0.717,0.0189,0.4528,10
+DraftKings after BetMGM,13,0.9231,0.2308,0.6923,,,,0.7692,0.0,0.7692,4
+DraftKings after Pinnacle,0,,,,,,,,,,0
+FanDuel after DraftKings,29,1.4483,0.5862,0.8621,0.3103,1.8573,0.1026,0.6897,0.069,0.4483,10
+BetMGM after DraftKings,88,1.3864,0.0909,1.2955,1.1311,1.541,0.0,0.9318,0.0114,0.9091,13
+Pinnacle after DraftKings,126,1.2143,0.4206,0.7937,0.5641,0.9692,0.0,0.6587,0.246,0.3651,14

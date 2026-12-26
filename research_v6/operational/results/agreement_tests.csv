@@ -1,0 +1,46 @@
+season,rule,n_candidate,n_baseline,metric,candidate_value,baseline_value,diff_raw_pooled,seasons_used,diff,lo,hi,se,p,holm
+2024,"a. agreement minus the largest V4 forecasts, same count (hindsight)",859,859,accuracy,0.7388,0.75738,-0.018585,2024,-0.018585,-0.033779,0.0056649,0.0099816,0.076027,
+2024,"a. agreement minus the largest V4 forecasts, same count (hindsight)",859,859,clv,1.4854,1.5029,-0.017462,2024,-0.017462,-0.12915,0.11764,0.068949,0.80242,
+2024,"a. agreement minus the largest V4 forecasts, same count (hindsight)",859,859,roi,0.070057,0.024171,0.045887,2024,0.045887,0.0056364,0.096608,0.022974,0.058307,
+2026,"a. agreement minus the largest V4 forecasts, same count (hindsight)",881,881,accuracy,0.91255,0.93524,-0.022695,2026,-0.022695,-0.045134,-0.0055646,0.010077,0.036331,
+2026,"a. agreement minus the largest V4 forecasts, same count (hindsight)",881,881,clv,2.6935,2.8763,-0.18275,2026,-0.18275,-0.39098,-0.018849,0.094492,0.06815,
+2026,"a. agreement minus the largest V4 forecasts, same count (hindsight)",881,881,roi,0.096955,0.079838,0.017117,2026,0.017117,-0.027069,0.055105,0.021372,0.4331,
+both,"a. agreement minus the largest V4 forecasts, same count (hindsight)",1740,1740,accuracy,0.82611,0.84766,-0.021547,2024 2026,-0.020581,-0.03324,-0.0055617,0.0070929,0.0059471,0.04163
+both,"a. agreement minus the largest V4 forecasts, same count (hindsight)",1740,1740,clv,2.0971,2.1983,-0.10115,2024 2026,-0.09772,-0.21028,0.014954,0.057994,0.099585,0.29875
+both,"a. agreement minus the largest V4 forecasts, same count (hindsight)",1740,1740,roi,0.083676,0.052356,0.03132,2024 2026,0.031917,0.0022702,0.063531,0.015728,0.048956,0.21072
+2024,b. agreement minus V4 above a past-only threshold (feasible live),611,659,accuracy,0.79496,0.81,-0.015036,2024,-0.015036,-0.027476,0.0035388,0.0074139,0.054832,
+2024,b. agreement minus V4 above a past-only threshold (feasible live),611,659,clv,1.7488,1.7906,-0.041819,2024,-0.041819,-0.1304,0.050066,0.046345,0.37664,
+2024,b. agreement minus V4 above a past-only threshold (feasible live),611,659,roi,0.095012,0.031161,0.063852,2024,0.063852,0.0063867,0.12232,0.029638,0.042422,
+2026,b. agreement minus V4 above a past-only threshold (feasible live),684,926,accuracy,0.92444,0.92206,0.0023749,2026,0.0023749,-0.012277,0.013938,0.0065277,0.72,
+2026,b. agreement minus V4 above a past-only threshold (feasible live),684,926,clv,2.7558,2.6814,0.074422,2026,0.074422,-0.20829,0.29902,0.13088,0.57627,
+2026,b. agreement minus V4 above a past-only threshold (feasible live),684,926,roi,0.10851,0.045056,0.063451,2026,0.063451,0.030236,0.095676,0.01705,0.0014472,
+both,b. agreement minus V4 above a past-only threshold (feasible live),1295,1585,accuracy,0.86333,0.87517,-0.011847,2024 2026,-0.0065817,-0.016257,0.0043235,0.0049591,0.19179,0.38358
+both,b. agreement minus V4 above a past-only threshold (feasible live),1295,1585,clv,2.2807,2.311,-0.030346,2024 2026,0.014625,-0.128,0.13677,0.067877,0.83048,0.83048
+both,b. agreement minus V4 above a past-only threshold (feasible live),1295,1585,roi,0.10214,0.039279,0.062861,2024 2026,0.063657,0.030208,0.098024,0.017349,0.00069448,0.0062503
+2024,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",859,859,accuracy,0.7388,0.74903,-0.010238,2024,-0.010238,-0.030534,0.0057656,0.0091454,0.275,
+2024,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",859,859,clv,1.4854,1.4959,-0.010477,2024,-0.010477,-0.077663,0.044613,0.030183,0.73179,
+2024,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",859,859,roi,0.070057,0.037962,0.032095,2024,0.032095,-0.0085276,0.078517,0.021885,0.15665,
+2026,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",881,881,accuracy,0.91255,0.92625,-0.013702,2026,-0.013702,-0.024686,-0.0028896,0.0057476,0.02771,
+2026,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",881,881,clv,2.6935,2.8899,-0.19637,2026,-0.19637,-0.3061,-0.095139,0.054962,0.0020303,
+2026,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",881,881,roi,0.096955,0.071133,0.025822,2026,0.025822,-0.0040179,0.056391,0.015583,0.11393,
+both,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",1740,1740,accuracy,0.82611,0.83893,-0.01282,2024 2026,-0.01192,-0.02381,-0.0018133,0.0054702,0.03512,0.21072
+both,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",1740,1740,clv,2.0971,2.2017,-0.1046,2024 2026,-0.10074,-0.16532,-0.042895,0.030876,0.002228,0.017824
+both,"c. agreement minus the largest V4 forecasts of the same week, same count (added later)",1740,1740,roi,0.083676,0.054757,0.028919,2024 2026,0.029049,0.0042098,0.056942,0.013565,0.038222,0.21072
+2024,agreement minus all V4 one-point picks,859,1128,accuracy,0.7388,0.75953,-0.020734,2024,-0.020734,-0.032988,0.00056561,0.0086808,0.025927,
+2024,agreement minus all V4 one-point picks,859,1128,clv,1.4854,1.477,0.0084978,2024,0.0084978,-0.058313,0.12022,0.050643,0.86827,
+2024,agreement minus all V4 one-point picks,859,1128,roi,0.070057,0.048863,0.021195,2024,0.021195,-0.0026477,0.053664,0.014373,0.15449,
+2026,agreement minus all V4 one-point picks,881,1819,accuracy,0.91255,0.89344,0.019105,2026,0.019105,0.0022507,0.036564,0.0091492,0.050483,
+2026,agreement minus all V4 one-point picks,881,1819,clv,2.6935,2.1957,0.49782,2026,0.49782,0.33118,0.67335,0.090444,2.6113e-05,
+2026,agreement minus all V4 one-point picks,881,1819,roi,0.096955,0.065816,0.031139,2026,0.031139,0.0014047,0.063732,0.016312,0.071494,
+both,agreement minus all V4 one-point picks,1740,2947,accuracy,0.82611,0.84094,-0.014821,2024 2026,-0.0013894,-0.011432,0.012701,0.0062991,0.82652,
+both,agreement minus all V4 one-point picks,1740,2947,clv,2.0971,1.9206,0.17653,2024 2026,0.2461,0.15789,0.35208,0.051063,2.0007e-05,
+both,agreement minus all V4 one-point picks,1740,2947,roi,0.083676,0.059327,0.024349,2024 2026,0.026023,0.0065717,0.049582,0.010836,0.020938,
+2024,"agreement minus the largest V3 forecasts, same count (hindsight)",859,859,accuracy,0.7388,0.72692,0.011878,2024,0.011878,-0.012319,0.053318,0.016482,0.4787,
+2024,"agreement minus the largest V3 forecasts, same count (hindsight)",859,859,clv,1.4854,1.4243,0.061118,2024,0.061118,-0.11513,0.31897,0.11101,0.5875,
+2024,"agreement minus the largest V3 forecasts, same count (hindsight)",859,859,roi,0.070057,0.080324,-0.010267,2024,-0.010267,-0.057247,0.052594,0.026887,0.70623,
+2026,"agreement minus the largest V3 forecasts, same count (hindsight)",881,881,accuracy,0.91255,0.90875,0.0038023,2026,0.0038023,0.0004101,0.0074948,0.0018275,0.051244,
+2026,"agreement minus the largest V3 forecasts, same count (hindsight)",881,881,clv,2.6935,2.6708,0.022701,2026,0.022701,0.00050905,0.047214,0.012447,0.083946,
+2026,"agreement minus the largest V3 forecasts, same count (hindsight)",881,881,roi,0.096955,0.094814,0.0021412,2026,0.0021412,-0.0056107,0.010619,0.0042342,0.61889,
+both,"agreement minus the largest V3 forecasts, same count (hindsight)",1740,1740,accuracy,0.82611,0.819,0.0071159,2024 2026,0.0079568,-0.0046398,0.029389,0.0085252,0.35611,
+both,"agreement minus the largest V3 forecasts, same count (hindsight)",1740,1740,clv,2.0971,2.0555,0.041667,2024 2026,0.042464,-0.04798,0.17573,0.057428,0.46386,
+both,"agreement minus the largest V3 forecasts, same count (hindsight)",1740,1740,roi,0.083676,0.087661,-0.0039844,2024 2026,-0.0042419,-0.028839,0.028239,0.013983,0.76315,

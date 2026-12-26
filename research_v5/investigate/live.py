@@ -81,7 +81,7 @@ def run(d):
               ('mean absolute difference at the close', (q.closing - q.reported_close)[both].abs().mean()),
               ('median hours from first number to tip', q.mins.median()/60),
               ('10th percentile hours to tip', q.mins.quantile(.1)/60), ('90th percentile hours to tip', q.mins.quantile(.9)/60),
-              ('share first seen at DraftKings before the three other polled books', q.before_all.mean())]
+              ('share with the basketball inputs fixed before the first quote of any book', q.before_all.mean())]
     save('live_nature', [dict(measure=k, value=float(v)) for k, v in nature])
 
     t = pd.read_parquet('work3/totals.parquet', columns=['obs_ts_utc', 'pl_event', 'book', 'point', 'valid', 'tip'])

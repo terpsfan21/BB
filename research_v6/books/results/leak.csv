@@ -1,0 +1,11 @@
+measure,n,slope,lo,hi,correlation,gap_sd,days
+all peer openers whatever their clock (what an undated archive sees),383,1.2225,1.0867,1.3595,0.5458,1.1532,14
+"peers open by the DraftKings opener, their opening number",265,0.2125,-0.1858,0.4436,0.0868,1.0775,14
+"peers open by the DraftKings opener, their number at that moment (what a live user sees)",265,0.4925,-0.0434,0.8432,0.1585,0.8489,14
+games where no peer was open yet (archive value is all from later),118,1.1703,0.9596,1.3407,0.653,1.3772,12
+later peer openers: full DraftKings move,832,1.0664,0.9374,1.1866,0.5637,1.3604,14
+later peer openers: part of the move already done when the peer opened,832,0.923,0.8556,0.9619,0.9163,1.3604,14
+"later peer openers: move left, on the gap to the DraftKings number at that moment",832,0.4733,0.1979,0.7184,0.1246,0.5589,14
+FanDuel opener whatever its clock,382,0.6232,0.3221,0.823,0.2836,1.1769,14
+BetMGM opener whatever its clock,361,0.9595,0.6117,1.1384,0.4205,1.1257,14
+Pinnacle opener whatever its clock,380,1.0915,1.0078,1.1902,0.6459,1.5252,14

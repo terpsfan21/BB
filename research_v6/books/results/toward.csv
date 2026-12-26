@@ -1,0 +1,10 @@
+measure,n,slope,lo,hi,p,correlation,moved_and_differed,same_direction,dir_lo,dir_hi,days
+DraftKings move to close on gap to peers open before it,265,0.4925,-0.0434,0.8432,0.0477,0.1585,100,0.58,0.4454,0.6731,14
+DraftKings move to close on gap to peers shown in the same poll or before,265,0.4925,-0.0434,0.8432,0.0477,0.1585,100,0.58,0.4454,0.6731,14
+"DraftKings move to close on gap to FanDuel, which opened first",206,0.5836,0.0112,0.9015,0.0162,0.1947,89,0.573,0.4516,0.6753,13
+"FanDuel move to close on gap to DraftKings, which opened first",106,0.2668,-0.1863,0.8009,0.4222,0.1051,44,0.5682,0.4222,0.7091,13
+"DraftKings move to close on gap to BetMGM, which opened first",49,0.4435,-1.2857,1.1898,0.6492,0.095,9,0.6667,,,6
+"BetMGM move to close on gap to DraftKings, which opened first",227,-0.3774,-1.0061,0.1955,0.2519,-0.0575,20,0.3,0.1331,0.4444,13
+"DraftKings move to close on gap to Pinnacle, which opened first",0,,,,,,0,,,,0
+"Pinnacle move to close on gap to DraftKings, which opened first",218,0.9354,0.5363,1.5391,0.0028,0.2353,120,0.6083,0.5598,0.6988,14
+Earlier book move to close on gap to a later DraftKings opener,255,0.4305,0.1487,0.9064,0.041,0.137,97,0.6598,0.5781,0.7867,14
