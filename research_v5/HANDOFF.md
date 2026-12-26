@@ -3,14 +3,14 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
-## Status, December 26, 2026, 02:36 UTC
+## Status, December 26, 2026, 03:12 UTC
 
 V3, V4 and V5 were registered December 25 at 22:21:42 UTC, before any eligible opener. The window ends with April 14, 2027 Eastern; results open
 April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, also before any eligible opener.
 
 | Part | Class | Evidence |
 |---|---|---|
-| Odds collector | VERIFIED AND RUNNING | One process. No slot missed or duplicated since December 25, 21:18 UTC; five shift changes without a missed poll |
+| Odds collector | VERIFIED AND RUNNING | One process. 177 of 177 slots since December 25, 21:18 UTC, none duplicated; six shift changes without a missed poll. The last one (03:10 UTC) was the first on the repaired claim code: claim confirmed on GitHub before polling, next backup pushed over it without a conflict |
 | Standby and hourly recovery | VERIFIED AND RUNNING | A standby always waits; the scheduled task runs at minute 41 |
 | Private backup and restore | VERIFIED AND RUNNING | Every push compared with the remote; a fresh copy matched 1,592 files and 2,121,149 odds lines |
 | Journals | VERIFIED AND RUNNING | Hash chains intact over 21 entries |
