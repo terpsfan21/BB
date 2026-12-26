@@ -244,6 +244,7 @@ def jobs(only=None):
            Job("backup", [py, "scripts/backup_private.py"], every(1500, 120), limit=600),
            Job("v4_weekly", [py, "-m", "research_v5.ops.v4_weekly"], every(6 * 3600, 1800), limit=3000),
            Job("restore_check", [py, "-m", "research_v5.ops.restore_check"], every(12 * 3600, 1800), limit=900),
+           Job("audit_openers", [py, "-m", "research_v5.ops.audit_openers"], every(3500, 1800), limit=600),
            Job("v1_predict", ["python3", "src/forward_log.py", "predict"], at_times((10, 23), (21, 23))),
            Job("v1_publish", [py, "-m", "research_v5.ops.publish_v1"], at_times((10, 45), (21, 45)), limit=300)]
     return [j for j in out if only is None or j.name in only]

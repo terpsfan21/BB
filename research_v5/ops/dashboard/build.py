@@ -37,6 +37,10 @@ def health(s, m, shifts):
     rows.append(("Restore check", "ok" if v.get("ok") and age < 1560 else "bad", f"{v.get('identical', 0):,} files match a fresh copy, {v.get('odds_lines_readable', 0):,} odds lines readable" if v else "not run yet"))
     entries = v.get("journal_entries") or {}
     rows.append(("Journal integrity", "wait" if not entries else "ok" if v.get("ok") else "bad", f"hash chains intact over {sum(entries.values()):,} entries" if entries else "no entries yet; they start when a model is registered"))
+    a = s.get("audit") or {}
+    age, n = minutes(a.get("checked_utc")), a.get("draftkings") or {}
+    rows.append(("First-quote audit", "wait" if not a else "ok" if a["ok"] and age < 150 else "bad", "not run yet" if not a else f"{a['fault_count']} faults found; see opener_audit.json" if not a["ok"]
+                 else f"{n.get('first_quotes', 0)} DraftKings first lines worked out again from the raw log, no fault" if age < 150 else "the last audit is over two hours old"))
     age, f = minutes(i.get("started_utc")), i.get("finals") or {}
     rows.append(("Basketball data", "ok" if age is not None and age < 130 else "bad", f"{f.get('reconciled', 0):,} finished games agree between ESPN and Torvik"))
     slates = {d: x for d, x in (i.get("slates") or {}).items() if x["scheduled"]}
@@ -56,7 +60,7 @@ def main():
     keep = "last_success_utc last_poll today last_24h since_start errors_24h clock_warnings_24h availability_last_utc running_since slots".split()
     live = dict(updated_utc=iso(now()), release_utc=s["release_utc"], collector={k: c.get(k) for k in keep}, backup_utc=(s.get("backup") or {}).get("last_ok_utc"),
                 restore_utc=(s.get("verify") or {}).get("checked_utc"), data_utc=i.get("started_utc"), health=health(s, m, supervisors()), models=m["models"],
-                counts={k: e.get(k) for k in ("first_quotes", "eligible", "reasons")}, games=m["games"])
+                counts=dict({k: e.get(k) for k in ("first_quotes", "eligible", "reasons")}, audit={k: (s.get("audit") or {}).get(k) or {} for k in ("models", "books")}), games=m["games"])
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "live.json").write_text(json.dumps(live, separators=(",", ":")).replace("},{", "},\n{") + "\n")
     for name in ("index.html", "history.json"):

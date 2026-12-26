@@ -36,6 +36,7 @@ A gap in polling is recorded and never filled in. A first quote after a gap is m
 | V4 update (`v4_weekly.py`) | checked every 6 hours | Seals the coefficients of each game week once. Blind: prints dates and counts |
 | Backup (`scripts/backup_private.py`) | every 25 minutes | Pushes private files and compares the remote commit. Any failure is a nonzero exit |
 | Restore check (`restore_check.py`) | every 12 hours | Clones the backup afresh, compares every file, checks the journal chains |
+| First-quote audit (`audit_openers.py`) | hourly | Works every first quote, price check and close out again from the raw log and the sealed inputs, without the engine's code. Shows counts and broken checks, never a line or an outcome |
 | V1 forward test | 10:23 and 21:23 UTC | The unchanged production model; its logs are pushed to the working branch |
 
 Only the first two need to be alive all the time. Everything is a child of the supervisor.

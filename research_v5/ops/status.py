@@ -71,8 +71,9 @@ def build(started=None):
         finally:
             db.close()
     for name, path in dict(engine=OPS / "engine_status.json", ingest=OPS / "ingest_status.json", backup=RAW / "private_backup_status.json",
-                           supervisor=OPS / "supervisor_state.json", verify=OPS / "restore_check.json").items():
+                           supervisor=OPS / "supervisor_state.json", verify=OPS / "restore_check.json", audit=OPS / "opener_audit.json").items():
         out[name] = load(path)
+    (out["audit"] or {}).pop("settled", None)
     weeks = sorted(p.stem for p in (OPS / "v4").glob("20*.json"))
     out["v4_weeks_sealed"] = weeks
     disk = shutil.disk_usage(ROOT)

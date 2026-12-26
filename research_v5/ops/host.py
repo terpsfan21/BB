@@ -95,6 +95,11 @@ def report():
         if isinstance(j, dict) and j.get("failures"):
             print(f"FAILING job {name}: {j['failures']} times in a row, code {j.get('code')}; see data/raw/v5_ops/job_{name}.log")
     e = s.get("engine") or {}
+    a = s.get("audit") or {}
+    if a:
+        print(f"opener audit {'ok' if a['ok'] else 'FOUND FAULTS'}, {age(a['checked_utc']):.0f} min ago", json.dumps(dict(draftkings=a.get("draftkings"), models=a.get("models"))))
+        for f in a["faults"][:10]:
+            print("  FAULT", f["check"], f["game_id"], f["book"])
     print("engine", json.dumps({k: e.get(k) for k in ("updated_utc", "first_quotes", "eligible", "reasons")}))
 
 
