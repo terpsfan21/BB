@@ -3,6 +3,41 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## Ratings repair, December 26, 2026
+
+**Fault.** The ratings copy `20261226T0024Z.json.gz` was downloaded at 00:24 UTC, which was 7:24 PM Eastern on December 25. The save window counted days
+in UTC and filed it as the next morning's copy. The contract correctly refused the December 28 revision built from it (`20261226T002418Z`, 0 of 11,
+"impossible rating vintage"). The 11 games kept their earlier states, so the log line and the dashboard said "11 of 11" and hid the refusal. December 29
+would have had 0 of 56 games. No forecast used the copy: no first quote has been eligible yet.
+
+**Repair, commit `b514845`, live since 04:23:28 UTC.** The first two rows are ChatGPT's patch against `ee356dc`, taken as written after review.
+
+| Change | From |
+|---|---|
+| Copies count only from 5 AM Eastern, with the same UTC and Eastern date. Earlier ones are set aside untouched and listed in `excluded_ratings_clocks` | ChatGPT |
+| A refused revision makes the job fail and is reported on every pass | ChatGPT |
+| A pass waits for the ratings receipt, which is rounded up to a whole second, before it seals. In a replay the seal followed by only 0.3 s | review |
+| A refusal over the clock alone is tried again; before, it blocked that slate until the inputs changed | review |
+| Dashboard and `host.py` show the newest revision apart from the states in use, and list copies set aside | review |
+| The blind audit requires each rating to arrive on a later Eastern date. Its old UTC comparison would have missed this fault | review |
+
+No registered file changed (engine, journal, V4 weekly fit, scorer, pricing, policy), so no amendment was needed. The validator was not touched.
+
+**Tested on copies.** The old code repeats the fault and gives December 29 0 of 56. The new code gives 11 of 11 and 56 of 56, and still refuses the original
+revision. All 17 older ratings copies count as before. For every ten minutes to April 15, with and without games, the new rule accepted no copy
+the contract would refuse and lost no valid morning. Suites: host 164 passed (14 new), V4 68 and 2 skipped, V3 35, V5 study 36, `tests` 161 with the known
+Python 3.12 failure, V2 29 with its known failure. A restore from fresh clones kept the early copy, and kept it excluded.
+
+**Verified on the host.** One genuine pass at 04:23:31 UTC sealed December 28 revision `20261226T042331Z`, 11 of 11 from the December 23 ratings. The engine
+registered it at 04:24:01, before any first quote for those games. The four first quotes on record are December 29 games, listed before activation and so never eligible. The early copy, the refused revision, earlier states, journals and weekly fits have the same hashes as before.
+Backup `16318f8` was confirmed on the remote. Collector and engine were not restarted; no polling slot was missed.
+
+**Other clocks checked.** Engine, activation, V4 weekly fit, schedule matching and team lookups use Eastern dates. The request allowance does reset at 00:00 UTC, as
+the collector assumes. Two differences remain, neither with an effect now:
+
+* `src/forward_log.py` (V1) has the same window rule. This host runs V1 at 10:23 and 21:23 UTC only, when the rule is right. Left unchanged as production code.
+* `ops/evaluate.py` labels weeks with a fixed five-hour offset. From March 15, 2027 tips between midnight and 1 AM Eastern on a Monday would get the previous week's label.
+
 ## Status, December 26, 2026, 03:12 UTC
 
 V3, V4 and V5 were registered December 25 at 22:21:42 UTC, before any eligible opener. The window ends with April 14, 2027 Eastern; results open
