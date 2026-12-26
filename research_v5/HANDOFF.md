@@ -32,6 +32,10 @@ Python 3.12 failure, V2 29 with its known failure. A restore from fresh clones k
 registered it at 04:24:01, before any first quote for those games. The four first quotes on record are December 29 games, listed before activation and so never eligible. The early copy, the refused revision, earlier states, journals and weekly fits have the same hashes as before.
 Backup `16318f8` was confirmed on the remote. Collector and engine were not restarted; no polling slot was missed.
 
+At 05:02 UTC the hourly job ran the repaired code by itself: December 28 `20261226T050210Z`, 11 of 11, and December 29 `20261226T050213Z`, 56 of 56, both
+without abstentions and from the December 23 ratings. The engine registered both at 05:04:00; backup `86c1e0c` holds them. The shift change at 05:02 missed
+no poll (152 of 152 slots that day). Still open: the first ratings copy from a valid morning, due after 10:00 UTC on December 26.
+
 **Other clocks checked.** Engine, activation, V4 weekly fit, schedule matching and team lookups use Eastern dates. The request allowance does reset at 00:00 UTC, as
 the collector assumes. Two differences remain, neither with an effect now:
 
@@ -52,7 +56,7 @@ April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, als
 | Basketball ingestion | VERIFIED AND RUNNING | 2,234 finished games agree between ESPN and Torvik; hourly |
 | Engine, V3, V4, V5 | VERIFIED AND RUNNING | Four first lines recorded, none eligible: all four were listed before registration |
 | First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
-| First eligible forecast | CONFIGURED AND AWAITING DATA | December 28 is sealed, 11 of 11 games; its lines are expected December 27 to 28 |
+| First eligible forecast | CONFIGURED AND AWAITING DATA | December 28 is sealed, 11 of 11 games, and December 29, 56 of 56 (05:02 UTC); December 28 lines are expected December 27 to 28 |
 | Two-minute checks, closing quotes | CONFIGURED AND AWAITING DATA | First closes follow the first eligible games. A follow-up report is scheduled for December 29, 15:12 UTC |
 | Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
