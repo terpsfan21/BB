@@ -34,7 +34,12 @@ Backup `16318f8` was confirmed on the remote. Collector and engine were not rest
 
 At 05:02 UTC the hourly job ran the repaired code by itself: December 28 `20261226T050210Z`, 11 of 11, and December 29 `20261226T050213Z`, 56 of 56, both
 without abstentions and from the December 23 ratings. The engine registered both at 05:04:00; backup `86c1e0c` holds them. The shift change at 05:02 missed
-no poll (152 of 152 slots that day). Still open: the first ratings copy from a valid morning, due after 10:00 UTC on December 26.
+no poll (152 of 152 slots that day).
+
+**First valid morning.** V1's daily run saved `data/forward/ratings_current/20261226T1023Z.json.gz` at 10:23:01 UTC, 5:23 AM Eastern, with its own receipt; its
+content differs from the early copy. The 10:38 pass used it: December 29 `20261226T103814Z`, 56 of 56 from the December 25 ratings, and December 28
+`20261226T103811Z`, 11 of 11, still from December 23 because that slate may not use ratings dated after December 24 and none exists for that day. No abstentions.
+The engine registered both at 10:40:01. Backup `03a3ccc` holds the revisions, commit `2d933a2` the ratings copy. The early copy is unchanged and excluded.
 
 **Other clocks checked.** Engine, activation, V4 weekly fit, schedule matching and team lookups use Eastern dates. The request allowance does reset at 00:00 UTC, as
 the collector assumes. Two differences remain, neither with an effect now:
@@ -170,6 +175,6 @@ All of it uses seasons that V3 and V4 were built on. Nothing here is an untouche
   would need the PropLine key stored as a secret by the owner, and is not suited to a continuous two-minute poll.
 * **Old routines.** "CBB data capture" and the V1 forward-log routine are off and must stay off as written: both start a second
   collector. V1 predictions run from this host. GitHub grades V1 on the default branch, so new V1 rows are graded after a merge.
-* **Ratings.** No ratings copy exists for December 24 and 25. States built before the next morning copy use December 23 ratings and say so.
+* **Ratings.** No ratings copy exists for December 24. December 28 uses December 23 ratings and says so; December 29 uses December 25.
 * **Early V4.** Torvik's daily archive no longer serves past dates, so V4's records this season start on December 8. It grows weekly to its 1,100 cap.
 * **Sample size.** One season will probably be a pilot for V5 against its parents.
