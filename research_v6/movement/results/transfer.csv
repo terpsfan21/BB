@@ -1,0 +1,7 @@
+metric,chosen_on,tested_on,status,settings,chosen,gain_where_chosen,baseline,rank_where_tested,best_where_tested,n,diff,lo,hi,p
+crps,2024,2026,test,11,Sc kappa 1000,0.0036725,E0,5,Sc kappa 100,4376,0.045707,0.037565,0.056564,1.1917e-08
+crps,2026,2024,descriptive only,11,Sc kappa 100,0.054487,E0,9,Sc kappa 1000,4636,-0.012508,-0.028995,0.0034826,0.1452
+mae,2024,2026,test,20,Sc kappa 1000 median,0.0067821,V4,5,Sc kappa 100 median,4376,0.015922,0.0052925,0.026659,0.0097571
+mae,2026,2024,descriptive only,20,Sc kappa 100 median,0.03009,V4,15,Sc kappa 1000 median,4636,-0.012523,-0.0377,0.0081535,0.30651
+clv at same count,2024,2026,test,16,R4,0.017049,V4,6,Sc mean,1804,-0.0060001,-0.042339,0.027727,0.74889
+clv at same count,2026,2024,descriptive only,16,Sc mean,0.0084505,V4,13,R4,1098,-0.11727,-0.23638,-0.019523,0.045461

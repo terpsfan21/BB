@@ -1,0 +1,231 @@
+book,season,part,feature,n,value,lo,hi
+DraftKings,2024,season,slope on V3,4636,0.83956,0.62836,1.0694
+DraftKings,2024,season,correlation with V3,4636,0.33347,0.2579,0.41798
+DraftKings,2024,season,move SD,4636,2.4118,2.1566,2.6773
+DraftKings,2024,season,mean absolute move,4636,1.789,1.6281,1.9777
+DraftKings,2024,season,moves of 3 or more,4636,0.2267,0.19016,0.26751
+DraftKings,2024,season,unchanged,4636,0.12964,0.11223,0.14673
+DraftKings,2024,season,half-point openers,4636,0.57075,0.55018,0.59352
+DraftKings,2024,season,half-point share of changed lines,4636,0.19703,0.17288,0.21999
+DraftKings,2024,season,equal opening juice,4636,0.78861,0.71661,0.86194
+DraftKings,2024,season,SD of opening price skew,4636,0.0052139,0.0040768,0.0061713
+DraftKings,2024,first six weeks,slope on V3,1395,0.68558,0.38119,1.146
+DraftKings,2024,first six weeks,correlation with V3,1395,0.25848,0.15672,0.38461
+DraftKings,2024,first six weeks,move SD,1395,2.9477,2.5001,3.3212
+DraftKings,2024,first six weeks,mean absolute move,1395,2.1828,1.8976,2.4738
+DraftKings,2024,first six weeks,moves of 3 or more,1395,0.31828,0.26953,0.36893
+DraftKings,2024,first six weeks,unchanged,1395,0.12115,0.071927,0.1743
+DraftKings,2024,first six weeks,half-point openers,1395,0.60789,0.56866,0.64959
+DraftKings,2024,first six weeks,half-point share of changed lines,1395,0.15171,0.11774,0.19361
+DraftKings,2024,first six weeks,equal opening juice,1395,0.94839,0.90466,0.98273
+DraftKings,2024,first six weeks,SD of opening price skew,1395,0.0028268,0.0012249,0.0043019
+DraftKings,2024,after week six,slope on V3,3241,0.94369,0.74657,1.1349
+DraftKings,2024,after week six,correlation with V3,3241,0.39003,0.31438,0.46455
+DraftKings,2024,after week six,move SD,3241,2.1383,1.9734,2.3549
+DraftKings,2024,after week six,mean absolute move,3241,1.6196,1.5069,1.7702
+DraftKings,2024,after week six,moves of 3 or more,3241,0.18729,0.15917,0.2256
+DraftKings,2024,after week six,unchanged,3241,0.13329,0.12337,0.14208
+DraftKings,2024,after week six,half-point openers,3241,0.55477,0.53415,0.57909
+DraftKings,2024,after week six,half-point share of changed lines,3241,0.2168,0.19304,0.23759
+DraftKings,2024,after week six,equal opening juice,3241,0.71984,0.64779,0.80457
+DraftKings,2024,after week six,SD of opening price skew,3241,0.0059518,0.004771,0.0069083
+DraftKings,2024,before Nov 24,slope on V3,671,0.43996,,
+DraftKings,2024,before Nov 24,correlation with V3,671,0.1644,,
+DraftKings,2024,before Nov 24,move SD,671,3.3185,,
+DraftKings,2024,before Nov 24,mean absolute move,671,2.3785,,
+DraftKings,2024,before Nov 24,moves of 3 or more,671,0.3532,,
+DraftKings,2024,before Nov 24,unchanged,671,0.13115,,
+DraftKings,2024,before Nov 24,half-point openers,671,0.59911,,
+DraftKings,2024,before Nov 24,half-point share of changed lines,671,0.13379,,
+DraftKings,2024,before Nov 24,equal opening juice,671,0.94039,,
+DraftKings,2024,before Nov 24,SD of opening price skew,671,0.0034372,,
+DraftKings,2024,Nov 24 on,slope on V3,3965,0.9738,0.79863,1.1426
+DraftKings,2024,Nov 24 on,correlation with V3,3965,0.39228,0.33079,0.45087
+DraftKings,2024,Nov 24 on,move SD,3965,2.2212,2.0572,2.4069
+DraftKings,2024,Nov 24 on,mean absolute move,3965,1.6893,1.5652,1.8402
+DraftKings,2024,Nov 24 on,moves of 3 or more,3965,0.2053,0.17496,0.24296
+DraftKings,2024,Nov 24 on,unchanged,3965,0.12938,0.11679,0.14111
+DraftKings,2024,Nov 24 on,half-point openers,3965,0.56595,0.5444,0.59022
+DraftKings,2024,Nov 24 on,half-point share of changed lines,3965,0.20771,0.18295,0.22848
+DraftKings,2024,Nov 24 on,equal opening juice,3965,0.76293,0.68974,0.84032
+DraftKings,2024,Nov 24 on,SD of opening price skew,3965,0.0054569,0.0042567,0.0064537
+DraftKings,2026,season,slope on V3,4376,1.9343,1.794,2.0837
+DraftKings,2026,season,correlation with V3,4376,0.57134,0.54338,0.60265
+DraftKings,2026,season,move SD,4376,2.6687,2.5083,2.8376
+DraftKings,2026,season,mean absolute move,4376,2.0192,1.8988,2.1532
+DraftKings,2026,season,moves of 3 or more,4376,0.31056,0.28213,0.34238
+DraftKings,2026,season,unchanged,4376,0.1707,0.15663,0.18307
+DraftKings,2026,season,half-point openers,4376,1,1,1
+DraftKings,2026,season,half-point share of changed lines,4376,0,0,0
+DraftKings,2026,season,equal opening juice,4376,0.36289,0.33211,0.40601
+DraftKings,2026,season,SD of opening price skew,4376,0.0070136,0.0068164,0.0071788
+DraftKings,2026,first six weeks,slope on V3,1343,1.8535,1.6251,2.1463
+DraftKings,2026,first six weeks,correlation with V3,1343,0.54001,0.50843,0.57435
+DraftKings,2026,first six weeks,move SD,1343,3.0107,2.833,3.2698
+DraftKings,2026,first six weeks,mean absolute move,1343,2.2941,2.1233,2.519
+DraftKings,2026,first six weeks,moves of 3 or more,1343,0.37081,0.32176,0.42873
+DraftKings,2026,first six weeks,unchanged,1343,0.15786,0.13309,0.17891
+DraftKings,2026,first six weeks,half-point openers,1343,1,1,1
+DraftKings,2026,first six weeks,half-point share of changed lines,1343,0,0,0
+DraftKings,2026,first six weeks,equal opening juice,1343,0.31943,0.29974,0.34068
+DraftKings,2026,first six weeks,SD of opening price skew,1343,0.0069493,0.0067492,0.0070887
+DraftKings,2026,after week six,slope on V3,3033,2.0089,1.8369,2.1771
+DraftKings,2026,after week six,correlation with V3,3033,0.59441,0.5501,0.63283
+DraftKings,2026,after week six,move SD,3033,2.5023,2.3522,2.6605
+DraftKings,2026,after week six,mean absolute move,3033,1.8975,1.791,2.0172
+DraftKings,2026,after week six,moves of 3 or more,3033,0.28388,0.25907,0.31145
+DraftKings,2026,after week six,unchanged,3033,0.17639,0.15925,0.19226
+DraftKings,2026,after week six,half-point openers,3033,1,1,1
+DraftKings,2026,after week six,half-point share of changed lines,3033,0,0,0
+DraftKings,2026,after week six,equal opening juice,3033,0.38213,0.34051,0.44434
+DraftKings,2026,after week six,SD of opening price skew,3033,0.0070416,0.0067477,0.0072591
+DraftKings,2026,Nov 24 on,slope on V3,4376,1.9343,1.7814,2.0899
+DraftKings,2026,Nov 24 on,correlation with V3,4376,0.57134,0.5427,0.60193
+DraftKings,2026,Nov 24 on,move SD,4376,2.6687,2.5101,2.8472
+DraftKings,2026,Nov 24 on,mean absolute move,4376,2.0192,1.8968,2.1618
+DraftKings,2026,Nov 24 on,moves of 3 or more,4376,0.31056,0.28223,0.34321
+DraftKings,2026,Nov 24 on,unchanged,4376,0.1707,0.15589,0.18413
+DraftKings,2026,Nov 24 on,half-point openers,4376,1,1,1
+DraftKings,2026,Nov 24 on,half-point share of changed lines,4376,0,0,0
+DraftKings,2026,Nov 24 on,equal opening juice,4376,0.36289,0.33107,0.40612
+DraftKings,2026,Nov 24 on,SD of opening price skew,4376,0.0070136,0.0068153,0.0071767
+ESPN BET,2024,season,slope on V3,4650,0.7381,0.50192,0.98017
+ESPN BET,2024,season,correlation with V3,4650,0.29572,0.21457,0.37027
+ESPN BET,2024,season,move SD,4650,2.3834,2.2333,2.5423
+ESPN BET,2024,season,mean absolute move,4650,1.7604,1.6516,1.8856
+ESPN BET,2024,season,moves of 3 or more,4650,0.25548,0.22815,0.286
+ESPN BET,2024,season,unchanged,4650,0.20796,0.18997,0.22868
+ESPN BET,2024,season,half-point openers,4650,1,1,1
+ESPN BET,2024,season,half-point share of changed lines,4650,0,0,0
+ESPN BET,2024,season,equal opening juice,4650,0.39419,0.3689,0.42265
+ESPN BET,2024,season,SD of opening price skew,4650,0.020499,0.01625,0.024204
+ESPN BET,2024,first six weeks,slope on V3,1437,0.51691,0.21089,1.0066
+ESPN BET,2024,first six weeks,correlation with V3,1437,0.21929,0.094016,0.35684
+ESPN BET,2024,first six weeks,move SD,1437,2.6244,2.397,2.8365
+ESPN BET,2024,first six weeks,mean absolute move,1437,1.9875,1.7357,2.1991
+ESPN BET,2024,first six weeks,moves of 3 or more,1437,0.3222,0.2668,0.36526
+ESPN BET,2024,first six weeks,unchanged,1437,0.20529,0.1621,0.26421
+ESPN BET,2024,first six weeks,half-point openers,1437,1,1,1
+ESPN BET,2024,first six weeks,half-point share of changed lines,1437,0,0,0
+ESPN BET,2024,first six weeks,equal opening juice,1437,0.40084,0.35578,0.45909
+ESPN BET,2024,first six weeks,SD of opening price skew,1437,0.016607,0.010175,0.022252
+ESPN BET,2024,after week six,slope on V3,3213,0.89031,0.72022,1.0486
+ESPN BET,2024,after week six,correlation with V3,3213,0.34382,0.28761,0.3958
+ESPN BET,2024,after week six,move SD,3213,2.2613,2.1046,2.4371
+ESPN BET,2024,after week six,mean absolute move,3213,1.6589,1.583,1.7572
+ESPN BET,2024,after week six,moves of 3 or more,3213,0.22565,0.2081,0.24735
+ESPN BET,2024,after week six,unchanged,3213,0.20915,0.19616,0.22211
+ESPN BET,2024,after week six,half-point openers,3213,1,1,1
+ESPN BET,2024,after week six,half-point share of changed lines,3213,0,0,0
+ESPN BET,2024,after week six,equal opening juice,3213,0.39122,0.36155,0.42504
+ESPN BET,2024,after week six,SD of opening price skew,3213,0.022016,0.016713,0.026372
+ESPN BET,2024,before Nov 24,slope on V3,691,0.25578,,
+ESPN BET,2024,before Nov 24,correlation with V3,691,0.1161,,
+ESPN BET,2024,before Nov 24,move SD,691,2.7302,,
+ESPN BET,2024,before Nov 24,mean absolute move,691,2.0391,,
+ESPN BET,2024,before Nov 24,moves of 3 or more,691,0.33575,,
+ESPN BET,2024,before Nov 24,unchanged,691,0.20839,,
+ESPN BET,2024,before Nov 24,half-point openers,691,1,,
+ESPN BET,2024,before Nov 24,half-point share of changed lines,691,0,,
+ESPN BET,2024,before Nov 24,equal opening juice,691,0.41534,,
+ESPN BET,2024,before Nov 24,SD of opening price skew,691,0.011079,,
+ESPN BET,2024,Nov 24 on,slope on V3,3959,0.90967,0.75464,1.0609
+ESPN BET,2024,Nov 24 on,correlation with V3,3959,0.35078,0.30161,0.39602
+ESPN BET,2024,Nov 24 on,move SD,3959,2.3168,2.1711,2.4792
+ESPN BET,2024,Nov 24 on,mean absolute move,3959,1.7118,1.6203,1.8277
+ESPN BET,2024,Nov 24 on,moves of 3 or more,3959,0.24148,0.21886,0.27059
+ESPN BET,2024,Nov 24 on,unchanged,3959,0.20788,0.19504,0.22144
+ESPN BET,2024,Nov 24 on,half-point openers,3959,1,1,1
+ESPN BET,2024,Nov 24 on,half-point share of changed lines,3959,0,0,0
+ESPN BET,2024,Nov 24 on,equal opening juice,3959,0.3905,0.36325,0.42313
+ESPN BET,2024,Nov 24 on,SD of opening price skew,3959,0.021728,0.017319,0.02547
+ESPN BET,2025,season,slope on V3,5282,0.81021,0.67083,0.94894
+ESPN BET,2025,season,correlation with V3,5282,0.30995,0.25803,0.3544
+ESPN BET,2025,season,move SD,5282,2.1718,1.9054,2.4449
+ESPN BET,2025,season,mean absolute move,5282,1.5439,1.3917,1.7246
+ESPN BET,2025,season,moves of 3 or more,5282,0.19046,0.15531,0.23136
+ESPN BET,2025,season,unchanged,5282,0.22757,0.20916,0.2452
+ESPN BET,2025,season,half-point openers,5282,1,1,1
+ESPN BET,2025,season,half-point share of changed lines,5282,0,0,0
+ESPN BET,2025,season,equal opening juice,5282,0.37827,0.36326,0.39397
+ESPN BET,2025,season,SD of opening price skew,5282,0.024007,0.015459,0.030996
+ESPN BET,2025,first six weeks,slope on V3,1592,0.83922,0.54598,1.1637
+ESPN BET,2025,first six weeks,correlation with V3,1592,0.28967,0.19671,0.37602
+ESPN BET,2025,first six weeks,move SD,1592,2.7621,2.3873,3.0469
+ESPN BET,2025,first six weeks,mean absolute move,1592,1.9234,1.6615,2.1909
+ESPN BET,2025,first six weeks,moves of 3 or more,1592,0.2701,0.20412,0.34071
+ESPN BET,2025,first six weeks,unchanged,1592,0.1941,0.17861,0.20861
+ESPN BET,2025,first six weeks,half-point openers,1592,1,1,1
+ESPN BET,2025,first six weeks,half-point share of changed lines,1592,0,0,0
+ESPN BET,2025,first six weeks,equal opening juice,1592,0.3794,0.36033,0.39454
+ESPN BET,2025,first six weeks,SD of opening price skew,1592,0.039603,0.030802,0.045668
+ESPN BET,2025,after week six,slope on V3,3690,0.81888,0.69285,0.93102
+ESPN BET,2025,after week six,correlation with V3,3690,0.33421,0.28767,0.37051
+ESPN BET,2025,after week six,move SD,3690,1.8602,1.7206,2.0554
+ESPN BET,2025,after week six,mean absolute move,3690,1.3802,1.2894,1.512
+ESPN BET,2025,after week six,moves of 3 or more,3690,0.1561,0.13369,0.18523
+ESPN BET,2025,after week six,unchanged,3690,0.24201,0.22126,0.25983
+ESPN BET,2025,after week six,half-point openers,3690,1,1,1
+ESPN BET,2025,after week six,half-point share of changed lines,3690,0,0,0
+ESPN BET,2025,after week six,equal opening juice,3690,0.37778,0.35737,0.39985
+ESPN BET,2025,after week six,SD of opening price skew,3690,0.012173,0.0090779,0.016047
+ESPN BET,2025,before Nov 24,slope on V3,810,0.74509,,
+ESPN BET,2025,before Nov 24,correlation with V3,810,0.24606,,
+ESPN BET,2025,before Nov 24,move SD,810,3.0501,,
+ESPN BET,2025,before Nov 24,mean absolute move,810,2.1802,,
+ESPN BET,2025,before Nov 24,moves of 3 or more,810,0.33704,,
+ESPN BET,2025,before Nov 24,unchanged,810,0.19136,,
+ESPN BET,2025,before Nov 24,half-point openers,810,1,,
+ESPN BET,2025,before Nov 24,half-point share of changed lines,810,0,,
+ESPN BET,2025,before Nov 24,equal opening juice,810,0.38889,,
+ESPN BET,2025,before Nov 24,SD of opening price skew,810,0.044286,,
+ESPN BET,2025,Nov 24 on,slope on V3,4472,0.82914,0.71127,0.95315
+ESPN BET,2025,Nov 24 on,correlation with V3,4472,0.33423,0.29585,0.36536
+ESPN BET,2025,Nov 24 on,move SD,4472,1.9713,1.7924,2.18
+ESPN BET,2025,Nov 24 on,mean absolute move,4472,1.4287,1.3309,1.5526
+ESPN BET,2025,Nov 24 on,moves of 3 or more,4472,0.16391,0.14148,0.19097
+ESPN BET,2025,Nov 24 on,unchanged,4472,0.23412,0.21515,0.25159
+ESPN BET,2025,Nov 24 on,half-point openers,4472,1,1,1
+ESPN BET,2025,Nov 24 on,half-point share of changed lines,4472,0,0,0
+ESPN BET,2025,Nov 24 on,equal opening juice,4472,0.37634,0.35855,0.39422
+ESPN BET,2025,Nov 24 on,SD of opening price skew,4472,0.01803,0.011623,0.024344
+ESPN BET,2026,season,slope on V3,1187,0.89937,,
+ESPN BET,2026,season,correlation with V3,1187,0.28982,,
+ESPN BET,2026,season,move SD,1187,3.2531,,
+ESPN BET,2026,season,mean absolute move,1187,2.5004,,
+ESPN BET,2026,season,moves of 3 or more,1187,0.41028,,
+ESPN BET,2026,season,unchanged,1187,0.14069,,
+ESPN BET,2026,season,half-point openers,1187,1,,
+ESPN BET,2026,season,half-point share of changed lines,1187,0,,
+ESPN BET,2026,season,equal opening juice,1187,0.42544,,
+ESPN BET,2026,season,SD of opening price skew,1187,0.008481,,
+ESPN BET,2026,first six weeks,slope on V3,1187,0.89937,,
+ESPN BET,2026,first six weeks,correlation with V3,1187,0.28982,,
+ESPN BET,2026,first six weeks,move SD,1187,3.2531,,
+ESPN BET,2026,first six weeks,mean absolute move,1187,2.5004,,
+ESPN BET,2026,first six weeks,moves of 3 or more,1187,0.41028,,
+ESPN BET,2026,first six weeks,unchanged,1187,0.14069,,
+ESPN BET,2026,first six weeks,half-point openers,1187,1,,
+ESPN BET,2026,first six weeks,half-point share of changed lines,1187,0,,
+ESPN BET,2026,first six weeks,equal opening juice,1187,0.42544,,
+ESPN BET,2026,first six weeks,SD of opening price skew,1187,0.008481,,
+ESPN BET,2026,before Nov 24,slope on V3,878,0.61002,,
+ESPN BET,2026,before Nov 24,correlation with V3,878,0.19786,,
+ESPN BET,2026,before Nov 24,move SD,878,3.2571,,
+ESPN BET,2026,before Nov 24,mean absolute move,878,2.4715,,
+ESPN BET,2026,before Nov 24,moves of 3 or more,878,0.40661,,
+ESPN BET,2026,before Nov 24,unchanged,878,0.15718,,
+ESPN BET,2026,before Nov 24,half-point openers,878,1,,
+ESPN BET,2026,before Nov 24,half-point share of changed lines,878,0,,
+ESPN BET,2026,before Nov 24,equal opening juice,878,0.42483,,
+ESPN BET,2026,before Nov 24,SD of opening price skew,878,0.008451,,
+ESPN BET,2026,Nov 24 on,slope on V3,309,1.7219,,
+ESPN BET,2026,Nov 24 on,correlation with V3,309,0.54422,,
+ESPN BET,2026,Nov 24 on,move SD,309,3.184,,
+ESPN BET,2026,Nov 24 on,mean absolute move,309,2.5825,,
+ESPN BET,2026,Nov 24 on,moves of 3 or more,309,0.42071,,
+ESPN BET,2026,Nov 24 on,unchanged,309,0.093851,,
+ESPN BET,2026,Nov 24 on,half-point openers,309,1,,
+ESPN BET,2026,Nov 24 on,half-point share of changed lines,309,0,,
+ESPN BET,2026,Nov 24 on,equal opening juice,309,0.42718,,
+ESPN BET,2026,Nov 24 on,SD of opening price skew,309,0.0085406,,

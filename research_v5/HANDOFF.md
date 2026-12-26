@@ -48,7 +48,7 @@ weights, thresholds and eligibility rules did not.
 | V4, collector, shadow (`research_v4`) | 68 passed, 2 skipped |
 | V3 (`research_v3`) | 35 passed |
 | V5 study and 75.9% investigation | 36 passed |
-| V6 research | 16 passed |
+| V6 research | 24 passed |
 | Production, backup (`tests`) | 161 passed, 1 skipped, 1 expected failure, 1 failed |
 | V2 (`research_v2`) | 29 passed, 1 failed |
 
@@ -115,6 +115,12 @@ All of it uses seasons that V3 and V4 were built on. Nothing here is an untouche
 * **How long an opener lasts.** Unchanged after 2 minutes 97%, 10 minutes 90%, 1 hour 64%, 2 hours 49%.
 * **Other books.** DraftKings opens first 29% of the time, FanDuel 56%. First lines without clock times leak later moves; with clocks the effect is 0.49
   points per point of difference (-0.04 to 0.84), not proven. Uneven opening prices point the right way 58% of the time but already charge for it.
+
+* **Size and direction apart.** Nineteen forecasts from twelve models; none beats V4 on error, points gained or return. The chance of a 3+ point move is predictable a
+  little, whether the line moves at all almost not.
+* **Market change.** The move per point of V3 signal rose from 0.84 in 2024 to 1.93 in 2026 (change 0.84 to 1.36). V4's weekly learning already catches
+  most of it. Faster versions gained 0.005 points at best and would have misread the start of three of four seasons.
+* **V6.** No candidate is justified. Two proposals for after April 15 are in [../research_v6/README.md](../research_v6/README.md).
 
 ## Limits that remain
 
