@@ -3,6 +3,23 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## First eligible openers, December 26, 2026
+
+Four December 28 games opened at DraftKings at 22:08 and 22:18 UTC, 61 to 62 seconds after the provider's own time stamp. V3, V4 and V5 each have four
+eligible forecasts, made from states sealed at 10:38 UTC. The audit worked all of them out again from the raw log and found no fault. Counts and clocks only;
+no forecast, line move or result was examined.
+
+**The two-minute price check cannot confirm anything while the provider refreshes slowly.** One check was due and ended "unresolved". From December 9 to 24 the provider
+refreshed DraftKings totals about every 2 minutes, and 0.9% of openers had a quote older than 180 seconds at the next poll. Since December 25 it refreshes
+these games, all over 48 hours away, every 10 minutes. The next poll then shows the same reading, 181 seconds old, and the registered limit is 180.
+
+* The rule is right to call this unresolved: a repeated reading does not show that the price was still there. Moving the poll by two seconds would pass the limit
+  without any new evidence, so the collector was not moved and no registered rule was changed.
+* Eligible forecasts and the primary measure do not use this check. The secondary "paper return of retained signals" does, and would stay near empty.
+* An opener can be up to ten minutes old at the book when the provider first shows it.
+* Closing lines need a reading at most 180 seconds old in the last five minutes. All December games had one. If the ten-minute pace lasted until tip, games
+  that start at a quarter past or a quarter to the hour would have no close. This can first be seen on December 28.
+
 ## Ratings repair, December 26, 2026
 
 **Fault.** The ratings copy `20261226T0024Z.json.gz` was downloaded at 00:24 UTC, which was 7:24 PM Eastern on December 25. The save window counted days
@@ -61,8 +78,8 @@ April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, als
 | Basketball ingestion | VERIFIED AND RUNNING | 2,234 finished games agree between ESPN and Torvik; hourly |
 | Engine, V3, V4, V5 | VERIFIED AND RUNNING | Four first lines recorded, none eligible: all four were listed before registration |
 | First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
-| First eligible forecast | CONFIGURED AND AWAITING DATA | December 28 is sealed, 11 of 11 games, and December 29, 56 of 56 (05:02 UTC); December 28 lines are expected December 27 to 28 |
-| Two-minute checks, closing quotes | CONFIGURED AND AWAITING DATA | First closes follow the first eligible games. A follow-up report is scheduled for December 29, 15:12 UTC |
+| First eligible forecast | VERIFIED AND RUNNING | Since December 26, 22:08 UTC; see above. December 28 and 29 are sealed, 11 of 11 and 56 of 56 games |
+| Two-minute checks, closing quotes | CONFIGURED AND AWAITING DATA | One check has run, unresolved (slow provider refresh, see above). First closes come on December 28. A follow-up report is scheduled for December 29, 15:12 UTC |
 | Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
 | Second host | BLOCKED BY ACCESS | See "Limits that remain" |
