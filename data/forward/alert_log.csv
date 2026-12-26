@@ -1,3 +1,4 @@
 date,first_seen_utc,code,message
 2026-12-21,2026-12-21T23:59:40Z,STALE_RATINGS,"The last run used ratings dated 2026-12-17, 4 days before the run."
 2026-12-25,2026-12-25T20:30:15Z,MISSING_PREDICTION_RUN,No predictions logged on 2026-12-25. Last run 2026-12-24T10:23:57Z.
+2026-12-25,2026-12-26T00:42:34Z,PREDICTIONS_STOPPED,38 hours since the last prediction run.
