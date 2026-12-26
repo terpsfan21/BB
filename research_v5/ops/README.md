@@ -74,6 +74,32 @@ past line moves), and the quotes of finished games in the collector's database.
 * Polls missed while the engine was down are read afterwards; their first quotes are recorded and are not eligible.
 * The host is a Claude cloud session, not a server. The scheduled task looks at it once an hour and starts what is missing.
 
+## The risk of running in a cloud session
+
+What can go wrong, and what happens then:
+
+| Event | Effect | Recovery |
+|---|---|---|
+| A process dies | The collector or engine is back within seconds; its polls are read in order | the supervisor |
+| A supervisor dies or reaches its time limit | At most one poll is late | the standby on the same machine |
+| GitHub does not answer | None for about 2 hours 45 minutes after the last confirmed claim; then polling waits for it | the claim in `lease.json` lasts 3 hours |
+| Both supervisors are gone, machine alive | No polls until the next hourly check: up to 60 minutes | the scheduled task |
+| **The machine is replaced** | **No polls until the next hourly check plus 1 to 3 minutes. Up to 25 minutes of records after the last backup are lost** | the scheduled task clones, restores and starts; rehearsed December 26 |
+| The Claude plan's usage limit is reached | The two running shifts finish (up to 110 minutes), then nothing starts until the limit resets | by itself, at the next hourly check after the reset |
+| The scheduled task is off, or this session is archived | Everything stops within 110 minutes | only a person can see it: the dashboard's clock stops |
+
+Nothing missed is ever filled in. First quotes from a gap are recorded as not eligible, and games never seen are recorded as such.
+
+There is no published guarantee of how long such a machine lives. A second way to collect would remove most of this risk. It has to be a
+place where the owner puts the PropLine key, because the key exists only in this environment's network proxy:
+
+1. **A computer that is always on** (Mac, PC, Raspberry Pi). Free. Same code: `host.py` prints the two commands. The lease keeps two
+   machines from polling at once.
+2. **An always-free cloud machine** (Oracle Cloud and Google Cloud offer one). It needs an account in the owner's name, usually with a card.
+3. GitHub Actions is not suitable: its timer runs at most every 5 minutes and is often late.
+
+Paid extra usage stays off. PropLine allows 1,000 requests a day; the collector plans 816 and stops with 40 left.
+
 ## April 2027
 
 1. The window closes at the end of April 14, Eastern. Leave the host running until the last game's close is saved.

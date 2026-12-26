@@ -59,6 +59,20 @@ def update():
         return "code update skipped: " + (r.stderr or r.stdout).strip()[-200:]
 
 
+def newest_backup():
+    """On a new machine: put the private repository on the backup's branch, at its newest commit. -> what is wrong, or None.
+
+    The platform may have checked out another branch, or an older state of this one. Nothing local is thrown away."""
+    git = lambda *a: sh("git", "-C", str(REPO), *a)
+    there = f"refs/remotes/origin/{BRANCH}"
+    for step in (("fetch", "-q", "origin", f"+refs/heads/{BRANCH}:{there}"),
+                 ("checkout", "-q", BRANCH) if git("rev-parse", "-q", "--verify", f"refs/heads/{BRANCH}").returncode == 0 else ("checkout", "-q", "-b", BRANCH, "--no-track", there),
+                 ("merge", "-q", "--ff-only", there)):
+        r = git(*step)
+        if r.returncode:
+            return f"private repository, git {step[0]}: {(r.stderr or r.stdout).strip()[-300:]}"
+
+
 def prepare():
     if not (REPO / ".git").exists():
         print(f"MISSING {REPO}: clone terpsfan21/bb-private-data there on branch {BRANCH}, then run this again")
@@ -68,6 +82,9 @@ def prepare():
         r = sh("uv", "pip", "install", "-q", "--python", str(ROOT / ".venv/bin/python"), "-r", str(ROOT / "research_v3/requirements.txt"))
         print("environment built" if r.returncode == 0 else "FAILED to build the environment: " + r.stderr[-300:])
     if not (OPS / "journal").exists():
+        if error := newest_backup():
+            print("NOT RESTORED, start nothing:", error)
+            return False
         r = sh("python3", str(ROOT / "scripts/backup_private.py"), "--restore")
         print((r.stdout + r.stderr).strip()[-300:])
     if error := update():

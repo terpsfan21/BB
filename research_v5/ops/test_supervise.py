@@ -170,9 +170,11 @@ def test_an_unreachable_repository_is_waited_for_and_the_shift_gets_shorter(tmp_
     h = Hosts(tmp_path, monkeypatch, lease("gone", 20000))
     h.use("me")
     h.cut("me")
-    clock, naps = [1000.], []
+    clock, naps, real = [1000.], [], time.sleep
 
     def sleep(s):
+        if s < 1:
+            return real(s)                                  # subprocess waits this way too
         naps.append(s)
         clock[0] += s
         if len(naps) == 4:
@@ -194,7 +196,9 @@ from pathlib import Path
 from research_v5.ops import supervise as S
 name, repo, go = sys.argv[1], Path(sys.argv[2]), float(sys.argv[3])
 S.REPO, S.SESSION, S.host_id, S.another_here = repo, "", (lambda: name), (lambda: False)
-time.sleep(max(0, go - time.time()))
+real = time.sleep
+time.sleep = lambda s: real(min(s, 1))
+real(max(0, go - time.time()))
 S.claim_patiently(False, 3300)
 print("owner")
 """

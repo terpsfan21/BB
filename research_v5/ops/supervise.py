@@ -76,7 +76,7 @@ def lease_at(commit):
 
 def remote_lease():
     """The lease on the remote at this moment. The fetch also moves TRACK, the last state this clone knows the remote had."""
-    private("fetch", "-q", "origin", BRANCH)
+    private("fetch", "-q", "origin", f"+refs/heads/{BRANCH}:{TRACK}")
     return lease_at(TRACK)
 
 

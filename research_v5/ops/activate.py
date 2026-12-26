@@ -135,6 +135,11 @@ def main():
     finally:
         lock.close()
         pause.unlink(missing_ok=True)
+    # A replacement machine without this entry would refuse to run the new code, so it goes to the private repository at once.
+    r = subprocess.run(["python3", str(ROOT / "scripts/backup_private.py")], capture_output=True, text=True)
+    print((r.stdout + r.stderr).strip()[-300:])
+    if r.returncode:
+        raise SystemExit("recorded here, but NOT BACKED UP: repair the backup now")
 
 
 def register(models, passed):
