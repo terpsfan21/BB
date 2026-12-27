@@ -11,10 +11,13 @@ no forecast, line move or result was examined.
 
 **The two-minute price check cannot confirm anything while the provider refreshes slowly.** One check was due and ended "unresolved". From December 9 to 24 the provider
 refreshed DraftKings totals about every 2 minutes, and 0.9% of openers had a quote older than 180 seconds at the next poll. Since December 25 it refreshes
-these games, all over 48 hours away, every 10 minutes. The next poll then shows the same reading, 181 seconds old, and the registered limit is 180.
+these games every 10 minutes, still so 45 hours before tip (December 27, 00:38 UTC). No college game is played December 25 to 27, which may be why. The next poll then shows the same reading, 181 seconds old, and the registered limit is 180.
 
 * The rule is right to call this unresolved: a repeated reading does not show that the price was still there. Moving the poll by two seconds would pass the limit
   without any new evidence, so the collector was not moved and no registered rule was changed.
+* The reverse can happen too: with a little timing jitter the same reading arrives 179 seconds old and may count as "retained". The registered results stay as
+  the rule gives them. In April, also report how many retained signals had a newer provider reading at the check; the raw log keeps every reading's time.
+  Written down on December 27, before any result was seen.
 * Eligible forecasts and the primary measure do not use this check. The secondary "paper return of retained signals" does, and would stay near empty.
 * An opener can be up to ten minutes old at the book when the provider first shows it.
 * Closing lines need a reading at most 180 seconds old in the last five minutes. All December games had one. If the ten-minute pace lasted until tip, games
@@ -57,6 +60,8 @@ no poll (152 of 152 slots that day).
 content differs from the early copy. The 10:38 pass used it: December 29 `20261226T103814Z`, 56 of 56 from the December 25 ratings, and December 28
 `20261226T103811Z`, 11 of 11, still from December 23 because that slate may not use ratings dated after December 24 and none exists for that day. No abstentions.
 The engine registered both at 10:40:01. Backup `03a3ccc` holds the revisions, commit `2d933a2` the ratings copy. The early copy is unchanged and excluded.
+
+The next evening passed the hour of the fault cleanly: the pass at 00:38 UTC on December 27 (7:38 PM Eastern) took no copy.
 
 **Other clocks checked.** Engine, activation, V4 weekly fit, schedule matching and team lookups use Eastern dates. The request allowance does reset at 00:00 UTC, as
 the collector assumes. Two differences remain, neither with an effect now:
