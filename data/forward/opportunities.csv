@@ -1805,3 +1805,4 @@ obs_ts_utc,muid,espn_id,game_date,team1_away,team2_home,tip_utc,signal,direction
 2026-12-27T02:02:03Z,Mississippi Valley St.Texas Tech12-28,401921138,2026-12-28,Mississippi Valley St.,Texas Tech,2026-12-29T00:30:00Z,1.77,OVER,2026-12-24T10:23:57Z,DraftKings,espn,135.5,-104.0,1,135.5,135.5
 2026-12-27T02:02:03Z,Jackson St.Mississippi12-28,401921041,2026-12-28,Jackson St.,Mississippi,2026-12-29T00:00:00Z,-1.657,UNDER,2026-12-24T10:23:57Z,DraftKings,espn,142.5,-109.0,1,142.5,142.5
 2026-12-27T08:40:12Z,Jackson St.Mississippi12-28,401921041,2026-12-28,Jackson St.,Mississippi,2026-12-29T00:00:00Z,-1.657,UNDER,2026-12-24T10:23:57Z,DraftKings,espn,142.5,-111.0,2,142.5,142.5
+2026-12-27T15:45:20Z,Jackson St.Mississippi12-28,401921041,2026-12-28,Jackson St.,Mississippi,2026-12-29T00:00:00Z,-1.657,UNDER,2026-12-24T10:23:57Z,Kalshi,kalshi,142.5,-108.0,2,142.5,142.5
