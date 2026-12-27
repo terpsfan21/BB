@@ -909,3 +909,8 @@ obs_ts_utc,espn_id,gid,observed,provider,home_point,home_price,away_point,away_p
 2026-12-27T15:45:36Z,401917946,StetsonCentral Arkansas12-28,pre_tip,DraftKings,-13.5,-113.0,13.5,-107.0,-13.5,-13.5,-113.0,-107.0,,,
 2026-12-27T15:45:36Z,401911388,Charleston SouthernOld Dominion12-28,pre_tip,DraftKings,-13.5,-106.0,13.5,-114.0,-13.5,-16.5,-110.0,-110.0,,,
 2026-12-27T15:45:36Z,401924726,CornellWashington12-28,pre_tip,DraftKings,-14.5,-110.0,14.5,-110.0,-14.5,-12.5,-111.0,-109.0,,,
+2026-12-27T20:14:28Z,401921138,Mississippi Valley St.Texas Tech12-28,pre_tip,DraftKings,-36.5,-105.0,36.5,-116.0,-36.5,-36.5,-110.0,-110.0,,,
+2026-12-27T20:14:28Z,401906799,CampbellMississippi St.12-28,pre_tip,DraftKings,-16.5,-110.0,16.5,-110.0,-16.5,-16.5,-107.0,-113.0,,,
+2026-12-27T20:14:28Z,401906814,Louisiana MonroeOklahoma12-28,pre_tip,DraftKings,-26.5,-113.0,26.5,-107.0,-26.5,-24.5,-115.0,-105.0,,,
+2026-12-27T20:14:28Z,401921814,Washington St.LSU12-28,pre_tip,DraftKings,-20.5,-105.0,20.5,-115.0,-20.5,-19.5,-111.0,-109.0,,,
+2026-12-27T20:14:28Z,401911388,Charleston SouthernOld Dominion12-28,pre_tip,DraftKings,-13.5,-110.0,13.5,-110.0,-13.5,-16.5,-110.0,-110.0,,,
