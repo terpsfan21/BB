@@ -898,3 +898,8 @@ obs_ts_utc,espn_id,gid,observed,provider,home_point,home_price,away_point,away_p
 2026-12-27T02:02:34Z,401921814,Washington St.LSU12-28,pre_tip,DraftKings,-20.5,-106.0,20.5,-114.0,-20.5,-19.5,-111.0,-109.0,,,
 2026-12-27T02:02:34Z,401911388,Charleston SouthernOld Dominion12-28,pre_tip,DraftKings,-16.5,-110.0,16.5,-110.0,-16.5,-16.5,-110.0,-110.0,,,
 2026-12-27T02:02:34Z,401924726,CornellWashington12-28,pre_tip,DraftKings,-13.5,-107.0,13.5,-112.0,-13.5,-12.5,-111.0,-109.0,,,
+2026-12-27T08:40:38Z,401911400,Gardner WebbKentucky12-28,pre_tip,DraftKings,-31.5,-112.0,31.5,-108.0,-31.5,-32.5,-111.0,-109.0,,,
+2026-12-27T08:40:38Z,401909749,Incarnate WordArizona12-28,pre_tip,DraftKings,-36.5,-111.0,36.5,-109.0,-36.5,-38.5,-116.0,-104.0,,,
+2026-12-27T08:40:38Z,401921041,Jackson St.Mississippi12-28,pre_tip,DraftKings,-34.5,-111.0,34.5,-109.0,-34.5,-33.5,-109.0,-111.0,,,
+2026-12-27T08:40:38Z,401911388,Charleston SouthernOld Dominion12-28,pre_tip,DraftKings,-13.5,-113.0,13.5,-107.0,-13.5,-16.5,-110.0,-110.0,,,
+2026-12-27T08:40:38Z,401924726,CornellWashington12-28,pre_tip,DraftKings,-13.5,-116.0,13.5,-104.0,-13.5,-12.5,-111.0,-109.0,,,
