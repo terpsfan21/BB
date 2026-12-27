@@ -85,6 +85,7 @@ April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, als
 | First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
 | First eligible forecast | VERIFIED AND RUNNING | Since December 26, 22:08 UTC; see above. December 28 and 29 are sealed, 11 of 11 and 56 of 56 games |
 | Two-minute checks, closing quotes | CONFIGURED AND AWAITING DATA | One check has run, unresolved (slow provider refresh, see above). First closes come on December 28. A follow-up report is scheduled for December 29, 15:12 UTC |
+| Container restart, disk kept | VERIFIED AND RUNNING | Happened on December 27 between the 02:34 and 02:36 UTC polls: both supervisors were stopped, restarted by hand at 02:35:37, no poll missed, database check and opener audit clean |
 | Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
 | Second host | BLOCKED BY ACCESS | See "Limits that remain" |
