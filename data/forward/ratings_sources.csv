@@ -17,3 +17,4 @@ run_ts_utc,ratings_snapshot,source
 2026-12-25T21:34:01Z,2026-12-23,current_copy:20261224T1023Z.json.gz
 2026-12-26T10:23:00Z,2026-12-25,current_copy:20261226T1023Z.json.gz
 2026-12-27T10:23:03Z,2026-12-26,current_copy:20261227T1023Z.json.gz
+2026-12-28T10:23:04Z,2026-12-27,current_copy:20261228T1023Z.json.gz
