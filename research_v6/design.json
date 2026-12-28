@@ -1,0 +1,25 @@
+{
+  "protocol": "V6.0 initial historical comparison",
+  "date": "2026-12-27",
+  "parent": "cc7c2d9b1aecf6b9b26a8168b76f65bcf57b7309",
+  "is_live": false,
+  "stake": 0,
+  "added_cost": 0,
+  "scope": "Previously examined explicit same-book archives through season 2026 only. No prospective labels, enrollment or service changes.",
+  "endpoint": "Mean absolute error of the signed opening-to-close move in points on all pairs. Report losses for zero, V3, V4 archived, V4 stable, V5J, and V6 variants.",
+  "primary_model": "V6C",
+  "reference": "V4 stable",
+  "test": "Mean of the two DraftKings season-specific paired MAE gains, equal season weights. Positive favors V6C. Require gains in both seasons and a positive lower 95% bound on the equal-weight gain for further testing. No automatic promotion.",
+  "inference": "Resample entire Monday weeks within each season and book 10000 times with models paired. Report unchanged-inclusive favorable rate, direction excluding flats, balanced accuracy, calibration and signed closing value. Other variants and ESPN BET are diagnostic.",
+  "availability": "Monday refit. Use the same book and season, game dates strictly before Monday minus 7 days. Repeat at 14 and 21 days. Date proxies do not prove availability. Inputs are historical V3 expanded four-day forecasts, school IDs and initial quotes. V6D additionally uses the historical four-day basketball-only gap.",
+  "model": "Joint ridge regression of movement minus V3 on constant, V3 and both team effects with prior mean zero. Penalty 150 on intercept, 100 on slope, 8 on each team. Current-season history only. Three Huber reweightings after first solution, delta 3.5 points, except V6A.",
+  "variants": {
+    "V6A": "Joint unweighted ridge, no Huber, no prices",
+    "V6B": "Joint ridge with 35-day half-life and Huber reweighting, no prices",
+    "V6C": "V6B plus opening no-vig price tilt: 17 times inverse normal CDF, clipped to +/-1.5 pts, slope prior 0.6 and penalty 80",
+    "V6D": "V6C plus basketball-only gap clipped to +/-10, centered at coefficient zero, penalty 400",
+    "V6P": "V6C excluding team effects"
+  },
+  "secondary": "Grade the one-point rule, then compare the top 20 percent by absolute forecast on the same weekly slates retrospectively. Retain all holds, pushes and flat lines. No returns used to fit. Evaluate losses of 0.5, 1, 1.5 and 2 points.",
+  "timing": "Use only archived December 9-21, 2026 first sightings in the earlier development archive for market timing. No calendar-year 2027 records or live journal. Never label retrospective positions as available bets."
+}
