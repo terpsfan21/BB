@@ -7300,3 +7300,289 @@ frozen_v1,2026-12-28T10:23:04Z,prospective,2027,Gardner WebbWinthrop1-1,2027-01-
 frozen_v1,2026-12-28T10:23:04Z,prospective,2027,MerrimackManhattan1-1,2027-01-01,Merrimack,Manhattan,0,401924783,2027-01-01T19:00:00Z,1.159,,2026-12-27,13.0,14.0
 frozen_v1,2026-12-28T10:23:04Z,prospective,2027,UNC AshevilleUSC Upstate1-1,2027-01-01,UNC Asheville,USC Upstate,0,401924034,2027-01-01T19:00:00Z,-0.251,,2026-12-27,15.0,15.0
 frozen_v1,2026-12-28T21:23:04Z,prospective,2027,AkronMassachusetts12-30,2026-12-30,Akron,Massachusetts,0,401911067,2026-12-30T23:00:00Z,0.045,,2026-12-27,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Chicago St.Northwestern12-29,2026-12-29,Chicago St.,Northwestern,0,401919743,2026-12-30T01:00:00Z,0.974,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UT Rio Grande ValleyArkansas12-29,2026-12-29,UT Rio Grande Valley,Arkansas,0,401925111,2026-12-30T01:00:00Z,-2.36,UNDER,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,QuinnipiacRider12-29,2026-12-29,Quinnipiac,Rider,0,401924864,2026-12-30T00:00:00Z,0.819,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UTSAMinnesota12-29,2026-12-29,UTSA,Minnesota,0,401916312,2026-12-30T01:00:00Z,-0.167,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MaristMount St. Mary's12-29,2026-12-29,Marist,Mount St. Mary's,0,401920929,2026-12-30T00:00:00Z,0.51,,2026-12-28,12.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,PrincetonSaint Mary's12-29,2026-12-29,Princeton,Saint Mary's,0,401917591,2026-12-30T03:00:00Z,-0.239,,2026-12-28,14.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Nebraska OmahaKansas St.12-29,2026-12-29,Nebraska Omaha,Kansas St.,0,401909806,2026-12-30T01:00:00Z,0.604,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Houston ChristianOklahoma St.12-29,2026-12-29,Houston Christian,Oklahoma St.,0,401919046,2026-12-29T19:00:00Z,-1.448,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,SeattleIllinois12-29,2026-12-29,Seattle,Illinois,0,401913534,2026-12-30T00:00:00Z,0.35,,2026-12-28,14.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Morgan St.Auburn12-29,2026-12-29,Morgan St.,Auburn,0,401920805,2026-12-30T01:30:00Z,-0.841,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southern IllinoisArizona St.12-29,2026-12-29,Southern Illinois,Arizona St.,0,401920958,2026-12-30T02:00:00Z,0.501,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DenverColorado12-29,2026-12-29,Denver,Colorado,0,401909770,2026-12-30T01:00:00Z,-0.413,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Bethune CookmanCincinnati12-29,2026-12-29,Bethune Cookman,Cincinnati,0,401921752,2026-12-29T22:00:00Z,0.152,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Delaware St.Rutgers12-29,2026-12-29,Delaware St.,Rutgers,0,401926137,2026-12-29T23:00:00Z,0.486,,2026-12-28,14.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,SienaFairfield12-29,2026-12-29,Siena,Fairfield,0,401924767,2026-12-30T00:00:00Z,1.683,OVER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,LamarBoise St.12-29,2026-12-29,Lamar,Boise St.,0,401925019,2026-12-30T02:00:00Z,1.747,OVER,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,PennMichigan St.12-29,2026-12-29,Penn,Michigan St.,0,401921190,2026-12-30T01:00:00Z,-1.022,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ValparaisoBradley12-29,2026-12-29,Valparaiso,Bradley,0,401922525,2026-12-30T02:00:00Z,-1.37,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Fairleigh DickinsonVillanova12-29,2026-12-29,Fairleigh Dickinson,Villanova,0,401928839,2026-12-30T00:00:00Z,1.549,OVER,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,New HampshireIowa St.12-29,2026-12-29,New Hampshire,Iowa St.,0,401909782,2026-12-30T01:00:00Z,1.471,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Illinois ChicagoMurray St.12-29,2026-12-29,Illinois Chicago,Murray St.,0,401922523,2026-12-30T01:00:00Z,-0.444,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,HarvardBryant12-29,2026-12-29,Harvard,Bryant,0,401920361,2026-12-29T19:00:00Z,0.161,,2026-12-28,13.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,PepperdineLoyola Marymount12-29,2026-12-29,Pepperdine,Loyola Marymount,0,401917594,2026-12-30T03:00:00Z,-1.405,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North FloridaGeorgia12-29,2026-12-29,North Florida,Georgia,0,401906790,2026-12-30T00:00:00Z,1.971,OVER,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Fresno St.UC Irvine12-29,2026-12-29,Fresno St.,UC Irvine,0,401929183,2026-12-30T02:00:00Z,0.062,,2026-12-28,14.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,IonaMerrimack12-29,2026-12-29,Iona,Merrimack,0,401921196,2026-12-30T00:00:00Z,1.522,OVER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,South Carolina St.South Carolina12-29,2026-12-29,South Carolina St.,South Carolina,0,401921824,2026-12-29T23:00:00Z,-0.155,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,PacificUtah St.12-29,2026-12-29,Pacific,Utah St.,0,401917592,2026-12-30T02:00:00Z,0.231,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,New OrleansKansas12-29,2026-12-29,New Orleans,Kansas,0,401909795,2026-12-30T01:00:00Z,-0.151,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DrakeIndiana St.12-29,2026-12-29,Drake,Indiana St.,0,401922521,2026-12-30T00:00:00Z,-1.1,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Coppin St.UMBC12-29,2026-12-29,Coppin St.,UMBC,0,401921092,2026-12-29T23:00:00Z,1.238,,2026-12-28,16.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Prairie View A&MTexas A&M12-29,2026-12-29,Prairie View A&M,Texas A&M,0,401920815,2026-12-30T01:00:00Z,-1.13,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Northwestern St.Stephen F. Austin12-29,2026-12-29,Northwestern St.,Stephen F. Austin,0,401925082,2026-12-30T00:30:00Z,-1.533,UNDER,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,StonehillDartmouth12-29,2026-12-29,Stonehill,Dartmouth,0,401919855,2026-12-29T19:00:00Z,1.141,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Air ForceUtah12-29,2026-12-29,Air Force,Utah,0,401911344,2026-12-30T03:00:00Z,-0.666,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,LIUFlorida12-29,2026-12-29,LIU,Florida,0,401906778,2026-12-29T23:00:00Z,-1.644,UNDER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Oral RobertsTCU12-29,2026-12-29,Oral Roberts,TCU,0,401919055,2026-12-30T01:00:00Z,0.808,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,East Texas A&MTexas12-29,2026-12-29,East Texas A&M,Texas,0,401906875,2026-12-30T01:00:00Z,-1.009,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,N.C. StateMiami FL12-29,2026-12-29,N.C. State,Miami FL,0,401918094,2026-12-30T01:00:00Z,-2.035,UNDER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,South Dakota St.Nevada12-29,2026-12-29,South Dakota St.,Nevada,0,401911464,2026-12-30T03:00:00Z,-1.362,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,SamfordAlabama12-29,2026-12-29,Samford,Alabama,0,401906768,2026-12-30T03:00:00Z,-0.607,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,YaleSan Francisco12-29,2026-12-29,Yale,San Francisco,0,401921070,2026-12-30T03:00:00Z,0.161,,2026-12-28,14.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,San Diego St.UCLA12-29,2026-12-29,San Diego St.,UCLA,0,401926140,2026-12-30T03:00:00Z,-1.142,,2026-12-28,12.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,South DakotaIowa12-29,2026-12-29,South Dakota,Iowa,0,401920731,2026-12-30T01:30:00Z,-2.41,UNDER,2026-12-28,16.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,VirginiaClemson12-29,2026-12-29,Virginia,Clemson,0,401918095,2026-12-29T17:00:00Z,-0.62,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ColumbiaAlbany12-29,2026-12-29,Columbia,Albany,0,401923321,2026-12-29T23:30:00Z,1.429,,2026-12-28,13.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Mississippi Valley St.Baylor12-29,2026-12-29,Mississippi Valley St.,Baylor,0,401909758,2026-12-30T00:00:00Z,2.191,OVER,2026-12-28,13.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Texas A&M Corpus ChrisHouston12-29,2026-12-29,Texas A&M Corpus Chris,Houston,0,401925102,2026-12-29T19:00:00Z,-2.088,UNDER,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Norfolk St.Tennessee12-29,2026-12-29,Norfolk St.,Tennessee,0,401906859,2026-12-30T00:00:00Z,-0.305,,2026-12-28,17.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Illinois St.Evansville12-29,2026-12-29,Illinois St.,Evansville,0,401922522,2026-12-30T01:00:00Z,-1.158,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Northern IowaBelmont12-29,2026-12-29,Northern Iowa,Belmont,0,401922524,2026-12-30T00:00:00Z,-0.216,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,SyracuseFlorida St.12-29,2026-12-29,Syracuse,Florida St.,0,401918093,2026-12-29T23:00:00Z,-1.543,UNDER,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Alcorn St.Vanderbilt12-29,2026-12-29,Alcorn St.,Vanderbilt,0,401921830,2026-12-30T01:00:00Z,1.753,OVER,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,RadfordMaryland12-29,2026-12-29,Radford,Maryland,0,401916302,2026-12-29T23:30:00Z,-2.233,UNDER,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MaineBrown12-29,2026-12-29,Maine,Brown,0,401911318,2026-12-29T23:00:00Z,-0.122,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,La SalleDayton12-30,2026-12-30,La Salle,Dayton,0,401927336,2026-12-31T00:00:00Z,0.779,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,AmericanLehigh12-30,2026-12-30,American,Lehigh,0,401924926,2026-12-30T21:30:00Z,0.121,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Rhode IslandSaint Joseph's12-30,2026-12-30,Rhode Island,Saint Joseph's,0,401927337,2026-12-31T00:00:00Z,0.793,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,OregonOhio St.12-30,2026-12-30,Oregon,Ohio St.,0,401921891,2026-12-30T21:00:00Z,-1.964,UNDER,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,VCUSt. Bonaventure12-30,2026-12-30,VCU,St. Bonaventure,0,401927340,2026-12-31T01:00:00Z,-2.422,UNDER,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,South FloridaTulsa12-30,2026-12-30,South Florida,Tulsa,0,401927751,2026-12-31T01:00:00Z,0.257,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,East CarolinaMemphis12-30,2026-12-30,East Carolina,Memphis,0,401927749,2026-12-31T02:30:00Z,-0.099,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,George WashingtonLoyola Chicago12-30,2026-12-30,George Washington,Loyola Chicago,0,401927335,2026-12-31T01:00:00Z,-0.387,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DukeGeorgia Tech12-30,2026-12-30,Duke,Georgia Tech,0,401918098,2026-12-31T00:30:00Z,1.163,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Wright St.Cleveland St.12-30,2026-12-30,Wright St.,Cleveland St.,0,401919218,2026-12-31T00:00:00Z,-0.742,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,RichmondGeorge Mason12-30,2026-12-30,Richmond,George Mason,0,401927338,2026-12-31T00:00:00Z,-0.156,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,TulaneUAB12-30,2026-12-30,Tulane,UAB,0,401927748,2026-12-31T00:30:00Z,0.131,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Seton HallDePaul12-30,2026-12-30,Seton Hall,DePaul,0,401920580,2026-12-30T21:00:00Z,-0.358,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,TempleRice12-30,2026-12-30,Temple,Rice,0,401927750,2026-12-30T19:00:00Z,0.189,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,The CitadelUNC Greensboro12-30,2026-12-30,The Citadel,UNC Greensboro,0,401911834,2026-12-31T00:00:00Z,0.181,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Saint LouisFordham12-30,2026-12-30,Saint Louis,Fordham,0,401927339,2026-12-31T00:00:00Z,-0.992,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DavidsonDuquesne12-30,2026-12-30,Davidson,Duquesne,0,401927334,2026-12-31T00:00:00Z,-1.326,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,East Tennessee St.Mercer12-30,2026-12-30,East Tennessee St.,Mercer,0,401911835,2026-12-30T23:00:00Z,0.468,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,LafayetteNavy12-30,2026-12-30,Lafayette,Navy,0,401921248,2026-12-30T21:00:00Z,-0.903,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Colorado St.Wisconsin12-30,2026-12-30,Colorado St.,Wisconsin,0,401920899,2026-12-31T01:00:00Z,1.075,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,FurmanVMI12-30,2026-12-30,Furman,VMI,0,401911836,2026-12-30T23:00:00Z,1.497,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,XavierGeorgetown12-30,2026-12-30,Xavier,Georgetown,0,401920579,2026-12-31T01:00:00Z,0.139,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,StetsonLittle Rock12-30,2026-12-30,Stetson,Little Rock,0,401922245,2026-12-31T01:00:00Z,-0.067,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Morehead St.Tennessee Martin12-30,2026-12-30,Morehead St.,Tennessee Martin,0,401911577,2026-12-31T02:00:00Z,-0.517,,2026-12-28,15.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,LindenwoodSIU Edwardsville12-30,2026-12-30,Lindenwood,SIU Edwardsville,0,401911563,2026-12-31T02:00:00Z,-1.689,UNDER,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Green BayOakland12-30,2026-12-30,Green Bay,Oakland,0,401919214,2026-12-31T00:00:00Z,-0.428,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ChattanoogaWestern Carolina12-30,2026-12-30,Chattanooga,Western Carolina,0,401911837,2026-12-30T18:00:00Z,0.49,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Tennessee TechWofford12-30,2026-12-30,Tennessee Tech,Wofford,0,401911838,2026-12-30T23:00:00Z,-1.236,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,New HavenNebraska12-30,2026-12-30,New Haven,Nebraska,0,401926066,2026-12-30T19:00:00Z,1.259,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,USCPurdue12-30,2026-12-30,USC,Purdue,0,401921892,2026-12-30T23:00:00Z,-2.38,UNDER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MilwaukeeDetroit Mercy12-30,2026-12-30,Milwaukee,Detroit Mercy,0,401919215,2026-12-31T00:00:00Z,1.698,OVER,2026-12-28,14.0,11.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,AkronMassachusetts12-30,2026-12-30,Akron,Massachusetts,0,401911067,2026-12-30T23:00:00Z,0.043,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,CaliforniaNorth Carolina12-30,2026-12-30,California,North Carolina,0,401918096,2026-12-30T21:00:00Z,1.886,OVER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,St. John'sProvidence12-30,2026-12-30,St. John's,Providence,0,401920581,2026-12-30T23:00:00Z,-0.149,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,IU IndyNorthern Kentucky12-30,2026-12-30,IU Indy,Northern Kentucky,0,401919217,2026-12-31T00:00:00Z,2.096,OVER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Northern IllinoisYoungstown St.12-30,2026-12-30,Northern Illinois,Youngstown St.,0,401919216,2026-12-30T23:00:00Z,-0.69,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,LouisvilleVirginia Tech12-30,2026-12-30,Louisville,Virginia Tech,0,401918099,2026-12-31T01:00:00Z,-0.352,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ColgateBucknell12-30,2026-12-30,Colgate,Bucknell,0,401920780,2026-12-31T00:00:00Z,2.62,OVER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Robert MorrisPurdue Fort Wayne12-30,2026-12-30,Robert Morris,Purdue Fort Wayne,0,401919219,2026-12-31T00:00:00Z,1.556,OVER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,StanfordNotre Dame12-30,2026-12-30,Stanford,Notre Dame,0,401918097,2026-12-30T19:00:00Z,-1.324,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ToledoMichigan12-30,2026-12-30,Toledo,Michigan,0,401925736,2026-12-30T17:00:00Z,1.14,,2026-12-28,12.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Boston UniversityLoyola MD12-30,2026-12-30,Boston University,Loyola MD,0,401921271,2026-12-30T19:00:00Z,0.857,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ArmyHoly Cross12-30,2026-12-30,Army,Holy Cross,0,401921291,2026-12-30T19:00:00Z,1.75,OVER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North TexasWichita St.12-31,2026-12-31,North Texas,Wichita St.,0,401927753,2027-01-01T01:00:00Z,0.462,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,NortheasternCharleston12-31,2026-12-31,Northeastern,Charleston,0,401905211,2026-12-31T21:00:00Z,0.908,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Louisiana MonroeOld Dominion12-31,2026-12-31,Louisiana Monroe,Old Dominion,0,401911963,2026-12-31T19:00:00Z,-0.471,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Louisiana TechCoastal Carolina12-31,2026-12-31,Louisiana Tech,Coastal Carolina,0,401911958,2026-12-31T20:00:00Z,0.958,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,TroyAppalachian St.12-31,2026-12-31,Troy,Appalachian St.,0,401911957,2026-12-31T18:00:00Z,1.778,OVER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,West GeorgiaLipscomb12-31,2026-12-31,West Georgia,Lipscomb,0,401917911,2026-12-31T20:00:00Z,1.821,OVER,2026-12-28,14.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Cal PolyUC Riverside12-31,2026-12-31,Cal Poly,UC Riverside,0,401917386,2026-12-31T22:00:00Z,-0.047,,2026-12-28,11.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,FIUNew Mexico St.12-31,2026-12-31,FIU,New Mexico St.,0,401905603,2026-12-31T21:00:00Z,-0.228,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Northern ColoradoMontana12-31,2026-12-31,Northern Colorado,Montana,0,401913428,2026-12-31T23:00:00Z,0.618,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,JacksonvilleUT Arlington12-31,2026-12-31,Jacksonville,UT Arlington,0,401920885,2026-12-31T20:00:00Z,-0.393,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Northern ArizonaWeber St.12-31,2026-12-31,Northern Arizona,Weber St.,0,401913430,2026-12-31T21:00:00Z,-1.435,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Western KentuckyKennesaw St.12-31,2026-12-31,Western Kentucky,Kennesaw St.,0,401905605,2026-12-31T23:00:00Z,-2.49,UNDER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Missouri St.Sam Houston St.12-31,2026-12-31,Missouri St.,Sam Houston St.,0,401905606,2026-12-31T20:30:00Z,0.187,,2026-12-28,12.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North FloridaAbilene Christian12-31,2026-12-31,North Florida,Abilene Christian,0,401917975,2026-12-31T21:00:00Z,0.187,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North AlabamaBellarmine12-31,2026-12-31,North Alabama,Bellarmine,0,401921113,2026-12-31T19:00:00Z,-1.102,,2026-12-28,14.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southern UtahEastern Washington12-31,2026-12-31,Southern Utah,Eastern Washington,0,401913426,2026-12-31T22:00:00Z,0.219,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,CharlotteFlorida Atlantic12-31,2026-12-31,Charlotte,Florida Atlantic,0,401927752,2026-12-31T23:00:00Z,-0.525,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Utah TechIdaho12-31,2026-12-31,Utah Tech,Idaho,0,401913427,2027-01-01T02:00:00Z,0.87,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Portland St.Montana St.12-31,2026-12-31,Portland St.,Montana St.,0,401913429,2026-12-31T21:00:00Z,-2.031,UNDER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MarquetteCreighton12-31,2026-12-31,Marquette,Creighton,0,401920582,2026-12-31T22:00:00Z,1.547,OVER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,South AlabamaMarshall12-31,2026-12-31,South Alabama,Marshall,0,401911962,2026-12-31T21:00:00Z,-1.101,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Florida Gulf CoastCentral Arkansas12-31,2026-12-31,Florida Gulf Coast,Central Arkansas,0,401917947,2026-12-31T19:00:00Z,-0.266,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Middle TennesseeJacksonville St.12-31,2026-12-31,Middle Tennessee,Jacksonville St.,0,401905604,2026-12-31T22:00:00Z,-0.303,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UC Santa BarbaraCal Baptist12-31,2026-12-31,UC Santa Barbara,Cal Baptist,0,401917389,2027-01-01T02:00:00Z,1.457,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UC San DiegoCal St. Fullerton12-31,2026-12-31,UC San Diego,Cal St. Fullerton,0,401917387,2026-12-31T22:00:00Z,1.412,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,LouisianaGeorgia Southern12-31,2026-12-31,Louisiana,Georgia Southern,0,401911959,2026-12-31T20:00:00Z,-1.696,UNDER,2026-12-28,13.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Arkansas St.James Madison12-31,2026-12-31,Arkansas St.,James Madison,0,401911961,2026-12-31T19:00:00Z,1.393,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Austin PeayQueens12-31,2026-12-31,Austin Peay,Queens,0,401917960,2026-12-31T19:00:00Z,0.021,,2026-12-28,14.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southern MissGeorgia St.12-31,2026-12-31,Southern Miss,Georgia St.,0,401911960,2026-12-31T18:00:00Z,-2.193,UNDER,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MonmouthStony Brook12-31,2026-12-31,Monmouth,Stony Brook,0,401905212,2026-12-31T18:00:00Z,1.013,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,CornellGonzaga12-31,2026-12-31,Cornell,Gonzaga,0,401924727,2027-01-01T01:00:00Z,1.146,,2026-12-28,14.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Cal St. NorthridgeSacramento St.12-31,2026-12-31,Cal St. Northridge,Sacramento St.,0,401917391,2026-12-31T21:00:00Z,-0.53,,2026-12-28,12.0,11.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DrexelWilliam & Mary12-31,2026-12-31,Drexel,William & Mary,0,401905213,2026-12-31T19:00:00Z,0.012,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southeast Missouri St.Eastern Illinois12-31,2026-12-31,Southeast Missouri St.,Eastern Illinois,0,401911547,2026-12-31T21:30:00Z,-2.113,UNDER,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,CampbellUNC Wilmington12-31,2026-12-31,Campbell,UNC Wilmington,0,401905215,2026-12-31T19:00:00Z,0.841,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Tennessee St.Southern Indiana12-31,2026-12-31,Tennessee St.,Southern Indiana,0,401911711,2027-01-01T01:30:00Z,0.865,,2026-12-28,11.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UC IrvineLong Beach St.12-31,2026-12-31,UC Irvine,Long Beach St.,0,401917388,2026-12-31T23:00:00Z,-0.61,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Cal St. BakersfieldUtah Valley12-31,2026-12-31,Cal St. Bakersfield,Utah Valley,0,401917390,2026-12-31T21:00:00Z,-1.113,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North Carolina A&TElon12-31,2026-12-31,North Carolina A&T,Elon,0,401905214,2026-12-31T19:00:00Z,0.107,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ConnecticutButler12-31,2026-12-31,Connecticut,Butler,0,401920583,2027-01-01T00:00:00Z,-0.814,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,PresbyterianRadford1-1,2027-01-01,Presbyterian,Radford,0,401924033,2027-01-01T21:00:00Z,-2.579,UNDER,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Gardner WebbWinthrop1-1,2027-01-01,Gardner Webb,Winthrop,0,401924032,2027-01-01T19:00:00Z,-2.215,UNDER,2026-12-28,15.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,NiagaraSacred Heart1-1,2027-01-01,Niagara,Sacred Heart,0,401924849,2027-01-01T19:00:00Z,0.934,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,IonaSiena1-1,2027-01-01,Iona,Siena,0,401921197,2027-01-01T20:00:00Z,0.88,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,FairfieldRider1-1,2027-01-01,Fairfield,Rider,0,401924768,2027-01-02T00:00:00Z,1.744,OVER,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UNC AshevilleUSC Upstate1-1,2027-01-01,UNC Asheville,USC Upstate,0,401924034,2027-01-01T19:00:00Z,-0.248,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MerrimackManhattan1-1,2027-01-01,Merrimack,Manhattan,0,401924783,2027-01-01T19:00:00Z,1.159,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DrakeMurray St.1-1,2027-01-01,Drake,Murray St.,0,401922526,2027-01-01T21:00:00Z,-1.465,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Illinois ChicagoBelmont1-1,2027-01-01,Illinois Chicago,Belmont,0,401922527,2027-01-01T22:00:00Z,-0.592,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Saint Peter'sQuinnipiac1-1,2027-01-01,Saint Peter's,Quinnipiac,0,401924865,2027-01-01T19:00:00Z,-0.099,,2026-12-28,12.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,CanisiusMarist1-1,2027-01-01,Canisius,Marist,0,401920284,2027-01-01T19:00:00Z,1.457,,2026-12-28,14.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Charleston SouthernLongwood1-1,2027-01-01,Charleston Southern,Longwood,0,401924031,2027-01-01T22:00:00Z,2.13,OVER,2026-12-28,16.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DaytonDavidson1-2,2027-01-02,Dayton,Davidson,0,401927216,2027-01-02T19:30:00Z,-0.396,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Louisiana MonroeCoastal Carolina1-2,2027-01-02,Louisiana Monroe,Coastal Carolina,0,401911965,2027-01-02T18:00:00Z,1.256,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Arkansas St.Marshall1-2,2027-01-02,Arkansas St.,Marshall,0,401911969,2027-01-02T21:00:00Z,0.15,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,George MasonRhode Island1-2,2027-01-02,George Mason,Rhode Island,0,401927219,2027-01-02T21:30:00Z,-0.011,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,South AlabamaAppalachian St.1-2,2027-01-02,South Alabama,Appalachian St.,0,401911964,2027-01-02T18:00:00Z,2.432,OVER,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North AlabamaLipscomb1-2,2027-01-02,North Alabama,Lipscomb,0,401920715,2027-01-02T22:00:00Z,1.78,OVER,2026-12-28,14.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,West GeorgiaBellarmine1-2,2027-01-02,West Georgia,Bellarmine,0,401917912,2027-01-02T19:00:00Z,-0.594,,2026-12-28,14.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,BucknellNavy1-2,2027-01-02,Bucknell,Navy,0,401921249,2027-01-02T19:00:00Z,0.609,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,FIUSam Houston St.1-2,2027-01-02,FIU,Sam Houston St.,0,401905608,2027-01-02T20:30:00Z,1.06,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DuquesneVCU1-2,2027-01-02,Duquesne,VCU,0,401927217,2027-01-02T17:30:00Z,-2.52,UNDER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Northern ColoradoMontana St.1-2,2027-01-02,Northern Colorado,Montana St.,0,401913435,2027-01-03T01:00:00Z,-0.472,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,StanfordLouisville1-2,2027-01-02,Stanford,Louisville,0,401918101,2027-01-02T23:00:00Z,-0.575,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,SouthernTexas Southern1-2,2027-01-02,Southern,Texas Southern,0,401928364,2027-01-02T22:00:00Z,0.093,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Georgia TechSyracuse1-2,2027-01-02,Georgia Tech,Syracuse,0,401918105,2027-01-02T17:00:00Z,-0.679,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North Carolina A&TCharleston1-2,2027-01-02,North Carolina A&T,Charleston,0,401905220,2027-01-02T21:00:00Z,0.004,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Grand CanyonUC Davis1-2,2027-01-02,Grand Canyon,UC Davis,0,401911403,2027-01-03T01:00:00Z,0.205,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,LamarMcNeese St.1-2,2027-01-02,Lamar,McNeese St.,0,401925020,2027-01-03T01:00:00Z,0.398,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,VermontBinghamton1-2,2027-01-02,Vermont,Binghamton,0,401913272,2027-01-02T19:00:00Z,0.224,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,WashingtonMichigan1-2,2027-01-02,Washington,Michigan,0,401921895,2027-01-02T19:00:00Z,-0.225,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UT ArlingtonStetson1-2,2027-01-02,UT Arlington,Stetson,0,401922246,2027-01-02T19:00:00Z,0.028,,2026-12-28,14.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Western KentuckyJacksonville St.1-2,2027-01-02,Western Kentucky,Jacksonville St.,0,401905609,2027-01-02T22:00:00Z,-1.979,UNDER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Seton HallXavier1-2,2027-01-02,Seton Hall,Xavier,0,401920585,2027-01-02T17:00:00Z,-0.693,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Florida Gulf CoastLittle Rock1-2,2027-01-02,Florida Gulf Coast,Little Rock,0,401922217,2027-01-03T01:00:00Z,-0.465,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UC Santa BarbaraUC Riverside1-2,2027-01-02,UC Santa Barbara,UC Riverside,0,401917395,2027-01-02T21:00:00Z,-0.742,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Cal St. BakersfieldSacramento St.1-2,2027-01-02,Cal St. Bakersfield,Sacramento St.,0,401917392,2027-01-03T03:00:00Z,-0.594,,2026-12-28,12.0,11.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Mississippi Valley St.Alabama St.1-2,2027-01-02,Mississippi Valley St.,Alabama St.,0,401925668,2027-01-02T20:00:00Z,0.538,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Michigan St.Nebraska1-2,2027-01-02,Michigan St.,Nebraska,0,401921896,2027-01-02T20:45:00Z,-1.22,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Incarnate WordHouston Christian1-2,2027-01-02,Incarnate Word,Houston Christian,0,401924959,2027-01-02T21:30:00Z,-1.094,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ElonWilliam & Mary1-2,2027-01-02,Elon,William & Mary,0,401905221,2027-01-02T19:00:00Z,0.309,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,FordhamLa Salle1-2,2027-01-02,Fordham,La Salle,0,401927218,2027-01-02T21:00:00Z,0.786,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southern IndianaSoutheast Missouri St.1-2,2027-01-02,Southern Indiana,Southeast Missouri St.,0,401911699,2027-01-02T21:30:00Z,-0.911,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Saint Joseph'sGeorge Washington1-2,2027-01-02,Saint Joseph's,George Washington,0,401927221,2027-01-02T21:00:00Z,0.786,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MaineBryant1-2,2027-01-02,Maine,Bryant,0,401913271,2027-01-02T21:00:00Z,0.311,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,CaliforniaDuke1-2,2027-01-02,California,Duke,0,401918100,2027-01-02T19:15:00Z,1.471,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Maryland Eastern ShoreMorgan St.1-2,2027-01-02,Maryland Eastern Shore,Morgan St.,0,401925845,2027-01-02T05:00:00Z,-0.457,,2026-12-28,17.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,South Carolina St.Howard1-2,2027-01-02,South Carolina St.,Howard,0,401925929,2027-01-02T21:30:00Z,1.143,,2026-12-28,14.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Bethune CookmanFlorida A&M1-2,2027-01-02,Bethune Cookman,Florida A&M,0,401925719,2027-01-02T20:30:00Z,1.091,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UTSATemple1-2,2027-01-02,UTSA,Temple,0,401927638,2027-01-02T19:00:00Z,-0.26,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Le MoyneLIU1-2,2027-01-02,Le Moyne,LIU,0,401919793,2027-01-02T19:00:00Z,0.096,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,PepperdinePortland1-2,2027-01-02,Pepperdine,Portland,0,401917598,2027-01-03T01:00:00Z,-1.327,,2026-12-28,15.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,St. BonaventureSaint Louis1-2,2027-01-02,St. Bonaventure,Saint Louis,0,401927222,2027-01-02T21:00:00Z,-2.652,UNDER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,San DiegoSaint Mary's1-2,2027-01-02,San Diego,Saint Mary's,0,401917595,2027-01-03T03:00:00Z,-0.195,,2026-12-28,14.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Grambling St.Prairie View A&M1-2,2027-01-02,Grambling St.,Prairie View A&M,0,401926122,2027-01-02T22:30:00Z,-0.767,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Utah TechEastern Washington1-2,2027-01-02,Utah Tech,Eastern Washington,0,401913431,2027-01-02T22:00:00Z,1.423,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southern UtahIdaho1-2,2027-01-02,Southern Utah,Idaho,0,401913432,2027-01-02T22:00:00Z,-0.253,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MercyhurstNew Haven1-2,2027-01-02,Mercyhurst,New Haven,0,401919835,2027-01-02T18:00:00Z,1.087,,2026-12-28,16.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Nicholls St.East Texas A&M1-2,2027-01-02,Nicholls St.,East Texas A&M,0,401920988,2027-01-02T23:00:00Z,-0.178,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Loyola MarymountSeattle1-2,2027-01-02,Loyola Marymount,Seattle,0,401917596,2027-01-03T03:00:00Z,0.262,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DenverSan Francisco1-2,2027-01-02,Denver,San Francisco,0,401917599,2027-01-03T00:00:00Z,-0.352,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Loyola ChicagoRichmond1-2,2027-01-02,Loyola Chicago,Richmond,0,401927220,2027-01-02T23:00:00Z,-0.518,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,OhioBowling Green1-2,2027-01-02,Ohio,Bowling Green,0,401911073,2027-01-02T19:00:00Z,-1.043,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,JacksonvilleAbilene Christian1-2,2027-01-02,Jacksonville,Abilene Christian,0,401917976,2027-01-03T00:00:00Z,-1.339,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Louisiana TechOld Dominion1-2,2027-01-02,Louisiana Tech,Old Dominion,0,401911970,2027-01-02T19:00:00Z,-0.59,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Portland St.Montana1-2,2027-01-02,Portland St.,Montana,0,401913434,2027-01-02T21:00:00Z,0.11,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,IllinoisWisconsin1-2,2027-01-02,Illinois,Wisconsin,0,401921836,2027-01-03T01:00:00Z,1.869,OVER,2026-12-28,12.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Middle TennesseeKennesaw St.1-2,2027-01-02,Middle Tennessee,Kennesaw St.,0,401905610,2027-01-02T19:00:00Z,-1.969,UNDER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Central ConnecticutChicago St.1-2,2027-01-02,Central Connecticut,Chicago St.,0,401919596,2027-01-02T19:00:00Z,0.766,,2026-12-28,13.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,HawaiiSan Jose St.1-2,2027-01-02,Hawaii,San Jose St.,0,401911422,2027-01-02T22:00:00Z,-0.972,,2026-12-28,12.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,New MexicoUTEP1-2,2027-01-02,New Mexico,UTEP,0,401911537,2027-01-03T01:00:00Z,-2.753,UNDER,2026-12-28,13.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Texas TechCincinnati1-2,2027-01-02,Texas Tech,Cincinnati,0,401922774,2027-01-02T17:00:00Z,-0.419,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Santa ClaraPacific1-2,2027-01-02,Santa Clara,Pacific,0,401917597,2027-01-03T00:00:00Z,0.762,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,East CarolinaUAB1-2,2027-01-02,East Carolina,UAB,0,401927637,2027-01-02T21:00:00Z,0.622,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Texas A&M Corpus ChrisUT Rio Grande Valley1-2,2027-01-02,Texas A&M Corpus Chris,UT Rio Grande Valley,0,401925103,2027-01-02T22:30:00Z,-2.296,UNDER,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North FloridaTarleton St.1-2,2027-01-02,North Florida,Tarleton St.,0,401922229,2027-01-02T22:00:00Z,1.022,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Missouri St.New Mexico St.1-2,2027-01-02,Missouri St.,New Mexico St.,0,401905611,2027-01-02T21:00:00Z,0.528,,2026-12-28,12.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Boston UniversityLehigh1-2,2027-01-02,Boston University,Lehigh,0,401923405,2027-01-02T19:00:00Z,-0.967,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UC San DiegoLong Beach St.1-2,2027-01-02,UC San Diego,Long Beach St.,0,401917396,2027-01-03T02:00:00Z,0.088,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Ohio St.Iowa1-2,2027-01-02,Ohio St.,Iowa,0,401921893,2027-01-02T17:00:00Z,-2.217,UNDER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southern IllinoisValparaiso1-2,2027-01-02,Southern Illinois,Valparaiso,0,401922530,2027-01-02T20:00:00Z,0.149,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Virginia TechWake Forest1-2,2027-01-02,Virginia Tech,Wake Forest,0,401918106,2027-01-02T20:30:00Z,-0.2,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ClemsonN.C. State1-2,2027-01-02,Clemson,N.C. State,0,401918104,2027-01-02T18:00:00Z,-0.799,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,NevadaWyoming1-2,2027-01-02,Nevada,Wyoming,0,401911438,2027-01-03T01:15:00Z,-0.803,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,SMUVirginia1-2,2027-01-02,SMU,Virginia,0,401918102,2027-01-02T23:00:00Z,-1.182,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Miami FLPittsburgh1-2,2027-01-02,Miami FL,Pittsburgh,0,401918103,2027-01-02T19:00:00Z,-1.003,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southern MissGeorgia Southern1-2,2027-01-02,Southern Miss,Georgia Southern,0,401911966,2027-01-02T20:00:00Z,0.601,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,WoffordUNC Greensboro1-2,2027-01-02,Wofford,UNC Greensboro,0,401911842,2027-01-02T19:00:00Z,-0.56,,2026-12-28,15.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,FloridaTexas1-2,2027-01-02,Florida,Texas,0,401902310,2027-01-02T23:00:00Z,-3.532,UNDER,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North DakotaUNLV1-2,2027-01-02,North Dakota,UNLV,0,401924917,2027-01-03T01:00:00Z,0.542,,2026-12-28,16.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,BuffaloKent St.1-2,2027-01-02,Buffalo,Kent St.,0,401911070,2027-01-02T19:00:00Z,-0.073,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,MissouriArkansas1-2,2027-01-02,Missouri,Arkansas,0,401902303,2027-01-02T21:00:00Z,-2.384,UNDER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,KentuckyOklahoma1-2,2027-01-02,Kentucky,Oklahoma,0,401902306,2027-01-02T17:00:00Z,0.408,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DelawareLiberty1-2,2027-01-02,Delaware,Liberty,0,401905607,2027-01-02T23:00:00Z,-0.699,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Southeastern LouisianaStephen F. Austin1-2,2027-01-02,Southeastern Louisiana,Stephen F. Austin,0,401920824,2027-01-02T22:30:00Z,0.096,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Northern ArizonaIdaho St.1-2,2027-01-02,Northern Arizona,Idaho St.,0,401913433,2027-01-02T23:00:00Z,-1.442,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Eastern MichiganMiami OH1-2,2027-01-02,Eastern Michigan,Miami OH,0,401911071,2027-01-02T19:00:00Z,-0.405,,2026-12-28,13.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ToledoCentral Michigan1-2,2027-01-02,Toledo,Central Michigan,0,401911074,2027-01-02T20:00:00Z,1.275,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,East Tennessee St.Samford1-2,2027-01-02,East Tennessee St.,Samford,0,401911840,2027-01-02T22:00:00Z,-0.186,,2026-12-28,15.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Tennessee MartinLindenwood1-2,2027-01-02,Tennessee Martin,Lindenwood,0,401911564,2027-01-02T21:30:00Z,-2.557,UNDER,2026-12-28,16.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Cal PolyCal Baptist1-2,2027-01-02,Cal Poly,Cal Baptist,0,401917393,2027-01-03T01:00:00Z,0.684,,2026-12-28,11.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Delaware St.Coppin St.1-2,2027-01-02,Delaware St.,Coppin St.,0,401925636,2027-01-02T22:00:00Z,0.132,,2026-12-28,14.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UC IrvineCal St. Fullerton1-2,2027-01-02,UC Irvine,Cal St. Fullerton,0,401917394,2027-01-03T00:00:00Z,1.216,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,LouisianaGeorgia St.1-2,2027-01-02,Louisiana,Georgia St.,0,401911967,2027-01-02T18:00:00Z,-3.167,UNDER,2026-12-28,13.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North CarolinaBoston College1-2,2027-01-02,North Carolina,Boston College,0,401918107,2027-01-02T21:00:00Z,-0.013,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,AlabamaMississippi St.1-2,2027-01-02,Alabama,Mississippi St.,0,401902305,2027-01-02T23:00:00Z,0.075,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,VMIWestern Carolina1-2,2027-01-02,VMI,Western Carolina,0,401911843,2027-01-02T18:00:00Z,1.65,OVER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,AuburnTexas A&M1-2,2027-01-02,Auburn,Texas A&M,0,401902307,2027-01-03T01:30:00Z,-1.109,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,TroyJames Madison1-2,2027-01-02,Troy,James Madison,0,401911968,2027-01-02T19:00:00Z,2.394,OVER,2026-12-28,14.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Tennessee TechFurman1-2,2027-01-02,Tennessee Tech,Furman,0,401911841,2027-01-02T21:00:00Z,-0.386,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,New OrleansNorthwestern St.1-2,2027-01-02,New Orleans,Northwestern St.,0,401925054,2027-01-02T21:30:00Z,-1.283,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Western MichiganAkron1-2,2027-01-02,Western Michigan,Akron,0,401911072,2027-01-02T19:00:00Z,-0.985,,2026-12-28,13.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,GeorgiaMississippi1-2,2027-01-02,Georgia,Mississippi,0,401902308,2027-01-02T18:00:00Z,-1.089,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,RutgersPurdue1-2,2027-01-02,Rutgers,Purdue,0,401921898,2027-01-02T17:00:00Z,-0.418,,2026-12-28,12.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Arkansas Pine BluffAlabama A&M1-2,2027-01-02,Arkansas Pine Bluff,Alabama A&M,0,401925645,2027-01-02T22:00:00Z,0.03,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,OregonPenn St.1-2,2027-01-02,Oregon,Penn St.,0,401921897,2027-01-02T19:00:00Z,-0.828,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ColgateLafayette1-2,2027-01-02,Colgate,Lafayette,0,401920781,2027-01-02T18:00:00Z,1.065,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,South CarolinaLSU1-2,2027-01-02,South Carolina,LSU,0,401902304,2027-01-02T20:30:00Z,-1.435,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Eastern KentuckyQueens1-2,2027-01-02,Eastern Kentucky,Queens,0,401922238,2027-01-02T19:00:00Z,0.524,,2026-12-28,14.0,16.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Holy CrossAmerican1-2,2027-01-02,Holy Cross,American,0,401921292,2027-01-02T19:00:00Z,1.774,OVER,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,NJITUMBC1-2,2027-01-02,NJIT,UMBC,0,401913274,2027-01-02T18:00:00Z,3.806,OVER,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,VanderbiltTennessee1-2,2027-01-02,Vanderbilt,Tennessee,0,401902309,2027-01-03T01:00:00Z,-0.666,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ArizonaIowa St.1-2,2027-01-02,Arizona,Iowa St.,0,401922769,2027-01-02T17:00:00Z,-0.656,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ColoradoOklahoma St.1-2,2027-01-02,Colorado,Oklahoma St.,0,401922771,2027-01-03T01:00:00Z,-0.946,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ArmyLoyola MD1-2,2027-01-02,Army,Loyola MD,0,401921272,2027-01-02T22:00:00Z,2.252,OVER,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Kansas St.Baylor1-2,2027-01-02,Kansas St.,Baylor,0,401922772,2027-01-02T17:00:00Z,0.263,,2026-12-28,13.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,North Carolina CentralNorfolk St.1-2,2027-01-02,North Carolina Central,Norfolk St.,0,401925904,2027-01-02T19:00:00Z,-0.222,,2026-12-28,16.0,17.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ChattanoogaThe Citadel1-2,2027-01-02,Chattanooga,The Citadel,0,401911839,2027-01-02T18:00:00Z,-0.347,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,ProvidenceDePaul1-2,2027-01-02,Providence,DePaul,0,401920584,2027-01-02T19:00:00Z,-1.256,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,TowsonCampbell1-2,2027-01-02,Towson,Campbell,0,401905219,2027-01-02T17:00:00Z,-0.417,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,TCUHouston1-2,2027-01-02,TCU,Houston,0,401922773,2027-01-03T01:00:00Z,-1.063,,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,USCIndiana1-2,2027-01-02,USC,Indiana,0,401921782,2027-01-02T19:00:00Z,-1.237,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Stony BrookHofstra1-2,2027-01-02,Stony Brook,Hofstra,0,401905217,2027-01-02T19:00:00Z,0.088,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UtahUCF1-2,2027-01-02,Utah,UCF,0,401922775,2027-01-02T21:00:00Z,-0.0,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,UCLAMaryland1-2,2027-01-02,UCLA,Maryland,0,401921894,2027-01-02T23:00:00Z,-1.527,UNDER,2026-12-28,13.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,DrexelHampton1-2,2027-01-02,Drexel,Hampton,0,401905218,2027-01-02T19:00:00Z,0.783,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,BYUArizona St.1-2,2027-01-02,BYU,Arizona St.,0,401922770,2027-01-03T03:00:00Z,-1.092,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Jackson St.Alcorn St.1-2,2027-01-02,Jackson St.,Alcorn St.,0,401921042,2027-01-02T21:00:00Z,-0.121,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Cal St. NorthridgeUtah Valley1-2,2027-01-02,Cal St. Northridge,Utah Valley,0,401917397,2027-01-02T21:00:00Z,-0.248,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,EvansvilleNorthern Iowa1-2,2027-01-02,Evansville,Northern Iowa,0,401922528,2027-01-02T19:00:00Z,-0.177,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,WagnerStonehill1-2,2027-01-02,Wagner,Stonehill,0,401919856,2027-01-02T19:00:00Z,1.431,,2026-12-28,13.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Ball St.Massachusetts1-2,2027-01-02,Ball St.,Massachusetts,0,401911069,2027-01-02T19:00:00Z,0.66,,2026-12-28,12.0,12.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,West VirginiaKansas1-2,2027-01-02,West Virginia,Kansas,0,401922776,2027-01-02T18:30:00Z,-0.867,,2026-12-28,14.0,13.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,NortheasternUNC Wilmington1-2,2027-01-02,Northeastern,UNC Wilmington,0,401905216,2027-01-03T00:00:00Z,0.914,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Indiana St.Illinois St.1-2,2027-01-02,Indiana St.,Illinois St.,0,401922529,2027-01-02T22:00:00Z,-1.306,,2026-12-28,14.0,14.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,SIU EdwardsvilleWestern Illinois1-2,2027-01-02,SIU Edwardsville,Western Illinois,0,401911689,2027-01-02T21:30:00Z,-0.535,,2026-12-28,15.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,Tennessee St.Eastern Illinois1-2,2027-01-02,Tennessee St.,Eastern Illinois,0,401911548,2027-01-02T21:30:00Z,-0.498,,2026-12-28,11.0,15.0
+frozen_v1,2026-12-29T10:23:01Z,prospective,2027,New HampshireUMass Lowell1-2,2027-01-02,New Hampshire,UMass Lowell,0,401913273,2027-01-02T17:00:00Z,2.998,OVER,2026-12-28,15.0,15.0
