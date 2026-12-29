@@ -18,8 +18,13 @@ Checked on December 29 at 03:08 UTC. Counts and clocks only; no line, line move,
 
 **The slow provider refresh ended by itself.** Each December 28 game went from one refresh every ten minutes to one every two minutes about 24 hours before
 its tip. The four early December 29 games did so at 05:05 to 05:13 UTC on December 28, 36 to 46 hours before tip. The 51 other December 29 games opened 21 to
-30 hours before tip and were refreshed every two minutes from the start. On this pattern, the openers at risk of ending "unresolved" are
-those posted well over a day ahead. No rule, threshold or collector setting was changed.
+30 hours before tip and were refreshed every two minutes from the start. No rule, threshold or collector setting was changed.
+
+**A check can still end "unresolved" while many games open at once.** Of the 40 December 30 games that opened on December 29 from 20:46 to 21:32 UTC, seven had
+a DraftKings reading 187 to 250 seconds old at the next poll; the limit is 180. The provider had skipped or delayed a refresh for them: in the first hour their readings
+came about every two and a half minutes, with gaps up to 278 seconds and once 972. None of the 55 December 29 games had this. By 21:41 UTC it had left seven
+more checks unresolved (V3 three, V4 two, V5 two), out of 23 newly due. Our own polls were on time, 116 to 124 seconds apart. The rule is right to call these unresolved.
+An earlier version of this page said only openers posted well over a day ahead were at risk; these were posted 26 to 28 hours ahead.
 
 **One late reply.** The 13:28 UTC request on December 28 left on time and was answered after 26 seconds, which made a gap of 146 seconds, the only one above the
 registered 135 since registration. No first total at any book fell in it. December 28 has 720 of 720 slots.
