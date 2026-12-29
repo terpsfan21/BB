@@ -24,6 +24,10 @@ those posted well over a day ahead. No rule, threshold or collector setting was 
 **One late reply.** The 13:28 UTC request on December 28 left on time and was answered after 26 seconds, which made a gap of 146 seconds, the only one above the
 registered 135 since registration. No first total at any book fell in it. December 28 has 720 of 720 slots.
 
+**Checked again on December 29 at 15:12 UTC, before the first December 29 tip.** The counts in the table are unchanged and there are no faults. All 2,666
+two-minute polls due since registration were made and answered. The clean ratings copy of December 29 was taken by V1's own job at 10:23 UTC, as on
+December 26, 27 and 28. The 10:36 UTC inputs run used it to seal December 29, 30, 31 and January 1 again with every game ready (55, 43, 41 and 12). No December 30 game has a DraftKings total yet.
+
 ## First eligible openers, December 26, 2026
 
 Four December 28 games opened at DraftKings at 22:08 and 22:18 UTC, 61 to 62 seconds after the provider's own time stamp. V3, V4 and V5 each have four
