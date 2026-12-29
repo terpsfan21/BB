@@ -3,13 +3,34 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## First full slate, December 28, 2026
+
+Checked on December 29 at 03:08 UTC. Counts and clocks only; no line, line move, forecast or result was examined.
+
+| Check | Result |
+|---|---|
+| Closing quotes, all 11 games at four books | 44 due, 44 captured, 0 missing. The audit found the same closes from the raw log alone |
+| Age of the quotes read in the last five minutes before tip | At most 45 seconds at DraftKings and 128 seconds at any book; the limit is 180 |
+| DraftKings openers | All 66 games of December 28 and 29 have opened. 62 are eligible; four were listed before registration |
+| Forecasts | 62 each from V3, V4 and V5 |
+| Two-minute price checks | 37 due, 37 done, 1 unresolved (the December 26 one described below) |
+| Faults | 0 |
+
+**The slow provider refresh ended by itself.** Each December 28 game went from one refresh every ten minutes to one every two minutes about 24 hours before
+its tip. The four early December 29 games did so at 05:05 to 05:13 UTC on December 28, 36 to 46 hours before tip. The 51 other December 29 games opened 21 to
+30 hours before tip and were refreshed every two minutes from the start. On this pattern, the openers at risk of ending "unresolved" are
+those posted well over a day ahead. No rule, threshold or collector setting was changed.
+
+**One late reply.** The 13:28 UTC request on December 28 left on time and was answered after 26 seconds, which made a gap of 146 seconds, the only one above the
+registered 135 since registration. No first total at any book fell in it. December 28 has 720 of 720 slots.
+
 ## First eligible openers, December 26, 2026
 
 Four December 28 games opened at DraftKings at 22:08 and 22:18 UTC, 61 to 62 seconds after the provider's own time stamp. V3, V4 and V5 each have four
 eligible forecasts, made from states sealed at 10:38 UTC. The audit worked all of them out again from the raw log and found no fault. Counts and clocks only;
 no forecast, line move or result was examined.
 
-**The two-minute price check cannot confirm anything while the provider refreshes slowly.** One check was due and ended "unresolved". From December 9 to 24 the provider
+**The two-minute price check cannot confirm anything while the provider refreshes slowly.** (This was the state on December 27; the section above has the outcome.) One check was due and ended "unresolved". From December 9 to 24 the provider
 refreshed DraftKings totals about every 2 minutes, and 0.9% of openers had a quote older than 180 seconds at the next poll. Since December 25 it refreshes
 these games every 10 minutes, still so 45 hours before tip (December 27, 00:38 UTC). No college game is played December 25 to 27, which may be why. The next poll then shows the same reading, 181 seconds old, and the registered limit is 180.
 
@@ -21,7 +42,7 @@ these games every 10 minutes, still so 45 hours before tip (December 27, 00:38 U
 * Eligible forecasts and the primary measure do not use this check. The secondary "paper return of retained signals" does, and would stay near empty.
 * An opener can be up to ten minutes old at the book when the provider first shows it.
 * Closing lines need a reading at most 180 seconds old in the last five minutes. All December games had one. If the ten-minute pace lasted until tip, games
-  that start at a quarter past or a quarter to the hour would have no close. This can first be seen on December 28.
+  that start at a quarter past or a quarter to the hour would have no close. It did not last: see the section above.
 
 ## Ratings repair, December 26, 2026
 
@@ -83,8 +104,8 @@ April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, als
 | Basketball ingestion | VERIFIED AND RUNNING | 2,234 finished games agree between ESPN and Torvik; hourly |
 | Engine, V3, V4, V5 | VERIFIED AND RUNNING | Four first lines recorded, none eligible: all four were listed before registration |
 | First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
-| First eligible forecast | VERIFIED AND RUNNING | Since December 26, 22:08 UTC; see above. December 28 and 29 are sealed, 11 of 11 and 56 of 56 games |
-| Two-minute checks, closing quotes | CONFIGURED AND AWAITING DATA | One check has run, unresolved (slow provider refresh, see above). First closes come on December 28. A follow-up report is scheduled for December 29, 15:12 UTC |
+| First eligible forecast | VERIFIED AND RUNNING | Since December 26, 22:08 UTC; see above. December 28 to 31 are sealed in full: 11, 55, 43 and 41 games. Akron at Massachusetts moved from December 29 to 30 |
+| Two-minute checks, closing quotes | VERIFIED AND RUNNING | First full slate, December 28: 44 of 44 closes captured, 37 of 37 checks done, 1 unresolved; see the top of this page |
 | Container restart, disk kept | VERIFIED AND RUNNING | Happened on December 27 between the 02:34 and 02:36 UTC polls: both supervisors were stopped, restarted by hand at 02:35:37, no poll missed, database check and opener audit clean |
 | Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
