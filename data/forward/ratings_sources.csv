@@ -20,3 +20,4 @@ run_ts_utc,ratings_snapshot,source
 2026-12-28T10:23:04Z,2026-12-27,current_copy:20261228T1023Z.json.gz
 2026-12-28T21:23:04Z,2026-12-27,current_copy:20261228T1023Z.json.gz
 2026-12-29T10:23:01Z,2026-12-28,current_copy:20261229T1023Z.json.gz
+2026-12-30T10:23:01Z,2026-12-29,current_copy:20261230T1023Z.json.gz
