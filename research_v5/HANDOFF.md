@@ -3,6 +3,33 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## December 29 slate and the first provider outage
+
+Checked on December 30 at 03:41 UTC, after the last December 29 tip. Counts and clocks only; no line, line move, forecast or result was examined.
+
+| Check | Result |
+|---|---|
+| Closing quotes, 55 games | 216 due, 216 captured, 0 missing (BetMGM did not list 4 of the games). With December 28: 260 of 260 |
+| Polls | December 29: 720 of 720. December 30 to 03:41 UTC: 108 of 110 |
+| December 30 openers at DraftKings | All 43 games have opened; 42 are eligible, 1 is not |
+| Eligible openers and forecasts | 104 openers, 104 forecasts each from V3, V4 and V5 |
+| Two-minute price checks | 66 due, 66 done, 8 unresolved |
+| Faults | 0 |
+
+**The odds provider failed twice.** The requests of 00:36 and 00:42 UTC on December 30 left on time and got HTTP 503 after 13 and 15 seconds. Other replies between 00:30
+and 00:42 took up to 14 seconds. All later requests succeeded. The two gaps between good replies were 252 and 234 seconds.
+
+* **It cost one opener.** The last December 30 game to open first appeared at 00:44 UTC, after the second gap. The limit is 135 seconds, so it is recorded as not
+  eligible, reason `gap_before_first_quote`. That stands; nothing was filled in.
+* It cost no closing quote. A close needs one good reply in the last five minutes before tip, so two failures in a row at the wrong time would lose some.
+* The collector waited for the next two-minute slot, as designed. It was not changed.
+
+**A tip that moved.** Iona at Merrimack went from 00:00 to 00:30 UTC, and between 23:10 and 23:50 UTC the feed switched between the two times. It settled on 00:30,
+and all closes for that game were taken before the new tip.
+
+**First quotes at all four books confirmed from the raw log: 419 of 423.** The other four are the December 29 openers listed before registration. The working database drops
+quotes after four days, once they are in the private repository.
+
 ## First full slate, December 28, 2026
 
 Checked on December 29 at 03:08 UTC. Counts and clocks only; no line, line move, forecast or result was examined.
@@ -26,7 +53,7 @@ came about every two and a half minutes, with gaps up to 278 seconds and once 97
 more checks unresolved (V3 three, V4 two, V5 two), out of 23 newly due. Our own polls were on time, 116 to 124 seconds apart. The rule is right to call these unresolved.
 An earlier version of this page said only openers posted well over a day ahead were at risk; these were posted 26 to 28 hours ahead.
 
-**One late reply.** The 13:28 UTC request on December 28 left on time and was answered after 26 seconds, which made a gap of 146 seconds, the only one above the
+**One late reply.** The 13:28 UTC request on December 28 left on time and was answered after 26 seconds, which made a gap of 146 seconds, the first one above the
 registered 135 since registration. No first total at any book fell in it. December 28 has 720 of 720 slots.
 
 **Checked again on December 29 at 15:12 UTC, before the first December 29 tip.** The counts in the table are unchanged and there are no faults. All 2,666
@@ -114,7 +141,7 @@ April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, als
 | Engine, V3, V4, V5 | VERIFIED AND RUNNING | Four first lines recorded, none eligible: all four were listed before registration |
 | First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
 | First eligible forecast | VERIFIED AND RUNNING | Since December 26, 22:08 UTC; see above. December 28 to 31 are sealed in full: 11, 55, 43 and 41 games. Akron at Massachusetts moved from December 29 to 30 |
-| Two-minute checks, closing quotes | VERIFIED AND RUNNING | First full slate, December 28: 44 of 44 closes captured, 37 of 37 checks done, 1 unresolved; see the top of this page |
+| Two-minute checks, closing quotes | VERIFIED AND RUNNING | December 28 and 29: 260 of 260 closes captured. Checks to December 30, 03:41 UTC: 66 of 66 done, 8 unresolved; see the top of this page |
 | Container restart, disk kept | VERIFIED AND RUNNING | Happened on December 27 between the 02:34 and 02:36 UTC polls: both supervisors were stopped, restarted by hand at 02:35:37, no poll missed, database check and opener audit clean |
 | Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
