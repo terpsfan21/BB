@@ -37,10 +37,11 @@ def gap(a, b):
 class Raw:
     """The collector's log, read once more from the start."""
 
-    def __init__(self, path, match):
+    def __init__(self, path, match, known=None):
+        """known: {listing: game} from the journal, for quotes the schedule no longer covers. It goes back two days and this log four."""
         self.db = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
         self.db.row_factory = sqlite3.Row
-        self.match = lambda q: match(q["away"], q["home"], q["commence_utc"])
+        self.match = lambda q: match(q["away"], q["home"], q["commence_utc"]) or (known or {}).get((q["pl_event"], q["away"], q["home"]))
         self.polls = [dict(p) for p in self.db.execute("SELECT rowid n,poll_id,receipt_utc,status,clock_warning FROM polls WHERE job='odds' AND completed_utc IS NOT NULL ORDER BY rowid")]
         self.place = {p["poll_id"]: i for i, p in enumerate(self.polls)}
         self.rows = {}
@@ -85,6 +86,8 @@ def broken_rules(o, raw, starts):
     i = raw.place[o["quote"]["poll_id"]]
     poll, prior, got = raw.polls[i], raw.before(i), o["quote_receipt_utc"]
     rows = raw.of(poll, o["game_id"], o["book"])
+    if not rows:
+        return {"listing_is_not_this_game"}
     q, out = rows[0], set()
     if len(rows) > 1:
         out.add("two_listings_for_one_game")
@@ -192,7 +195,13 @@ def audit(ops=OPS, telemetry=TELEMETRY, match=None, games=(), clock=now, settled
     active = {m: at(e["body"]["activated_utc"]) for m in MODELS for e in of(m, "registration")}
     if not active:
         return dict(checked_utc=iso(t), ok=not faults, faults=faults, settled=[])
-    raw, began = Raw(telemetry, match), min(active.values())
+    began, known = min(active.values()), {}
+    for e in of("opportunities", "first"):
+        q = e["body"]["quote"]
+        if q:
+            g = known.setdefault((q["pl_event"], q["away"], q["home"]), dict(game_id=e["body"]["game_id"], flipped=False))
+            g["flipped"] |= e["body"]["reason"] == "home_and_away_reversed"
+    raw = Raw(telemetry, match, known)
 
     # inputs, in the order the journal registered them
     states, weeks = {}, {}

@@ -3,6 +3,19 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## December 31: the first-quote audit stopped on finished games (fixed)
+
+At 05:41 UTC on December 31 the audit crashed instead of reporting. Collection, forecasts, price checks and closing quotes were not affected, and no record changed.
+
+* **Cause.** The audit matches raw quotes to games through the current schedule, which goes back two days, but raw quotes are kept for four. When the Eastern date
+  changed, December 28 left the schedule. It was the first slate with recorded openers to do so. Its 34 first quotes that were still in the raw log no longer matched any game.
+* **Fix**, in `audit_openers.py` only. When the schedule has no match, the audit uses the game the journal recorded for that same listing. All raw checks therefore keep running
+  until the quotes are removed. While a game is on the schedule, the schedule still decides. A listing that neither one knows is still reported.
+* **Also fixed.** A first quote that matches a different game is now reported as a fault instead of stopping the audit.
+* **Checked.** Two new tests, and all 166 operations tests pass. On the live records the audit confirmed 581 first quotes and 431 of 431 closes with 0 faults, both with
+  its list of settled openers and from nothing.
+* The audit is not a registered file. The engine, models, rules and journals are unchanged, so no amendment was needed.
+
 ## December 30 slate and repeated provider errors
 
 Checked on December 31 at 02:41 UTC, after the last December 30 tip. Counts and clocks only; no line, line move, forecast or result was examined.

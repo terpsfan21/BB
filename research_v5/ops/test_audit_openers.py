@@ -88,6 +88,29 @@ def test_an_honest_run_passes_and_is_settled(w):
     assert later["ok"] and later["books"]["raw_checked"] == 1 and later["settled"] == out["settled"]
 
 
+def test_a_finished_game_that_left_the_schedule_is_still_checked(w):
+    """The schedule goes back two days and the raw log four."""
+    off = lambda **k: A.audit(w.ops, w.file, match=lambda *a: None, clock=lambda: w.t, **k)
+    on = check(w)
+    for settled in ((), on["settled"]):
+        out = off(settled=settled)
+        assert out["ok"], out["faults"]
+        assert out["books"] == on["books"] and out["models"] == on["models"] and out["settled"] == on["settled"]
+    w.db.execute("UPDATE quotes SET pl_event='other' WHERE rowid=(SELECT MAX(rowid) FROM quotes)")
+    w.db.commit()
+    assert "unmatched_listing_without_record" in names(off())       # a listing the journal does not know is still named
+    w.db.execute("UPDATE quotes SET point=point+1, point2=point2+1")
+    w.db.commit()
+    assert "record_differs_from_raw_log" in names(off(settled=on["settled"]))
+
+
+def test_a_quote_recorded_for_the_wrong_game_is_named(w):
+    """While the game is listed the schedule decides, not the journal."""
+    swap = {k: dict(v, game_id="other") for k, v in T.GAMES.items()}
+    out = A.audit(w.ops, w.file, match=lambda a, h, t: swap.get((a, h)), clock=lambda: w.t)
+    assert names(out) >= {"eligible_but:listing_is_not_this_game", "listing_without_record"}
+
+
 def test_the_output_is_blind(w):
     text = json.dumps(check(w))
     for word in ("140.5", "143.5", "142.", "-110", "over", "under", "retained", "changed", "movement", "signal"):
