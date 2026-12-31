@@ -3,6 +3,32 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## December 30 slate and repeated provider errors
+
+Checked on December 31 at 02:41 UTC, after the last December 30 tip. Counts and clocks only; no line, line move, forecast or result was examined.
+
+| Check | Result |
+|---|---|
+| Closing quotes, 43 games | 171 due, 171 captured, 0 missing (BetMGM did not list 1 of the games). Since collection began: 431 of 431 |
+| Polls | December 30: 716 of 720. December 31 to 02:41 UTC: 1 failure |
+| December 31 openers at DraftKings | All 41 games have opened, all 41 eligible |
+| Eligible openers and forecasts | 145 openers, 145 forecasts each from V3, V4 and V5 |
+| Two-minute price checks | 95 due, 95 done, 9 unresolved |
+| Faults | 0 |
+
+**The odds provider has now failed three times**, each time with HTTP 503, and has recovered by itself within minutes. The first two episodes also had slow replies.
+
+| Failed requests (UTC) | Longest gap between good replies | Cost |
+|---|---|---|
+| December 30, 00:36 and 00:42 | 252 seconds | 1 opener not eligible |
+| December 30, 12:40 and 12:42 | 357 seconds | none |
+| December 31, 00:34 | 240 seconds | none |
+
+* The three episodes began about 12 hours apart. That is too few to call a pattern; the same times are being watched.
+* **Slow replies alone can break the 135-second limit**, because the gap is counted between arrivals. On December 30 it reached 136 and 141 seconds without a failed
+  request. No first quote was lost to either gap.
+* The collector, the limit and all registered rules are unchanged.
+
 ## December 29 slate and the first provider outage
 
 Checked on December 30 at 03:41 UTC, after the last December 29 tip. Counts and clocks only; no line, line move, forecast or result was examined.
@@ -141,7 +167,7 @@ April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, als
 | Engine, V3, V4, V5 | VERIFIED AND RUNNING | Four first lines recorded, none eligible: all four were listed before registration |
 | First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
 | First eligible forecast | VERIFIED AND RUNNING | Since December 26, 22:08 UTC; see above. December 28 to 31 are sealed in full: 11, 55, 43 and 41 games. Akron at Massachusetts moved from December 29 to 30 |
-| Two-minute checks, closing quotes | VERIFIED AND RUNNING | December 28 and 29: 260 of 260 closes captured. Checks to December 30, 03:41 UTC: 66 of 66 done, 8 unresolved; see the top of this page |
+| Two-minute checks, closing quotes | VERIFIED AND RUNNING | December 28 to 30: 431 of 431 closes captured. Checks to December 31, 02:41 UTC: 95 of 95 done, 9 unresolved; see the top of this page |
 | Container restart, disk kept | VERIFIED AND RUNNING | Happened on December 27 between the 02:34 and 02:36 UTC polls: both supervisors were stopped, restarted by hand at 02:35:37, no poll missed, database check and opener audit clean |
 | Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
