@@ -3,6 +3,36 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## December 31 slate and the first missing closes
+
+Checked on January 1 at 02:05 UTC, after the last December 31 tip. Counts, clocks and quality flags only; no line, line move, forecast or result was examined.
+
+| Check | Result |
+|---|---|
+| Closing quotes, 41 games | 163 due, 156 captured, **7 missing** (BetMGM did not list 1 of the games). DraftKings: 41 of 41. Since collection began: 587 of 594 |
+| Polls | December 31: 719 of 720. January 1 to 02:04 UTC: 63 of 63 |
+| January 1 openers at DraftKings | 8 of 12 games have opened, all 8 eligible |
+| Eligible openers and forecasts | 153 openers, 153 forecasts each from V3, V4 and V5 |
+| Two-minute price checks | 95 due, 95 done, 9 unresolved |
+| Faults | 0 |
+
+**All seven missing closes are at other sportsbooks, and all come from the quotes themselves.** Every poll in those windows succeeded. They stay counted as missing and are never filled in.
+
+| Book | Missing | Cause in the last five minutes |
+|---|---|---|
+| Pinnacle | 3 | The quote was more than 3 minutes old when it arrived |
+| Pinnacle | 1 | The total was outside 80 to 250. The same game's Pinnacle opener was rejected for the same reason |
+| FanDuel | 2 | The total was suspended |
+| BetMGM | 1 | The game was no longer listed |
+
+* **Pinnacle is the weak feed.** On December 31, 11.9% of its totals were over the age limit on arrival, against 0.2% or less at the other three books. Expect more missing Pinnacle closes.
+  DraftKings, which the forecasts use, is not affected.
+* **A wrong tip time did no harm.** ESPN had Eastern Kentucky–West Florida at 21:00 UTC; our 21:24 inputs run was the first to get 22:00. All four books had shown 22:00
+  since they first listed the game. The close follows the time the books show, so all four closes were taken before the real tip.
+* **The provider did not fail again** at about 12:35 UTC on December 31 or 00:35 UTC on January 1, so the 12-hour spacing noted below was not a pattern.
+* **January 2 has 137 games**, the largest slate so far. The collector has no limit on reply size, and the largest backup file is 5 MB against GitHub's limit of 100 MB. The most games
+  in one reply so far is 93, and that worked.
+
 ## December 31: the first-quote audit stopped on finished games (fixed)
 
 At 05:41 UTC on December 31 the audit crashed instead of reporting. Collection, forecasts, price checks and closing quotes were not affected, and no record changed.
@@ -180,7 +210,7 @@ April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, als
 | Engine, V3, V4, V5 | VERIFIED AND RUNNING | Four first lines recorded, none eligible: all four were listed before registration |
 | First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
 | First eligible forecast | VERIFIED AND RUNNING | Since December 26, 22:08 UTC; see above. December 28 to 31 are sealed in full: 11, 55, 43 and 41 games. Akron at Massachusetts moved from December 29 to 30 |
-| Two-minute checks, closing quotes | VERIFIED AND RUNNING | December 28 to 30: 431 of 431 closes captured. Checks to December 31, 02:41 UTC: 95 of 95 done, 9 unresolved; see the top of this page |
+| Two-minute checks, closing quotes | VERIFIED AND RUNNING | December 28 to 31: 587 of 594 closes captured, all of them at DraftKings. Checks to January 1, 02:05 UTC: 95 of 95 done, 9 unresolved; see the top of this page |
 | Container restart, disk kept | VERIFIED AND RUNNING | Happened on December 27 between the 02:34 and 02:36 UTC polls: both supervisors were stopped, restarted by hand at 02:35:37, no poll missed, database check and opener audit clean |
 | Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
