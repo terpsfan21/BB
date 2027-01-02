@@ -703,3 +703,5 @@ obs_ts_utc,source,events_checked,pre_tip_lines,note
 2027-01-01T22:39:50Z,kalshi,121,81,matched_to_games=77
 2027-01-02T02:58:00Z,espn,336,131,
 2027-01-02T02:58:00Z,kalshi,137,135,matched_to_games=123
+2027-01-02T10:09:44Z,espn,342,136,
+2027-01-02T10:09:44Z,kalshi,137,137,matched_to_games=125
