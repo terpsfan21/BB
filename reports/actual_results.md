@@ -1,6 +1,6 @@
 # Actual results
 
-Judged January 1, 2027, 5:40 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
+Judged January 1, 2027, 9:58 PM ET from final scores and DraftKings lines. Nothing here depends on the hub.
 
 ## Spread v1
 
