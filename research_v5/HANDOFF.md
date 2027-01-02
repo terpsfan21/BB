@@ -3,6 +3,26 @@
 Zero stake, zero added cost. Day-to-day commands are in [ops/README.md](ops/README.md). This page says what exists, where it
 runs, what was found, and what is still open.
 
+## January 1 slate and a container restart
+
+Checked on January 2 at 00:17 UTC, after the last January 1 tip. Counts, clocks and quality flags only; no line, line move, forecast or result was examined.
+
+| Check | Result |
+|---|---|
+| Closing quotes, 12 games | 46 due, 46 captured, 0 missing (BetMGM did not list 2 of the games). Since collection began: 633 of 640 |
+| Polls | January 1: 720 of 720. January 2 to 00:16 UTC: 9 of 9 |
+| January 2 openers at DraftKings | 100 of 137 games have opened, all 100 eligible |
+| Eligible openers | 257 |
+| Two-minute price checks | 170 due, 170 done, 9 unresolved |
+| Faults | 0 |
+
+**The cloud container restarted at about 22:22 UTC on January 1 and lost no polls.** The cause is unknown. It is the second restart of this kind, after December 27.
+
+* The restart stopped both supervisors. The 22:22 poll had already arrived. The machine came back at 22:22:52, both supervisors were started again at 22:23:07, and the 22:24 poll arrived on time.
+* Afterwards one collector and one standby were running, the collector database passed its integrity check, the audit showed 0 faults, and the 22:25 backup was confirmed on the remote.
+* **Remaining risk.** The recovery was this quick because the session was told about the restart at once. Without that notice, polling stays down until the next hourly check at :41.
+  The files survived this restart. Recovery on a new, empty container has still only been rehearsed.
+
 ## December 31 slate and the first missing closes
 
 Checked on January 1 at 02:05 UTC, after the last December 31 tip. Counts, clocks and quality flags only; no line, line move, forecast or result was examined.
@@ -210,8 +230,8 @@ April 15, 05:00 UTC. One amendment was recorded December 26 at 02:20:41 UTC, als
 | Engine, V3, V4, V5 | VERIFIED AND RUNNING | Four first lines recorded, none eligible: all four were listed before registration |
 | First-quote audit | VERIFIED AND RUNNING | `ops/audit_openers.py`, hourly, separate code. Prints counts and faults only |
 | First eligible forecast | VERIFIED AND RUNNING | Since December 26, 22:08 UTC; see above. December 28 to 31 are sealed in full: 11, 55, 43 and 41 games. Akron at Massachusetts moved from December 29 to 30 |
-| Two-minute checks, closing quotes | VERIFIED AND RUNNING | December 28 to 31: 587 of 594 closes captured, all of them at DraftKings. Checks to January 1, 02:05 UTC: 95 of 95 done, 9 unresolved; see the top of this page |
-| Container restart, disk kept | VERIFIED AND RUNNING | Happened on December 27 between the 02:34 and 02:36 UTC polls: both supervisors were stopped, restarted by hand at 02:35:37, no poll missed, database check and opener audit clean |
+| Two-minute checks, closing quotes | VERIFIED AND RUNNING | December 28 to January 1: 633 of 640 closes captured, all of them at DraftKings. Checks to January 2, 00:17 UTC: 170 of 170 done, 9 unresolved; see the top of this page |
+| Container restart, disk kept | VERIFIED AND RUNNING | Happened twice, no poll missed either time. January 1 at 22:22 UTC: see the top of this page. December 27 between the 02:34 and 02:36 UTC polls: both supervisors were stopped, restarted by hand at 02:35:37, no poll missed, database check and opener audit clean |
 | Replacement container | CONFIGURED AND AWAITING DATA | Rehearsed three times from fresh clones, about 5 seconds; has not happened for real |
 | April evaluation | IMPLEMENTED BUT INACTIVE | `ops/evaluate.py` refuses to run before the release |
 | Second host | BLOCKED BY ACCESS | See "Limits that remain" |
